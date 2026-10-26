@@ -91,7 +91,9 @@ correct; in AML two paragraph boundaries are wrong (14A.14.1 and 14B.16.2 merged
 into a neighbour, text kept); a per-page word-coverage check against PyMuPDF
 flags only blank-form pages. Known labelling issue: FTFC "Good practices" and
 "Poor practice" boxes are stored as their own chunks but keep the S marker of the
-paragraph they illustrate (50 chunks); they should carry no S/G marker.
+paragraph they illustrate (50 chunks). The agent corrects this when it reads them:
+`to_evidence` in `app/agent/evidence.py` gives a chunk tagged `callout` no S/G
+marker and records its box title, so the generator sees "Example box".
 
 ## 3. The search engine
 
@@ -190,14 +192,15 @@ Routes: `search`, `lookup`, `search_and_lookup`, `clarify`, `out_of_scope`,
 
 The **verifier** (`app/agent/verification.py`) is code. Every cited ID must be
 evidence the generator was given; the quote must appear in a cited passage
-(fragments of at least 3 words, in order); a "must" may not cite only guidance;
+(fragments of at least 3 words, in order); a "must" may not cite only guidance
+or FTFC example boxes;
 the status must match the content; a cited passage that depends on another
 given passage ("as required under paragraph 8.4") must not be answered without
 it. A serious problem gets one regeneration with the problems listed; whatever
 still fails is removed. An answer that leaves out a cross-referenced passage
 gets the same one regeneration; if it is still incomplete it is kept, because
-nothing in it is wrong. The MUST check trusts the S/G marker from ingestion
-(see the FTFC good-practice issue in §2).
+nothing in it is wrong. The MUST check trusts the S/G marker from ingestion,
+corrected for the FTFC example boxes (§2).
 
 ## 6. Memory, audit and serving
 

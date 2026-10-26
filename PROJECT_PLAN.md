@@ -337,7 +337,7 @@ class GroundedAnswer(BaseModel):
 | 1 | Every cited ID is evidence we actually gave the model | Drop that ID (fixable) |
 | 2 | Every statement still has ≥ 1 valid ID | Drop the statement (fixable) |
 | 3 | The quote appears in one of its cited passages | Serious |
-| 4 | A `must` statement does not cite only G paragraphs (unmarked appendix/table passages may state obligations) | Serious |
+| 4 | A `must` statement does not cite only G paragraphs or FTFC example boxes (unmarked appendix/table passages may state obligations) | Serious |
 | 5 | Status agrees with content (`answered` needs statements; `not_covered` has none) | Fixable: correct the status |
 | 6 | Something valid is left | No: becomes `not_covered` (refusal) |
 | 7 | No cross-reference left out: a cited passage that depends on another given passage ("as required under paragraph 8.4") is answered with it (added 24 Oct) | Incomplete: one regeneration; if still incomplete, kept as is (nothing in it is wrong) |

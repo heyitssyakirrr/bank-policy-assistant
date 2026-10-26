@@ -6,6 +6,7 @@
 | 2 | every statement still has >= 1 valid ID            | drop the statement (fix)       |
 | 3 | the quote appears in one of its cited passages     | serious                        |
 | 4 | a "must" statement doesn't cite only G paragraphs  | serious                        |
+|   | or example boxes                                   |                                |
 | 5 | status agrees with content                         | correct the status (fix)       |
 | 6 | something valid is left                            | becomes not_covered (refusal)  |
 | 7 | no cross-reference left out: a cited passage that  | incomplete                     |
@@ -20,7 +21,11 @@ incomplete it is kept as it is: nothing in it is wrong, only missing.
 
 Check 4 flags only G: appendix paragraphs and tables carry no S/G marker
 (e.g. the FAR thresholds, e-KYC Appendix 2 para 13), and they can state
-obligations. Presenting *guidance* as an obligation is the error to catch.
+obligations. Presenting *guidance* as an obligation is the error to catch,
+and so is presenting an FTFC example box ("Good practices") as one (the
+check keeps its name, must_cites_only_guidance: a box counts as guidance
+here). It looks at the cited passages the quote comes from, so citing an S
+paragraph alongside does not let a quote from guidance pass as a "must".
 """
 
 from __future__ import annotations
@@ -144,12 +149,13 @@ def check_answer(answer: GroundedAnswer, evidence: Sequence[Evidence]) -> Verifi
                     detail=f"quote {statement.quote!r} is not in {', '.join(statement.evidence_ids)}",
                 )
             )
-        if statement.obligation == "must" and all(e.provision == "G" for e in cited):
+        quoted = [e for e in cited if quote_found(statement.quote, e.text)] or cited
+        if statement.obligation == "must" and all(e.provision == "G" or e.example for e in quoted):
             serious.append(
                 Issue(
                     check="must_cites_only_guidance",
                     statement=index,
-                    detail=f"'must' statement cites only guidance (G) paragraphs {', '.join(statement.evidence_ids)}",
+                    detail=f"'must' statement cites only guidance (G) or example boxes {', '.join(statement.evidence_ids)}",
                 )
             )
     return VerificationReport(
@@ -193,5 +199,6 @@ def regeneration_feedback(report: VerificationReport) -> str:
     return (
         f"Your previous answer {opening}:\n" + "\n".join(lines) + "\nFix these: copy each quote word "
         "for word from the passage you cite, mark a statement 'must' only if an S paragraph or an unmarked "
-        "passage states it as a requirement, and include every cross-referenced passage."
+        "passage that is not an example box states it as a requirement (write an example box as "
+        "'information'), and include every cross-referenced passage."
     )

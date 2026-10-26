@@ -31,6 +31,7 @@ _DEPENDENCY_RE = re.compile(
 _PARAGRAPH_LIST_RE = re.compile(r"(?:\d{1,2}[A-Za-z]?(?:\.\d{1,2})*(?:\s*\([a-z0-9]+\))*\s*(?:,|and|to|-)?\s*)+")
 _PARAGRAPH_ID_RE = re.compile(r"\d{1,2}[A-Za-z]?(?:\.\d{1,2})+")
 _OTHER_DOCUMENT_RE = re.compile(r"of the\b", re.IGNORECASE)  # "... of the AML/CFT policy document"
+EXAMPLE_BOX_TAG = "callout"
 
 
 def cross_reference_ids(text: str) -> set[str]:
@@ -55,6 +56,7 @@ class Evidence(BaseModel):
     scope: str = "main"  # "main" or the appendix ("Appendix 2"): appendices reuse paragraph numbers
     paragraph_id: str | None
     provision: Literal["S", "G"] | None  # S = obligation, G = guidance, None = not marked (appendix, table, text)
+    example: str | None = None  # an FTFC example box's title ("Good practices"): an illustration, not a rule
     sector: str | None
     citation: str
     text: str  # paragraph text plus its footnotes: exactly what the LLM reads
@@ -70,6 +72,21 @@ def passage_text(payload: dict[str, Any]) -> str:
     return "\n".join([payload.get("text", ""), *footnotes]).strip()
 
 
+def example_box(payload: dict[str, Any]) -> str | None:
+    """The title of the FTFC "Good practices" / "Poor practice" box a chunk comes from.
+    Ingestion stores each box under the paragraph it illustrates, so it carries that
+    paragraph's S or G marker; the box itself is an example, never the rule."""
+    path = payload.get("section_path") or []
+    return path[-1] if EXAMPLE_BOX_TAG in (payload.get("tags") or []) and path else None
+
+
+def _citation(payload: dict[str, Any], example: str | None) -> str:
+    citation = payload.get("citation", "")
+    if example and payload.get("provision"):  # "para 14.4 (S), Good practice" -> "para 14.4, Good practice"
+        citation = citation.replace(f" ({payload['provision']})", "", 1)
+    return citation
+
+
 def to_evidence(
     candidates: Iterable[Candidate], source: EvidenceSource, query: str, requested_sector: str | None = None
 ) -> list[Evidence]:
@@ -77,6 +94,7 @@ def to_evidence(
     evidence = []
     for candidate in candidates:
         payload = candidate.chunk.payload
+        example = example_box(payload)
         evidence.append(
             Evidence(
                 id="",
@@ -84,9 +102,10 @@ def to_evidence(
                 document=payload["doc_code"],
                 scope=payload.get("scope", "main"),
                 paragraph_id=payload.get("paragraph_id"),
-                provision=payload.get("provision"),
+                provision=None if example else payload.get("provision"),
+                example=example,
                 sector=payload.get("sector"),
-                citation=payload.get("citation", candidate.id),
+                citation=_citation(payload, example) or candidate.id,
                 text=passage_text(payload),
                 page=payload.get("page_start", 1),
                 source=source,
@@ -129,12 +148,14 @@ def merge_evidence(current: list[Evidence], new: list[Evidence] | None) -> list[
 
 def cross_references(item: Evidence, evidence: Sequence[Evidence]) -> list[Evidence]:
     """The other given passages this one depends on ("as required under
-    paragraph 8.4"), in the same document. A fact, so code finds it."""
+    paragraph 8.4"), in the same document. A fact, so code finds it. An
+    example box shares its paragraph's number but is not the rule depended on."""
     named = cross_reference_ids(item.text)
     return [
         e
         for e in evidence
         if e.chunk_id != item.chunk_id
+        and not e.example
         and e.document == item.document
         and e.scope == item.scope
         and e.paragraph_id in named
@@ -144,10 +165,13 @@ def cross_references(item: Evidence, evidence: Sequence[Evidence]) -> list[Evide
 def format_evidence(evidence: Sequence[Evidence]) -> str:
     """The numbered blocks shown to the LLM. Passages are data, fenced off
     so instructions inside a document can't pass as ours. A passage that
-    depends on another one given here says so: "Cross-reference: E2 (para 8.4)"."""
+    depends on another one given here says so: "Cross-reference: E2 (para 8.4)",
+    and an example box says so too."""
     blocks = []
     for e in evidence:
         linked = ", ".join(f"{r.id} (para {r.paragraph_id})" for r in cross_references(e, evidence))
         note = f"\nCross-reference: {linked}" if linked else ""
+        if e.example:
+            note += f"\nExample box ({e.example}): an illustration, not a requirement"
         blocks.append(f'[{e.id}] {e.citation}{note}\n"""\n{e.text}\n"""')
     return "\n\n".join(blocks) if blocks else "(no passages found)"

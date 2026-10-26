@@ -28,6 +28,7 @@ class SourceView(BaseModel):
     citation: str  # "e-KYC Policy Document, para 8.4 (S), p. 6"
     document: str
     provision: str | None  # "S" | "G" | None
+    example: str | None = None  # an FTFC example box's title ("Good practices")
     snippet: str
     pdf_url: str  # relative to the API: "/documents/ekyc.pdf#page=8"
 
@@ -95,13 +96,15 @@ def source_view(evidence: dict[str, Any]) -> SourceView:
     paragraph = evidence.get("paragraph_id") or "table"
     if scope != "main":  # appendices reuse paragraph numbers: "e-KYC App. 2 para 13"
         paragraph = f"{scope.replace('Appendix', 'App.')} para {paragraph}"
-    marker = f" ({evidence['provision']})" if evidence.get("provision") else ""
+    example = evidence.get("example")
+    marker = f", {example.lower()}" if example else f" ({evidence['provision']})" if evidence.get("provision") else ""
     return SourceView(
         id=evidence["id"],
         label=f"{SHORT_TITLES[evidence['document']]} {paragraph}{marker}",
         citation=evidence["citation"],
         document=evidence["document"],
         provision=evidence.get("provision"),
+        example=example,
         snippet=text if len(text) <= SNIPPET_CHARS else text[:SNIPPET_CHARS].rsplit(" ", 1)[0] + " …",
         pdf_url=pdf_url(evidence["document"], evidence["page"]),
     )

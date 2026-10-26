@@ -190,10 +190,11 @@ python -m evals.run --full                # the golden set, both modes, judged
 
 ## Known limits
 
-- **FTFC "Good practices" / "Poor practice" boxes carry the S label** of the
-  paragraph they illustrate (50 chunks), so an example can be presented as an
-  obligation, and the verifier, which trusts the label, can't catch it
-  (evaluation item fact-10). Fix: give these chunks no S/G marker and re-index.
+- **FTFC "Good practices" / "Poor practice" boxes are still stored with the S
+  label** of the paragraph they illustrate (66 chunks: 50 S, 16 G). Since 26 Oct the app
+  treats them as examples when it reads them (no S/G marker, an "Example box"
+  note for the generator, and the verifier rejects a MUST that cites only
+  them); the stored data itself is fixed only by re-indexing.
 - **The golden set has not yet been checked by a person against the PDFs.** The
   build agent wrote it from the documents and re-read 32 items; every report
   prints the review count. It is 40 questions, not a large benchmark.

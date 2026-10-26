@@ -44,6 +44,50 @@ def test_a_named_paragraph_is_kept_even_if_it_copies_another_sector():
     assert [e.chunk_id for e in merged] == ["bank", "ins"]
 
 
+def test_an_example_box_loses_the_s_marker_of_the_paragraph_it_illustrates():
+    box = payload("14.4", "The FSP establishes standard operating procedures", "ftfc")
+    box |= {
+        "tags": ["callout"],
+        "section_path": ["PART B", "Principle 5", "Good practice"],
+        "citation": "Fair Treatment of Financial Consumers Policy Document, para 14.4 (S), Good practice, p. 15",
+    }
+    [example] = labelled(candidate("box", box))
+    assert example.provision is None and example.example == "Good practice"
+    assert example.citation == "Fair Treatment of Financial Consumers Policy Document, para 14.4, Good practice, p. 15"
+    assert "Example box (Good practice): an illustration, not a requirement" in format_evidence([example])
+    [rule] = labelled(A)
+    assert rule.provision == "S" and rule.example is None and "Example box" not in format_evidence([rule])
+
+
+def box_payload(pid: str, provision: str, path: list[str]) -> dict:
+    box = payload(pid, "The FSP carries out periodic customer surveys", "ftfc", provision)
+    return box | {
+        "tags": ["callout"],
+        "section_path": path,
+        "citation": f"FTFC, para {pid} ({provision}), Poor practice, p. 3",
+    }
+
+
+def test_a_g_box_loses_its_marker_and_a_box_without_a_title_stays_as_stored():
+    [g_box] = labelled(candidate("g", box_payload("16.10", "G", ["16 Vulnerable consumers", "Poor practice"])))
+    assert g_box.provision is None and g_box.citation == "FTFC, para 16.10, Poor practice, p. 3"
+    [untitled] = labelled(candidate("u", box_payload("16.10", "G", [])))
+    assert untitled.example is None and untitled.provision == "G"
+
+
+def test_a_cross_reference_points_at_the_rule_not_at_its_example_box():
+    e166 = candidate("166", payload("16.6", "G 16.6 In relation to paragraphs 16.2 and 16.5, examples", "ftfc", "G"))
+    box = candidate("box", box_payload("16.2", "S", ["16 Vulnerable consumers", "Good practices"]))
+    rule = candidate("162", payload("16.2", "S 16.2 A FSP must assess the needs of vulnerable consumers", "ftfc"))
+    assert "Cross-reference" not in format_evidence(labelled(e166, box))
+    assert "Cross-reference: E3 (para 16.2)" in format_evidence(labelled(e166, box, rule))
+
+
+def test_the_generator_is_told_how_to_write_an_example_box():
+    system = generator_messages("q", labelled(A), None)[0].content
+    assert 'A passage noted "Example box" is an illustration' in system and 'never as "must"' in system
+
+
 def test_footnotes_are_part_of_the_passage():
     data = payload("5.2", "5.2 text") | {"footnotes": ["[1] a footnote"]}
     assert labelled(candidate("f", data))[0].text == "5.2 text\n[1] a footnote"

@@ -66,7 +66,12 @@ class TurnResult(BaseModel):
 
 
 def _keys(evidence: Sequence[Evidence]) -> list[str]:
-    return [paragraph_key({"document": e.document, "scope": e.scope, "paragraph_id": e.paragraph_id}) for e in evidence]
+    """Gold-label keys of the rules in `evidence`: citing an example box is not citing its paragraph."""
+    return [
+        paragraph_key({"document": e.document, "scope": e.scope, "paragraph_id": e.paragraph_id})
+        for e in evidence
+        if not e.example
+    ]
 
 
 def conversation_text(item: GoldenItem) -> str:

@@ -223,9 +223,11 @@ bank-policy-assistant/
   66 "Good practices" / "Poor practice" chunks inherit the provision of the
   paragraph they illustrate (50 S, 16 G), so an example can be presented as an
   obligation and verifier check 4 can't catch it (fact-10, faithfulness 0.43).
-  Fix after submission: give callout chunks `provision: null` in the chunker,
-  re-embed the 66 changed chunks (their header changes), re-index locally and
-  on Qdrant Cloud, commit the new snapshots, re-run the FTFC items.
+  **Fixed at read time (26 Oct):** `to_evidence` drops the S/G marker of a
+  `callout` chunk and records its box title; the generator is told it is an
+  example; verifier check 4 rejects a MUST citing only example boxes (found
+  again in scenario-12: 5 MUST statements from Good practice boxes). Still to
+  do after submission: the same fix in the chunker and a re-index.
 - **sector-4:** the planner narrows a money-changer question to e-KYC; prompt
   fix after submission.
 - **For M7 (found by the M5 smoke run and review):**
@@ -252,6 +254,17 @@ bank-policy-assistant/
 ---
 
 ## Decisions log (why things are the way they are)
+
+**FTFC example boxes fixed at read time, not by re-indexing (2026-10-26)**
+- The scenario evaluation (`20261026-2131-full`) showed the cost of the
+  callout issue on a real question: scenario-12 gave 5 MUST statements taken
+  from Good practice boxes. Re-indexing would re-embed 66 chunks on two
+  Qdrant instances on the deadline day, and the chunks already carry the
+  `callout` tag and the box title, so the agent corrects the marker when it
+  builds evidence (`example_box`, `Evidence.example`), the generator gets a
+  rule for example boxes (PROMPT_VERSION 2026-10-26.1), verifier check 4
+  also rejects a MUST resting only on example boxes, and the UI labels the
+  source "Good practices box: an example, not an obligation".
 
 **Scenario questions replace the direct lookups (2026-10-26)**
 - Syakir: real users describe a situation ("a customer keeps depositing cash

@@ -308,6 +308,16 @@ def test_index_version_hashes_the_chunks_or_their_gzip(tmp_path):
         ({"document": "ekyc", "scope": "main", "paragraph_id": "8.4", "provision": "S"}, "e-KYC 8.4 (S)"),
         ({"document": "ekyc", "scope": "Appendix 2", "paragraph_id": "13", "provision": None}, "e-KYC App. 2 para 13"),
         ({"document": "amlcft", "scope": "main", "paragraph_id": None, "provision": None}, "AML/CFT table"),
+        (
+            {
+                "document": "ftfc",
+                "scope": "main",
+                "paragraph_id": "14.4",
+                "provision": None,
+                "example": "Good practice",
+            },
+            "FTFC 14.4, good practice",
+        ),
     ],
 )
 def test_source_labels_are_short_and_unambiguous(evidence, label):

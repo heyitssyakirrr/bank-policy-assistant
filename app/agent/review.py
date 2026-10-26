@@ -38,7 +38,7 @@ def _new_cross_references(
     """Cross-references not already in the evidence. A reference without a
     document gets the document of the relevant evidence when that is a
     single document: "paragraph 8.4" in an e-KYC passage means e-KYC 8.4."""
-    present = {(e.document, e.paragraph_id) for e in evidence}
+    present = {(e.document, e.paragraph_id) for e in evidence if not e.example}  # a box is not its rule
     relevant_documents = {e.document for e in evidence if e.id in relevant}
     default_document = next(iter(relevant_documents)) if len(relevant_documents) == 1 else None
     kept: dict[tuple[str | None, str], ParagraphRef] = {}

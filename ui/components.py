@@ -262,7 +262,11 @@ def render_turn(turn: dict[str, Any], backend: Backend, show_steps: bool = True)
     if sources:
         with st.expander(f"Sources · {len(sources)}", icon=":material/menu_book:"):
             for source in sources.values():
-                provision = PROVISION_LABELS.get(source["provision"] or "", "Appendix, table or text: no S/G marker")
+                provision = (
+                    f"{source['example']} box: an example, not an obligation"
+                    if source.get("example")
+                    else PROVISION_LABELS.get(source["provision"] or "", "Appendix, table or text: no S/G marker")
+                )
                 st.markdown(f"**{source['citation']}**  \n:gray[{provision}]")
                 st.markdown(_quote(source["snippet"]))
                 st.markdown(f"[Open in the PDF]({backend.pdf_link(source['pdf_url'])})")

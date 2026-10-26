@@ -76,6 +76,27 @@ def test_no_valid_statement_left_becomes_a_refusal():
     assert report.answer.statements == [] and "status" in [i.check for i in report.fixes]
 
 
+def test_must_citing_only_an_example_box_is_serious():
+    box = ev("E4", "The FSP establishes standard operating procedures for its staff.", None)
+    box = box.model_copy(update={"example": "Good practice"})
+    report = check_answer(
+        answer(stmt(obligation="must", ids=["E4"], quote="establishes standard operating procedures")), [box]
+    )
+    assert [i.check for i in report.serious] == ["must_cites_only_guidance"]
+    info = check_answer(answer(stmt(ids=["E4"], quote="establishes standard operating procedures")), [box])
+    assert info.passed
+
+
+def test_must_is_judged_by_the_passage_its_quote_comes_from():
+    box = ev("E4", "The FSP establishes standard operating procedures for its staff.", None)
+    box = box.model_copy(update={"example": "Good practice"})
+    evidence = [*EVIDENCE, box]
+    from_box = stmt(obligation="must", ids=["E4", "E1"], quote="establishes standard operating procedures")
+    assert [i.check for i in check_answer(answer(from_box), evidence).serious] == ["must_cites_only_guidance"]
+    from_rule = stmt(obligation="must", ids=["E4", "E1"], quote="obtain the approval of its Board")
+    assert check_answer(answer(from_rule), evidence).passed
+
+
 def test_quote_not_in_the_cited_passage_is_serious():
     report = check_answer(answer(stmt(quote="approval of its Board")), [ev("E1", "unrelated text entirely")])
     assert [i.check for i in report.serious] == ["quote_not_found"]
