@@ -255,6 +255,16 @@ bank-policy-assistant/
 
 ## Decisions log (why things are the way they are)
 
+**v2: the customer edition (2026-10-27)**
+- Syakir: the v1 users (compliance staff who already know KYC/AML) are a
+  narrow audience; customers have a real, everyday problem (what is my bank
+  allowed to do to me?). v1 is frozen as the tag `v1-submitted`; v2 is built
+  on `feat/customer-edition` over 6 customer-facing BNM documents and
+  redeployed to the same Streamlit link. Sector logic is removed (the new
+  documents don't repeat rules per sector); conventional vs Islamic and
+  effective dates become manifest facts stored on each chunk. Plan:
+  PROJECT_PLAN.md §14.
+
 **FTFC example boxes fixed at read time, not by re-indexing (2026-10-26)**
 - The scenario evaluation (`20261026-2131-full`) showed the cost of the
   callout issue on a real question: scenario-12 gave 5 MUST statements taken

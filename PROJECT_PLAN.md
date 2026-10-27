@@ -897,3 +897,94 @@ can point to something real.
 - Deployment (Cloud Run / ECS) with a managed Postgres and Qdrant Cloud.
 - **Resume:** remove LlamaIndex unless it gets used. Replace the placeholder
   numbers with the Day 5 results.
+
+## 14. v2: the customer edition (from 27 Oct 2026)
+
+v1 (e-KYC, FTFC, AML/CFT for compliance staff) was submitted on 26 Oct and is
+frozen as the git tag `v1-submitted`. v2 is built on `feat/customer-edition`
+and, once its tests and evaluation pass, merged into `feat/agentic-rag` so the
+same Streamlit link serves it (Syakir pushes).
+
+### 14.1 The problem and the user
+- **User:** a customer of a Malaysian bank, Islamic bank, DFI or non-bank card
+  issuer, with no banking or legal knowledge.
+- **Problem:** something happened (an instalment went up, money left the
+  account after a scam SMS, a card arrived unasked, a complaint is ignored)
+  and the customer doesn't know what the bank is allowed to do, what it must
+  do for them, or what they can do next. The rules exist but sit in long BNM
+  documents written for banks.
+- **Objective:** answer the customer's situation in plain words, from the
+  documents only: what your bank must do, what it may do, what you can do
+  next, from when a rule applies, each point cited to a paragraph.
+- **Never:** a bank's live rates or fees, personal financial advice ("should
+  I take this loan"), whether a specific bank broke the rules, or topics the
+  documents don't cover (investments, hire purchase, credit scores).
+
+### 14.2 The corpus (6 documents)
+| code | Document | Issued | Why a customer asks |
+|---|---|---|---|
+| `card` | Credit Card and Credit Card-i | 19 Dec 2025 | eligibility, minimum repayment, charges, unsolicited cards, fraud, closing |
+| `pf` | Personal Financing | 30 Sep 2025 | personal loans, BNPL, flat-rate ban (2027) |
+| `rrf` | Reference Rate Framework | 27 Mar 2026 | why a floating instalment changed, SBR/OPR |
+| `complaints` | Complaints Handling | 28 Mar 2025 | how long a complaint takes, FMOS |
+| `ebanking` | Fair Treatment for Victims of Unauthorised e-Banking Transactions | 28 Jun 2024 | scams, refunds, provisional credit |
+| `ftfc` | Fair Treatment of Financial Consumers | 27 Mar 2024 | unfair terms, mis-selling, vulnerable consumers |
+
+Left out: Product Transparency and Disclosure (102 pages, half sample
+forms; later), Management of Customer Information (internal controls). The
+v1 collection stays untouched; v2 indexes into a new collection
+(`customer_chunks`). FTFC's vectors come from the embedding cache.
+
+### 14.3 What changes
+- **No sector.** The new documents don't repeat rules per sector. The sector
+  picker, `Sector`, the sector prompts, the preferred-sector ranking and the
+  sector-copy collapse are removed.
+- **Conventional vs Islamic, as a fact from the PDF.** The Credit Card PD
+  says which paragraphs apply to only one kind ("Paragraphs 19.1 to 19.4 are
+  applicable to credit card-i issuers only"). Ingestion records these ranges
+  from the manifest as `applies_to` on each chunk; the evidence shows it and
+  the generator names it. No picker, no clarifying question.
+- **Effective dates, as facts.** Each document's effective-date clause is
+  entered in the manifest (checked against the PDF): a default date plus
+  paragraph ranges with later dates. Ingestion stores `effective_from` on
+  each chunk. Code compares it with today's date; a passage not yet in force
+  is noted "Not yet in force: takes effect <date>", and **verifier check 8**
+  makes a statement citing it mention the date (otherwise one regeneration,
+  then the statement is removed). The UI shows a "From <date>" badge.
+- **Documents named in one place.** Document codes, titles, short titles,
+  name patterns and PDF files come from the manifest, not from code
+  (`app/core/documents.py` reads it).
+- **Answers written for a customer** (§14.4).
+- **A new golden set** of customer questions (§14.5).
+
+### 14.4 The answer a customer reads
+Two layers: the **reading layer** the LLM writes in the customer's words, and
+the **proof layer** (exact quote, paragraph, PDF page) that code attaches and
+verifies, shown only when opened.
+- First sentence answers the question ("Yes / No / Possibly, because ...").
+- Statements grouped as **Your bank must** (S, or binding unmarked text),
+  **Your bank should / may** (G), **What you can do** (a step the documents
+  give the customer: report, complain, refer to FMOS), **Good to know**.
+- Limits enforced by the schema: summary at most 60 words; at most 6
+  statements; each statement at most 30 words.
+- Jargon explained on first use (SBR, FMOS, BNPL, provisional credit).
+- Conditions ("unless ...") and dates ("from 1 January 2027") stay in.
+
+### 14.5 Evaluation
+About 30 questions written the way customers ask (a situation, often with
+emotion and irrelevant detail, rarely the policy's words), each with gold
+paragraphs checked against the PDF; plus refusals (live rates, advice,
+investments, hire purchase), questions needing two documents, Islamic
+cards, rules not yet in force, and a follow-up. Syakir runs the evaluation.
+
+### 14.6 Milestones
+- **N0** tag v1, branch, this plan.
+- **N1** ingest the 6 PDFs one at a time; review each document's debug output
+  against the PDF.
+- **N2** remove the sector code; documents from the manifest.
+- **N3** index into `customer_chunks`.
+- **N4** customer prompts, `action` statements, check 8, the answer UI and
+  guide; smoke check (at most 30 calls).
+- **N5** golden set; Syakir runs the evaluation; fix failures.
+- **N6** docs, merge into `feat/agentic-rag`; Syakir pushes and updates the
+  Streamlit secrets and Qdrant Cloud.
