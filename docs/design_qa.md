@@ -1,5 +1,7 @@
 # Design Q&A
 
+> **v2 note (27 Oct 2026):** the reasoning still holds for v2, but many examples come from v1's documents (e-KYC 8.10, the AML sector copies, which v2 no longer has). v2's changes: PROJECT_PLAN.md §14.
+
 > Updated 24 Oct for the autonomous build: our own LLM judge instead of
 > RAGAS, PII masking, shared rate limiters, a reproducible index. See
 > PROJECT_PLAN.md §5.6 and §8.

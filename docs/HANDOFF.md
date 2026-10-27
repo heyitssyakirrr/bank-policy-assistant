@@ -1,5 +1,7 @@
 # Handoff: where the build stands and how to learn it
 
+> **v2 note (27 Oct 2026):** this hand-off describes v1. v2's state is in PROGRESS.md (decisions log, 27 Oct) and PROJECT_PLAN.md §14.
+
 > Written 24 Oct 2026, after M6, by the Claude Code session that built
 > M1–M6. **Part A is for Syakir. Part B is for the next Claude Code
 > session.** It is a map: the full teaching documents

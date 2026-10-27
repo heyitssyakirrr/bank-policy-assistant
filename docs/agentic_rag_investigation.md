@@ -1,5 +1,7 @@
 # Agentic RAG: an investigation, and what we measured
 
+> **v2 note (27 Oct 2026):** the investigation and its numbers are v1's (compliance staff, e-KYC/FTFC/AML). The v2 comparison is rewritten after the v2 evaluation.
+
 This note answers two parts of the brief: *investigate agentic RAG as a whole*
 and *investigate the differences between traditional and agentic RAG*. It
 explains the idea, the common patterns, the trade-offs and when not to use an

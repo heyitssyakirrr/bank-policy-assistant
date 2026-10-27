@@ -1,5 +1,7 @@
 # Testing and evaluation
 
+> **v2 note (27 Oct 2026):** the results and the golden set described here are v1's. v2's golden set is `evals/golden_set.yaml` (50 customer questions); its results are added after the v2 evaluation.
+
 Quality is checked at four levels. The lower three are **pytest**: fast, free,
 no API keys, the same result every run. The top level is the **evaluation**,
 which measures the real models on a labelled question set.

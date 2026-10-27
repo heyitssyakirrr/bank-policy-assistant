@@ -1,5 +1,7 @@
 # Demo script
 
+> **v2 note (27 Oct 2026):** this is v1's demo script. For a v2 demo, use the questions on the Guide page (`docs/policy_guide.md`).
+
 About 10 minutes, on the live app (https://bnm-policy-assistant.streamlit.app/).
 Each step names what to click, what to say, and what the audience should see.
 Agentic answers take about 5–20 s (median 7 s): talk through the step timeline
