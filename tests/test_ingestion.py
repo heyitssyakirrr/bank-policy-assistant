@@ -7,6 +7,9 @@ PDFs, so they protect the regex rules every time you change them.
 Run:  python -m pytest -q
 """
 
+from datetime import date
+
+import pytest
 from docling_core.types.doc import (
     ContentLayer,
     DocItemLabel,
@@ -18,10 +21,10 @@ from docling_core.types.doc.base import BoundingBox
 from docling_core.types.doc.document import TableCell, TableData
 
 from app.ingestion.chunker import ChunkingConfig, build_chunks, count_words, references_footnote
-from app.ingestion.manifest import DocumentSpec, parse_page_spec
+from app.ingestion.manifest import DocumentSpec, ManifestError, ParagraphSet, load_manifest, parse_page_spec
 from app.ingestion.models import Block, BlockKind, ChunkType, ParsedDocument, Role
 from app.ingestion.parser import to_parsed_document
-from app.ingestion.structure import annotate
+from app.ingestion.structure import _State, annotate, heading_level, unpack_layout_table
 
 SPEC = DocumentSpec(code="ekyc", file="pd-ekyc-apr2024.pdf", title="e-KYC Policy Document")
 
@@ -326,6 +329,26 @@ def test_reference_numbers_are_not_mistaken_for_footnote_markers():
     assert references_footnote("against a government issued ID 3 by utilising", "3")
     assert not references_footnote("In respect of paragraph 3 of this Appendix", "3")
     assert not references_footnote("within seven (7) working days", "7")
+    assert not references_footnote("comes into effect on 1 April 2026, except", "1")  # a date
+    assert references_footnote("easily accessible on their websites. 13", "13")  # RRF 11.4: after a full stop
+    assert not references_footnote("within 14 days. 13 working days later, the FSP", "13")
+    assert not references_footnote("late payment charges.\n2", "2")  # a stray number on the next line
+
+
+def test_a_roman_numeral_appendix_opens_its_own_scope():
+    assert heading_level("APPENDIX II TURNAROUND TIME FOR COMPLAINTS RESOLUTION") == 0
+    state = _State()
+    state.set_heading(0, "Appendix IV - Minimum disclosure in monthly statement")
+    assert state.scope == "Appendix IV"
+
+
+def test_a_boxed_appendix_title_read_as_a_table_is_a_heading():
+    # Credit Card PD p.49: Docling returned the Appendix II title as a one-cell table
+    boxed = Block(
+        index=0, kind=BlockKind.TABLE, text="", page=49, table_rows=(("Appendix II - Minimum payment warning",),)
+    )
+    [heading] = unpack_layout_table(boxed, in_appendix=True)
+    assert heading.kind is BlockKind.HEADING and heading.text == "Appendix II - Minimum payment warning"
 
 
 def test_oversized_paragraph_is_split_on_block_boundaries_and_ids_are_stable():
@@ -663,3 +686,53 @@ def test_unnumbered_heading_row_inside_unpacked_table_is_a_heading():
     annotated = annotate(make_blocks([Block(index=0, kind=TB, text="", page=109, table_rows=rows)]), AML_SPEC)
     assert [ab.role for ab in annotated] == [Role.PARAGRAPH_START, Role.HEADING, Role.PARAGRAPH_START]
     assert annotated[2].section_path[-1] == "Internal Suspicious Transaction Reports"
+
+
+# ---------------------------------------------------------------- v2: product notes and effective dates
+
+
+def test_paragraph_sets_cover_sections_and_ranges():
+    paragraphs = ParagraphSet(("18", "10.3-10.13", "21.2"))
+    assert all(p in paragraphs for p in ("18", "18.1", "18.3", "10.3", "10.5", "10.13", "21.2"))
+    assert not any(p in paragraphs for p in ("10", "10.14", "10.17", "11.1", "21.20", "14A.1"))
+
+
+def test_the_manifest_gives_each_chunk_its_product_and_date():
+    spec = DocumentSpec(
+        code="card",
+        file="c.pdf",
+        title="Credit Card",
+        effective_from=date(2025, 12, 19),
+        effective_dates=((date(2026, 4, 1), ParagraphSet(("27", "28"))),),
+        effective_notes={"21.2": "existing products from 1 January 2027"},
+        applies_to=(("Islamic credit cards (credit card-i)", ParagraphSet(("8", "19"))),),
+    )
+    assert spec.effective_for("27.1", (), "main") == date(2026, 4, 1)
+    assert spec.effective_for("13.3", (), "main") == date(2025, 12, 19)
+    assert spec.effective_for("1", (), "Appendix II") == date(2025, 12, 19)  # appendices reuse numbers
+    assert spec.applies_to_for("19.3", (), "main") == "Islamic credit cards (credit card-i)"
+    assert spec.applies_to_for(None, ("PART B", "8 Shariah concept"), "main") == "Islamic credit cards (credit card-i)"
+    assert spec.applies_to_for("13.3", (), "main") is None and spec.effective_note_for("21.2", "main")
+
+
+def test_a_bad_manifest_paragraph_or_date_fails_loudly(tmp_path):
+    manifest = tmp_path / "m.yaml"
+    manifest.write_text("documents:\n  - {code: c, file: c.pdf, title: C, applies_to: {x: ['10.3-']}}\n")
+    with pytest.raises(ManifestError, match="bad paragraph"):
+        load_manifest(manifest)
+    manifest.write_text("documents:\n  - {code: c, file: c.pdf, title: C, effective_from: '1 Jan'}\n")
+    with pytest.raises(ManifestError, match="bad date"):
+        load_manifest(manifest)
+
+
+def test_an_applicability_note_is_not_part_of_the_paragraph_above():
+    # Credit Card PD p.14: the note between 17.2 and 18.1 was glued onto 17.2
+    blocks = make_blocks(
+        [
+            (T, 14, "G 17.2 With reference to paragraph 17.1, the issuer may impose less stringent requirements."),
+            (T, 14, "Paragraphs 18.1 to 18.3 are applicable to credit card issuers only"),
+            (T, 14, "S 18.1 Issuer shall not impose finance charges on finance charges carried forward."),
+        ]
+    )
+    annotated = annotate(blocks, SPEC)
+    assert [ab.role for ab in annotated] == [Role.PARAGRAPH_START, Role.SKIP, Role.PARAGRAPH_START]

@@ -34,18 +34,24 @@ REFERENCE_WORDS = frozenset(
     "paragraph paragraphs para appendix part section table level page and or to of than "
     "within first last least every per item items".split()
 )
+MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 
 
 def references_footnote(text: str, number: str) -> bool:
     """True if `text` contains footnote marker `number`: a word, a paragraph
     number or a closing bracket, a space, then the number ("issued ID 3 by",
     "masks 4 )", "paragraph 8.22 11 ."). Docling separates superscripts from
-    the word before them with a space."""
-    pattern = re.compile(rf"(?P<word>[A-Za-z]+|\d+[A-Z]?(?:\.\d+)+|[)\]’'\"])\s+{number}(?=[\s.,;:)]|$)")
+    the word before them with a space. A number before a month is a date
+    ("comes into effect on 1 April 2026"), not a marker."""
+    pattern = re.compile(
+        rf"(?P<word>[A-Za-z]+|\d+[A-Z]?(?:\.\d+)+|[)\]’'\"])\s+{number}(?=[\s.,;:)]|$)(?!\s+(?:{MONTHS})\b)"
+    )
     for match in pattern.finditer(text):
         if match.group("word").lower() not in REFERENCE_WORDS:
             return True
-    return False
+    # After a full stop, only at the end of a line ("on their websites. 13"): a
+    # sentence can start with a number ("... days. 10 working days ...").
+    return re.search(rf"\.[ \t]+{number}[ \t]*$", text, re.M) is not None
 
 
 LEAD_IN_WORDS = 60
@@ -322,7 +328,12 @@ def _split_unit_text(unit: _Unit, max_words: int) -> list[tuple[str, list[int]]]
 
 
 def _context_header(
-    spec: DocumentSpec, unit_first: AnnotatedBlock, chunk_type: ChunkType, part: int, total: int
+    spec: DocumentSpec,
+    unit_first: AnnotatedBlock,
+    chunk_type: ChunkType,
+    part: int,
+    total: int,
+    applies_to: str | None = None,
 ) -> str:
     path = " > ".join(unit_first.section_path) or "(no section)"
     bits = [spec.title, path]
@@ -335,6 +346,8 @@ def _context_header(
         bits.append(label)
     if chunk_type is ChunkType.TABLE:
         bits.append("table")
+    if applies_to:
+        bits.append(f"applies to {applies_to} only")
     if total > 1:
         bits.append(f"part {part} of {total}")
     return "[" + " | ".join(bits) + "]"
@@ -390,9 +403,11 @@ def build_chunks(
             seen_keys[base_key] = 1
 
         tags = sorted({tag for ab in unit.blocks for tag in ab.tags})
+        applies_to = spec.applies_to_for(first.paragraph_id, first.section_path, first.scope)
+        effective = spec.effective_for(first.paragraph_id, first.section_path, first.scope)
         for part_index, (text, pages) in enumerate(parts, start=1):
             key = f"{base_key}|{part_index}"
-            header = _context_header(spec, first, unit.chunk_type, part_index, len(parts))
+            header = _context_header(spec, first, unit.chunk_type, part_index, len(parts), applies_to)
             # Footnotes go on the last part, beside the text that references them.
             notes = unit.footnotes if part_index == len(parts) else []
             embed_text = "\n".join([header, text] + (["Footnotes:"] + notes if notes else []))
@@ -423,7 +438,9 @@ def build_chunks(
                     word_count=count_words(text),
                     content_hash=hashlib.sha256(embed_text.encode("utf-8")).hexdigest()[:16],
                     block_indexes=[ab.block.index for ab in unit.blocks],
-                    sector=spec.sector_for(first.paragraph_id, first.section_path, first.block.full_text),
+                    applies_to=applies_to,
+                    effective_from=effective.isoformat() if effective else None,
+                    effective_note=spec.effective_note_for(first.paragraph_id, first.scope),
                 )
             )
     return chunks, stats

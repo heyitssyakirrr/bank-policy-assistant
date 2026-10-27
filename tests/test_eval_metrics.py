@@ -29,11 +29,11 @@ from evals.retrieval_eval import STAGES, evaluate_retrieval, score
 from evals.run import estimate, judge_turns, select_items, stratified
 from tests.fakes import FakeSearch, ScriptedLLM, candidate, payload
 
-RANKED = ["ekyc:8.10", "ekyc:8.10", "amlcft:14A.15.1", "ekyc:8.4", "ftfc:9.1", "ekyc:8.2", "ekyc:8.26"]
+RANKED = ["card:8.10", "card:8.10", "pf:14A.15.1", "card:8.4", "ftfc:9.1", "card:8.2", "card:8.26"]
 
 
 def test_hit_recall_and_mrr():
-    gold = ["ekyc:8.4", "ekyc:8.26"]
+    gold = ["card:8.4", "card:8.26"]
     assert hit_at_k(RANKED, gold, k=5) == 1.0 and hit_at_k(RANKED, ["ftfc:15.4"]) == 0.0
     # duplicate chunks of 8.10 count once, so 8.26 (rank 6 after dedupe) is outside the top 5
     assert recall_at_k(RANKED, gold, k=5) == 0.5 and recall_at_k(RANKED, gold, k=6) == 1.0
@@ -42,7 +42,7 @@ def test_hit_recall_and_mrr():
 
 
 def test_coverage_counts_each_gold_paragraph_once():
-    assert coverage(["ekyc:8.4"], ["ekyc:8.4", "ekyc:8.4", "ekyc:8.10"]) == 0.5
+    assert coverage(["card:8.4"], ["card:8.4", "card:8.4", "card:8.10"]) == 0.5
     assert coverage(["x"], []) == 0.0
 
 
@@ -74,13 +74,13 @@ def test_faithfulness_mean_and_percentile():
 
 
 def test_paragraph_keys_distinguish_appendices():
-    assert paragraph_key({"doc_code": "ekyc", "scope": "main", "paragraph_id": "8.4"}) == "ekyc:8.4"
-    assert paragraph_key({"doc_code": "ekyc", "scope": "Appendix 2", "paragraph_id": "13"}) == "ekyc:Appendix 2:13"
+    assert paragraph_key({"doc_code": "card", "scope": "main", "paragraph_id": "8.4"}) == "card:8.4"
+    assert paragraph_key({"doc_code": "card", "scope": "Appendix 2", "paragraph_id": "13"}) == "card:Appendix 2:13"
 
 
 def test_every_golden_label_exists_in_the_chunks():
     items = load_golden()
-    assert len(items) >= 40 and {i.category for i in items} >= {"comparison", "follow_up", "ambiguous"}
+    assert len(items) >= 40 and {i.category for i in items} >= {"two_documents", "follow_up", "ambiguous"}
     assert missing_labels(items, chunk_texts()) == []
 
 
@@ -91,18 +91,18 @@ def test_unanswerable_items_have_no_gold_paragraphs():
 
 def test_missing_labels_are_reported():
     item = GoldenItem(
-        id="x", category="paraphrased", question="q", expected_paragraphs=["ekyc:99.9"], expected_outcome="answer"
+        id="x", category="scenario", question="q", expected_paragraphs=["card:99.9"], expected_outcome="answer"
     )
-    assert missing_labels([item], {"ekyc:8.4": ["t"]}) == ["x: ekyc:99.9"]
+    assert missing_labels([item], {"card:8.4": ["t"]}) == ["x: card:99.9"]
 
 
 # ---------------------------------------------------------------- judge, report, estimate
 
 
-def turn(item_id="fact-6", mode="agentic", correct=True, recall=0.5, cached=False, **extra):
+def turn(item_id="card-2", mode="agentic", correct=True, recall=0.5, cached=False, **extra):
     base = {
         "item_id": item_id,
-        "category": "paraphrased",
+        "category": "scenario",
         "mode": mode,
         "conversation": "User: q",
         "standalone_question": "q",
@@ -112,8 +112,8 @@ def turn(item_id="fact-6", mode="agentic", correct=True, recall=0.5, cached=Fals
         "status": "answered" if correct else "not_covered",
         "answer": GroundedAnswer(status="answered", summary="s"),
         "evidence": [],
-        "cited_keys": ["ekyc:Appendix 2:10"],
-        "evidence_keys": ["ekyc:Appendix 2:10", "ekyc:Appendix 2:11"],
+        "cited_keys": ["card:13.3"],
+        "evidence_keys": ["card:13.3", "card:20.2"],
         "citation_recall": recall,
         "evidence_recall": 1.0,
         "verified": True,
@@ -154,8 +154,8 @@ def test_latency_ignores_cached_replays_and_errors_are_counted_apart():
 def test_report_explains_where_each_gold_paragraph_was_lost():
     items = load_golden()
     by_id = {i.id: i for i in items}
-    before = score(by_id["fact-4"], "hybrid (RRF)", ["ftfc:9.1"])
-    after = score(by_id["fact-4"], "+ exact lookup", ["ekyc:9.1", "amlcft:9.1", "ftfc:9.1"])
+    before = score(by_id["loan-4"], "hybrid (RRF)", ["pf:10.1"])
+    after = score(by_id["loan-4"], "+ exact lookup", ["card:10.1", "rrf:10.1", "pf:10.1"])
     report, data = build_report(
         "test",
         {
@@ -172,8 +172,8 @@ def test_report_explains_where_each_gold_paragraph_was_lost():
         {"llm_requests": {}, "embeddings": 0, "reranks": 0, "cache_hits": 0},
     )
     assert "| hybrid (RRF) | 1 | 100% | 100% | 1.00 |" in report
-    assert "fact-4 (paraphrased): hybrid (RRF) → + exact lookup: MRR@5 1.00 → 0.33" in report
-    assert "retrieved but not cited: ['ekyc:Appendix 2:11']" in report
+    assert "loan-4 (scenario): hybrid (RRF) → + exact lookup: MRR@5 1.00 → 0.33" in report
+    assert "retrieved but not cited: ['card:20.2']" in report
     assert "expected answer, got refuse" in report
     assert "Syakir spot-checked 0 item(s)" in report and "How to read this" in report
     assert set(data["answers_by_mode"]) == {"agentic", "traditional"}
@@ -181,7 +181,7 @@ def test_report_explains_where_each_gold_paragraph_was_lost():
 
 def test_estimate_counts_follow_up_turns_and_the_judge():
     items = {i.id: i for i in load_golden()}
-    one = estimate([items["fact-6"]], ["agentic"], judge=True, cross_check=0)
+    one = estimate([items["card-2"]], ["agentic"], judge=True, cross_check=0)
     follow_up = estimate([items["followup-1"]], ["agentic"], judge=True, cross_check=0)
     key = f"expected {quota_name(role_models('planner')[0])}"  # whichever model the planner uses here
     assert follow_up[key] > one[key] and follow_up["worst case, all models"] == 2 * 5 + 1
@@ -189,20 +189,20 @@ def test_estimate_counts_follow_up_turns_and_the_judge():
 
 def test_cross_check_sample_covers_every_category():
     turns = [
-        turn(item_id=f"{c}-{i}", category=c) for c in ("scenario", "comparison", "cross_reference") for i in range(5)
+        turn(item_id=f"{c}-{i}", category=c) for c in ("scenario", "two_documents", "product_variant") for i in range(5)
     ]
     assert [t.category for t in stratified(turns, 4)] == [
         "scenario",
-        "comparison",
-        "cross_reference",
+        "two_documents",
+        "product_variant",
         "scenario",
     ]
 
 
 def test_only_rejects_unknown_ids_and_ignores_repeats():
     golden = load_golden()
-    retrieval, answers = select_items(golden, Namespace(smoke=False, full=False, only=["fact-6", "fact-6"]))
-    assert [i.id for i in answers] == ["fact-6"]
+    retrieval, answers = select_items(golden, Namespace(smoke=False, full=False, only=["card-2", "card-2"]))
+    assert [i.id for i in answers] == ["card-2"]
     with pytest.raises(SystemExit, match="Unknown item id"):
         select_items(golden, Namespace(smoke=False, full=False, only=["nope"]))
 
@@ -235,7 +235,7 @@ def test_answer_eval_runs_follow_ups_in_one_thread_and_counts_only_the_last_turn
         category="follow_up",
         previous_turns=["biometric technology for banks?"],
         question="and technology",
-        expected_paragraphs=["ekyc:8.4"],
+        expected_paragraphs=["card:8.4"],
         expected_outcome="answer",
     )
     llm = CountingLLM(generator=[GOOD, GOOD])
@@ -250,16 +250,16 @@ def test_a_failing_item_is_recorded_as_an_error_and_the_run_goes_on():
     items = [
         GoldenItem(
             id="a",
-            category="paraphrased",
+            category="scenario",
             question="technology",
-            expected_paragraphs=["ekyc:8.4"],
+            expected_paragraphs=["card:8.4"],
             expected_outcome="answer",
         ),
         GoldenItem(
             id="b",
-            category="paraphrased",
+            category="scenario",
             question="technology",
-            expected_paragraphs=["ekyc:8.4"],
+            expected_paragraphs=["card:8.4"],
             expected_outcome="answer",
         ),
     ]
@@ -274,9 +274,9 @@ def test_a_failing_item_is_recorded_as_an_error_and_the_run_goes_on():
 def test_a_cached_replay_is_marked_so_its_latency_is_ignored():
     item = GoldenItem(
         id="a",
-        category="paraphrased",
+        category="scenario",
         question="technology",
-        expected_paragraphs=["ekyc:8.4"],
+        expected_paragraphs=["card:8.4"],
         expected_outcome="answer",
     )
     llm = CountingLLM(generator=[GOOD])
@@ -300,14 +300,14 @@ def test_the_judge_sees_the_users_conversation_and_the_cited_passages():
     evidence = merge_evidence([], to_evidence([candidate("e84", EVAL_CORPUS["e84"])], "search", "q"))
     judge_answer(llm, "User: earlier\nUser: and now?", GOOD, evidence)
     prompt = llm.calls[0][1][-1].content
-    assert "User: earlier\nUser: and now?" in prompt and "[E1] ekyc para 8.4 (S)" in prompt
+    assert "User: earlier\nUser: and now?" in prompt and "[E1] card para 8.4 (S)" in prompt
 
 
 def test_ablation_stages_on_a_fake_search():
     class Hit:
         def __init__(self, cid, pid):
             self.id = cid
-            self.payload = {"doc_code": "ekyc", "scope": "main", "paragraph_id": pid, "embed_text": pid, "text": pid}
+            self.payload = {"doc_code": "card", "scope": "main", "paragraph_id": pid, "embed_text": pid, "text": pid}
 
     class Repo:
         def search_dense(self, vector, limit):
@@ -330,13 +330,13 @@ def test_ablation_stages_on_a_fake_search():
         id="x",
         category="scenario",
         question="what does para 8.4 say",
-        expected_paragraphs=["ekyc:8.4"],
+        expected_paragraphs=["card:8.4"],
         expected_outcome="answer",
     )
     scores, errors = evaluate_retrieval([item], SearchParts(Repo(), lambda q: [0.0], Rerank()))
     by_stage = {s.stage: s for s in scores}
     assert not errors and set(by_stage) == set(STAGES)
-    assert by_stage["dense only"].mrr == 0.5 and by_stage["+ exact lookup"].ranked[0] == "ekyc:8.4"
+    assert by_stage["dense only"].mrr == 0.5 and by_stage["+ exact lookup"].ranked[0] == "card:8.4"
     assert by_stage["+ rerank"].mrr == 1.0 and by_stage["+ selection"].hit == 1.0
 
 

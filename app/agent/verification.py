@@ -1,4 +1,4 @@
-"""The verifier: code checks the generator's citations (PROJECT_PLAN §5.4).
+"""The verifier: code checks the generator's citations (PROJECT_PLAN §5.4, §14.3).
 
 | # | Check                                              | If it fails                    |
 |---|----------------------------------------------------|--------------------------------|
@@ -11,7 +11,10 @@
 | 6 | something valid is left                            | becomes not_covered (refusal)  |
 | 7 | no cross-reference left out: a cited passage that  | incomplete                     |
 |   | depends on another given passage ("as required     |                                |
-|   | under paragraph 8.4") is answered with it          |                                |
+|   | under paragraph 11.4") is answered with it         |                                |
+| 8 | the summary gives the month and year of a cited    | code adds "This applies from   |
+|   | rule not yet in force                              | 1 January 2027." (fix)         |
+| 9 | at most MAX_STATEMENTS statements                  | keep the first ones (fix)      |
 
 Fixes are applied silently and recorded. Serious problems get one
 regeneration with feedback (the graph decides that); if they persist,
@@ -20,36 +23,52 @@ incomplete answer also gets the one regeneration, but if it stays
 incomplete it is kept as it is: nothing in it is wrong, only missing.
 
 Check 4 flags only G: appendix paragraphs and tables carry no S/G marker
-(e.g. the FAR thresholds, e-KYC Appendix 2 para 13), and they can state
-obligations. Presenting *guidance* as an obligation is the error to catch,
-and so is presenting an FTFC example box ("Good practices") as one (the
+(e.g. Complaints Handling Appendix II, the turnaround times), and they can
+state obligations. Presenting *guidance* as an obligation is the error to
+catch, and so is presenting an example box ("Good practices") as one (the
 check keeps its name, must_cites_only_guidance: a box counts as guidance
-here). It looks at the cited passages the quote comes from, so citing an S
-paragraph alongside does not let a quote from guidance pass as a "must".
+here). Check 4 looks at the cited passages the quote comes from, so citing
+an S paragraph alongside does not let a quote from guidance pass as a "must".
+
+Check 8 is about the summary, the sentence a customer reads first. Each
+statement resting on a rule not yet in force gets a "From 1 January 2027"
+badge from code (the API's `not_in_force_until`), so its text needn't repeat
+the date (requiring it made the generator date every line, and a regeneration
+that missed one cut a correct answer). The date is a fact code knows, so a
+summary without it is fixed by code, not regenerated. Dates in an "effective
+note" (Credit Card 21.2: "for existing products from 1 January 2027") reach
+the generator as a note and are not checked.
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Sequence
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.agent.evidence import Evidence, cross_references
+from app.agent.evidence import Evidence, cross_references, long_date
 from app.agent.schemas import GroundedAnswer, Statement
 
-NOT_COVERED_SUMMARY = (
-    "The BNM policy documents I can search (e-KYC, FTFC and AML/CFT/CPF & TFS) don't cover this question."
-)
+NOT_COVERED_SUMMARY = "The Bank Negara Malaysia policy documents I can search don't cover this question."
 PARTIAL_SUMMARY_PREFIX = "Only part of the answer could be verified against the documents: "
 MIN_QUOTE_WORDS = 3
+MAX_STATEMENTS = 6  # PROJECT_PLAN §14.4: a customer reads the first few points, not a list of ten
 _ELLIPSIS_RE = re.compile(r"\.{3,}|…")
 _WORD_RE = re.compile(r"\w+")
 _EVIDENCE_ID_RE = re.compile(r"^\[?\s*[Ee]\s*(\d+)\s*\]?$")
 
 CheckName = Literal[
-    "unknown_id", "uncited", "quote_not_found", "must_cites_only_guidance", "status", "missing_cross_reference"
+    "unknown_id",
+    "uncited",
+    "quote_not_found",
+    "must_cites_only_guidance",
+    "status",
+    "missing_cross_reference",
+    "future_rule_undated",
+    "too_many_statements",
 ]
 
 
@@ -114,7 +133,49 @@ def _status_for(answer: GroundedAnswer, statements: list[Statement]) -> Grounded
     return answer.model_copy(update={"status": status, "statements": statements})
 
 
-def check_answer(answer: GroundedAnswer, evidence: Sequence[Evidence]) -> VerificationReport:
+def dated(text: str, day: date) -> bool:
+    """The text gives this date's month and year: "1 January 2027", "January 2027", "Jan 2027"."""
+    return re.search(rf"\b{day:%b}\w*\.?\s+{day.year}\b", text, re.IGNORECASE) is not None
+
+
+def date_the_summary(
+    answer: GroundedAnswer, cited: Sequence[Evidence], today: date
+) -> tuple[GroundedAnswer, Issue | None]:
+    """Check 8: the summary names when the rules it rests on take effect."""
+    missing = sorted({s for e in cited if (s := e.not_in_force_until(today)) and not dated(answer.summary, s)})
+    if not missing:
+        return answer, None
+    sentence = f"This applies from {' or '.join(long_date(day) for day in missing)}."
+    issue = Issue(check="future_rule_undated", statement=None, detail=f"added to the summary: {sentence}")
+    return answer.model_copy(update={"summary": f"{sentence} {answer.summary}"}), issue
+
+
+def _statement_issues(index: int, statement: Statement, cited: list[Evidence]) -> list[Issue]:
+    """Checks 3 and 4 for one statement."""
+    issues = []
+    quoted = [e for e in cited if quote_found(statement.quote, e.text)]
+    if not quoted:
+        issues.append(
+            Issue(
+                check="quote_not_found",
+                statement=index,
+                detail=f"quote {statement.quote!r} is not in {', '.join(statement.evidence_ids)}",
+            )
+        )
+    source = quoted or cited
+    if statement.obligation == "must" and all(e.provision == "G" or e.example for e in source):
+        issues.append(
+            Issue(
+                check="must_cites_only_guidance",
+                statement=index,
+                detail=f"'must' statement cites only guidance (G) or example boxes {', '.join(statement.evidence_ids)}",
+            )
+        )
+    return issues
+
+
+def check_answer(answer: GroundedAnswer, evidence: Sequence[Evidence], today: date) -> VerificationReport:
+    """`today` comes from the graph context: Malaysia's date, or a pinned date in evaluations."""
     by_id = {e.id: e for e in evidence}
     fixes: list[Issue] = []
     kept: list[Statement] = []
@@ -133,39 +194,31 @@ def check_answer(answer: GroundedAnswer, evidence: Sequence[Evidence]) -> Verifi
             fixes.append(Issue(check="uncited", statement=index, detail=f"dropped uncited statement: {statement.text}"))
             continue
         kept.append(statement.model_copy(update={"evidence_ids": valid}))
+    if len(kept) > MAX_STATEMENTS:  # check 9: the generator lists the most important points first
+        detail = f"kept the first {MAX_STATEMENTS} of {len(kept)} statements"
+        fixes.append(Issue(check="too_many_statements", statement=None, detail=detail))
+        kept = kept[:MAX_STATEMENTS]
 
     checked = _status_for(answer, kept)
     if checked.status != answer.status:
         fixes.append(Issue(check="status", statement=None, detail=f"status {answer.status} -> {checked.status}"))
 
-    serious: list[Issue] = []
-    for index, statement in enumerate(checked.statements):
-        cited = [by_id[i] for i in statement.evidence_ids]
-        if not any(quote_found(statement.quote, e.text) for e in cited):
-            serious.append(
-                Issue(
-                    check="quote_not_found",
-                    statement=index,
-                    detail=f"quote {statement.quote!r} is not in {', '.join(statement.evidence_ids)}",
-                )
-            )
-        quoted = [e for e in cited if quote_found(statement.quote, e.text)] or cited
-        if statement.obligation == "must" and all(e.provision == "G" or e.example for e in quoted):
-            serious.append(
-                Issue(
-                    check="must_cites_only_guidance",
-                    statement=index,
-                    detail=f"'must' statement cites only guidance (G) or example boxes {', '.join(statement.evidence_ids)}",
-                )
-            )
+    serious = [
+        issue
+        for index, statement in enumerate(checked.statements)
+        for issue in _statement_issues(index, statement, [by_id[i] for i in statement.evidence_ids])
+    ]
+    cited = [by_id[i] for i in dict.fromkeys(i for s in checked.statements for i in s.evidence_ids)]
+    checked, undated = date_the_summary(checked, cited, today)
+    fixes += [undated] if undated else []
     return VerificationReport(
         answer=checked, fixes=fixes, serious=serious, incomplete=_missing_cross_references(checked, evidence)
     )
 
 
 def _missing_cross_references(answer: GroundedAnswer, evidence: Sequence[Evidence]) -> list[Issue]:
-    """Check 7: e-KYC 8.10 (G) says "as required under paragraph 8.4"; if
-    8.4 was given to the generator, an answer citing 8.10 must use it too."""
+    """Check 7: PF 11.8 says "as required under paragraph 11.4"; if 11.4 was
+    given to the generator, an answer citing 11.8 must use it too."""
     cited = {i for s in answer.statements for i in s.evidence_ids}
     missing: list[Issue] = []
     for item in (e for e in evidence if e.id in cited):

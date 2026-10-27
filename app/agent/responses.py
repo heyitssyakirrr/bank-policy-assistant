@@ -13,13 +13,15 @@ from app.agent.schemas import GroundedAnswer
 from app.agent.state import AgentState
 
 OUT_OF_SCOPE = (
-    "I can only answer questions about three Bank Negara Malaysia policy documents: e-KYC, Fair Treatment "
-    "of Financial Consumers, and AML/CFT/CPF & TFS for Financial Institutions. This question is outside them."
+    "I can only explain what Bank Negara Malaysia's rules say banks must and may do for you: credit cards, "
+    "personal loans and BNPL, floating loan rates, scams and unauthorised transactions, complaints, and fair "
+    "treatment. I can't give a bank's current rates or fees, or advice on what you should do with your money; "
+    "for those, ask your bank or check its product disclosure sheet."
 )
 GREETING = (
-    "Hello! I answer questions about BNM's e-KYC, Fair Treatment of Financial Consumers and AML/CFT/CPF & TFS "
-    'policy documents, with paragraph citations. For example: "Can a customer be onboarded without meeting '
-    'face to face?"'
+    "Hello! Tell me what happened with your bank, and I'll explain what the bank must do, what it may do and "
+    "what you can do next, quoting Bank Negara Malaysia's rules. For example: \"Money left my account after I "
+    'clicked a link in an SMS. Will my bank refund me?"'
 )
 
 

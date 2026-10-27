@@ -8,13 +8,13 @@ the difference is only in who decides the steps.
 import streamlit as st
 
 from ui.backend import backend
-from ui.components import can_ask, render_turn, result_badge, sector_setting, stream_turn
+from ui.components import can_ask, render_turn, result_badge, stream_turn
 
 EXAMPLES = [
-    "What does e-KYC paragraph 8.10 require?",
-    "What does para 8.2 say?",
-    "How do the e-KYC verification rules differ from AML's non-face-to-face rules?",
-    "What is the interest rate cap on credit cards?",
+    "Someone used my credit card online and the bank wants me to pay first while it investigates. Is that allowed?",
+    "My BNPL payment was one day late and they charged me a fee. Can they?",
+    "What does para 9.1 say?",
+    "What is Maybank's credit card interest rate?",
 ]
 SIDES = {
     "traditional": ("Traditional RAG", "One search with the question as typed, then the answer."),
@@ -23,9 +23,6 @@ SIDES = {
 
 api = backend()
 results: dict = st.session_state.setdefault("compare_results", {})
-
-with st.sidebar:
-    sector = sector_setting()
 
 
 def use_example() -> None:
@@ -58,7 +55,7 @@ if submitted and question.strip() and can_ask(count=2):
     results["question"] = question
     for mode, panel in panels.items():
         with panel:
-            asked = stream_turn(api, question, mode, sector, conversation_id=None)
+            asked = stream_turn(api, question, mode, conversation_id=None)
         results[mode], results[f"{mode}_error"] = asked.turn, asked.error
     st.rerun()
 

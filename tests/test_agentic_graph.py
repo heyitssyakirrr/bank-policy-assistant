@@ -1,7 +1,7 @@
 """Every agentic graph path, run deterministically with a scripted LLM
-(PROJECT_PLAN §8.1). The corpus mirrors real cases from the PDFs: e-KYC
-8.10 refers to 8.4, and AML repeats a rule in 14A (banking) and 14B
-(insurance/takaful)."""
+(PROJECT_PLAN §8.1). The corpus is a small fake: one passage that refers
+to another ("as required under paragraph 8.4"), a rule copied in two
+documents, and an FTFC passage."""
 
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -22,8 +22,8 @@ CORPUS = {
         "8.10", "G 8.10 In verifying identity through biometric matching as required under paragraph 8.4", provision="G"
     ),
     "e84": payload("8.4", "S 8.4 A financial institution shall verify identity using biometric technology"),
-    "a14a": payload("14A.15.1", f"G 14A.15.1 Reporting institutions {RULE}", "amlcft", "G", sector="banking"),
-    "a14b": payload("14B.17.1", f"G 14B.17.1 Reporting institutions {RULE}", "amlcft", "G", sector="insurance_takaful"),
+    "a14a": payload("14A.15.1", f"G 14A.15.1 Reporting institutions {RULE}", "pf", "G"),
+    "a14b": payload("14B.17.1", f"G 14B.17.1 Reporting institutions {RULE}", "pf", "G"),
     "f82": payload("8.2", "G 8.2 Appendix 1 lists examples of fair treatment outcomes", "ftfc", "G"),
 }
 
@@ -54,12 +54,12 @@ def answer(evidence_id="E1", quote="verify identity using biometric technology",
     return GroundedAnswer(status="answered", summary="s", statements=[statement])
 
 
-def run(llm, question="Q?", sector="banking", budget=None, graph=None, thread="t"):
+def run(llm, question="Q?", budget=None, graph=None, thread="t"):
     search = FakeSearch(CORPUS)
     context = AgentContext(llm=llm, search=search, budget=budget or Budget())
     graph = graph or build_agentic_graph()
     config = {"configurable": {"thread_id": thread}}
-    return graph.invoke(turn_input(question, sector), config, context=context), search
+    return graph.invoke(turn_input(question), config, context=context), search
 
 
 def test_simple_search_path_costs_three_llm_calls():
@@ -72,8 +72,8 @@ def test_simple_search_path_costs_three_llm_calls():
 
 def test_comparison_runs_one_filtered_search_per_part_in_parallel():
     searches = [
-        {"query": "biometric identity", "documents": ["ekyc"]},
-        {"query": "face-to-face", "documents": ["amlcft"]},
+        {"query": "biometric identity", "documents": ["card"]},
+        {"query": "face-to-face", "documents": ["pf"]},
     ]
     llm = ScriptedLLM(
         planner=[plan(searches=searches)],
@@ -81,8 +81,8 @@ def test_comparison_runs_one_filtered_search_per_part_in_parallel():
         generator=[answer(evidence_id="E2")],
     )
     state, search = run(llm)
-    assert sorted(s["documents"][0] for s in search.searches) == ["amlcft", "ekyc"]
-    assert {e.document for e in state["evidence"]} == {"ekyc", "amlcft"}
+    assert sorted(s["documents"][0] for s in search.searches) == ["card", "pf"]
+    assert {e.document for e in state["evidence"]} == {"card", "pf"}
     assert len({e.id for e in state["evidence"]}) == len(state["evidence"])  # labels unique after the merge
 
 
@@ -101,7 +101,7 @@ def test_cross_reference_is_followed_before_answering():
     # e-KYC 8.10 says "as required under paragraph 8.4": the reviewer asks for 8.4.
     llm = ScriptedLLM(
         planner=[plan(searches=["matching"])],  # finds only 8.10
-        reviewer=[review(sufficient=False, relevant=["E1"], cross=[("ekyc", "8.4")]), review(relevant=["E1", "E2"])],
+        reviewer=[review(sufficient=False, relevant=["E1"], cross=[("card", "8.4")]), review(relevant=["E1", "E2"])],
         generator=[answer(evidence_id="E2")],
     )
     state, search = run(llm, question="What does 8.10 require?")
@@ -168,25 +168,12 @@ def test_reviewer_failure_answers_from_all_evidence():
 
 def test_paragraph_not_in_the_index_falls_back_to_a_search():
     llm = ScriptedLLM(
-        planner=[plan(route="lookup", refs=[("ekyc", "99.9")])], reviewer=[review(sufficient=False, relevant=[])]
+        planner=[plan(route="lookup", refs=[("card", "99.9")])], reviewer=[review(sufficient=False, relevant=[])]
     )
     state, search = run(llm)
-    assert search.searches[0]["query"] == "Q?" and search.searches[0]["documents"] == ["ekyc"]  # the question
-    assert state["search_log"][0]["missing"] == ["ekyc:99.9"]
+    assert search.searches[0]["query"] == "Q?" and search.searches[0]["documents"] == ["card"]  # the question
+    assert state["search_log"][0]["missing"] == ["card:99.9"]
     assert state["answer"].status == "not_covered"  # nothing relevant: refused without a generator call
-
-
-def test_sector_named_in_the_question_applies_to_the_whole_answer():
-    takaful = {"query": "non face-to-face business relationships", "sector": "insurance_takaful"}
-    llm = ScriptedLLM(
-        planner=[plan(searches=[takaful])],
-        reviewer=[review()],
-        generator=[answer(quote=RULE, obligation="should_or_may")],
-    )
-    state, search = run(llm, sector="banking")
-    assert search.searches[0]["sector"] == "insurance_takaful" and state["sector"] == "insurance_takaful"
-    assert state["evidence"][0].chunk_id == "a14b"  # the takaful copy, not the banking one
-    assert "insurers and takaful operators" in llm.calls[-1][1][-1].content
 
 
 def test_follow_up_question_sees_the_conversation():
@@ -223,7 +210,7 @@ def test_every_step_can_be_described():
     context = AgentContext(llm=llm, search=FakeSearch(CORPUS))
     lines = [
         line
-        for chunk in graph.stream(turn_input("Q?", "banking"), context=context, stream_mode="updates")
+        for chunk in graph.stream(turn_input("Q?"), context=context, stream_mode="updates")
         for node, update in chunk.items()
         for line in describe_step(node, update)
     ]
@@ -244,46 +231,19 @@ def test_generator_reads_the_rewritten_follow_up_question():
 
 def test_one_failing_search_branch_keeps_the_others_evidence():
     class FlakySearch(FakeSearch):
-        def search(self, question, sector, documents=(), paragraph_refs=None):
+        def search(self, question, documents=(), paragraph_refs=None):
             if question == "face-to-face":
                 raise TimeoutError("qdrant")
-            return super().search(question, sector, documents, paragraph_refs)
+            return super().search(question, documents, paragraph_refs)
 
     llm = ScriptedLLM(
         planner=[plan(searches=["technology", "face-to-face"])], reviewer=[review()], generator=[answer()]
     )
     context = AgentContext(llm=llm, search=FlakySearch(CORPUS))
-    state = build_agentic_graph().invoke(turn_input("Q?", "banking"), context=context)
+    state = build_agentic_graph().invoke(turn_input("Q?"), context=context)
     assert state["answer"].status == "answered" and state["evidence"]
     assert any("failed" in note for note in state["notes"])
     assert any(record.get("error") == "TimeoutError" for record in state["search_log"])
-
-
-def test_a_search_without_a_sector_keeps_the_users_sector():
-    # "How do CDD rules for banks differ from takaful operators?": one side names no sector.
-    searches = [{"query": "face-to-face"}, {"query": "face-to-face takaful", "sector": "insurance_takaful"}]
-    llm = ScriptedLLM(
-        planner=[plan(searches=searches)],
-        reviewer=[review()],
-        generator=[answer(quote=RULE, obligation="should_or_may")],
-    )
-    state, search = run(llm, sector="banking")
-    assert state["sector"] == "banking"
-    assert sorted(s["sector"] for s in search.searches) == ["banking", "insurance_takaful"]
-
-
-def test_cross_sector_comparison_keeps_both_sectors_copies():
-    searches = [
-        {"query": "face-to-face", "sector": "banking"},
-        {"query": "face-to-face", "sector": "insurance_takaful"},
-    ]
-    llm = ScriptedLLM(
-        planner=[plan(searches=searches)],
-        reviewer=[review()],
-        generator=[answer(quote=RULE, obligation="should_or_may")],
-    )
-    state, _ = run(llm)
-    assert {"a14a", "a14b"} <= {e.chunk_id for e in state["evidence"]}
 
 
 def test_search_and_lookup_run_together():
@@ -309,16 +269,16 @@ def test_time_budget_stops_the_loop():
     more = review(sufficient=False, relevant=["E1"], follow_ups=["face-to-face"])
     llm = ScriptedLLM(planner=[plan(searches=["technology"])], reviewer=[more], generator=[answer()])
     context = AgentContext(llm=llm, search=FakeSearch(CORPUS), clock=lambda: 1000.0)
-    state = build_agentic_graph().invoke(turn_input("Q?", "banking", started_at=100.0), context=context)
+    state = build_agentic_graph().invoke(turn_input("Q?", started_at=100.0), context=context)
     assert llm.roles() == ["planner", "reviewer", "generator"]
     assert any("time budget" in note for note in state["notes"])
 
 
 def test_search_ceiling_holds_with_lookup_fallbacks():
     three = ["technology", "face-to-face", "matching"]
-    lookup_more = review(sufficient=False, relevant=["E1"], cross=[("ekyc", "77.7")])
+    lookup_more = review(sufficient=False, relevant=["E1"], cross=[("card", "77.7")])
     llm = ScriptedLLM(
-        planner=[plan(route="search_and_lookup", searches=three, refs=[("ekyc", "99.9")])],
+        planner=[plan(route="search_and_lookup", searches=three, refs=[("card", "99.9")])],
         reviewer=[lookup_more, review()],
         generator=[answer()],
     )
@@ -339,11 +299,11 @@ ONLY_810 = Statement(
 def linked_run(generator_script, budget=None):
     llm = ScriptedLLM(
         planner=[plan(searches=["matching"])],
-        reviewer=[review(sufficient=False, relevant=["E1"], cross=[("ekyc", "8.4")]), review(relevant=["E1", "E2"])],
+        reviewer=[review(sufficient=False, relevant=["E1"], cross=[("card", "8.4")]), review(relevant=["E1", "E2"])],
         generator=generator_script,
     )
     context = AgentContext(llm=llm, search=FakeSearch(LINKED_CORPUS), budget=budget or Budget())
-    return build_agentic_graph().invoke(turn_input("What does 8.10 require?", "banking"), context=context), llm
+    return build_agentic_graph().invoke(turn_input("What does 8.10 require?"), context=context), llm
 
 
 def test_an_incomplete_answer_is_regenerated_as_the_fifth_llm_call():

@@ -126,10 +126,12 @@ class Chunk:
     word_count: int
     content_hash: str  # changes when embed_text changes -> tells us what to re-embed
     block_indexes: list[int] = field(default_factory=list)  # provenance, for debugging
-    sector: str | None = None  # e.g. "banking" for AML Part 14A; None = applies to everyone
+    applies_to: str | None = None  # "credit card-i": a rule only for that product; None = every product
+    effective_from: str | None = None  # ISO date the paragraph takes effect (the document's, or its own)
+    effective_note: str | None = None  # a date detail in words ("for existing products from 1 January 2027")
 
     def citation(self) -> str:
-        """e.g. 'e-KYC, para 8.2 (S), p. 6' — the format the UI will show."""
+        """e.g. 'Credit Card and Credit Card-i Policy Document, para 13.3 (S), p. 8': the format the UI shows."""
         if self.paragraph_id:
             where = f"para {self.paragraph_id}" + (f" ({self.provision})" if self.provision else "")
             if self.scope != "main":

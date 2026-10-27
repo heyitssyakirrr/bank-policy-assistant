@@ -10,7 +10,7 @@ chunks (what the generator would read) against the gold paragraphs
     hybrid (RRF)      both, fused by rank
     + exact lookup    paragraph numbers in the question fetched directly
     + rerank          Cohere cross-encoder over the fused candidates
-    + selection       sector copies collapsed, other sectors demoted (= the traditional mode's search)
+    + selection       named paragraphs guaranteed a place (= the traditional mode's search)
 
 The agentic mode's evidence is scored by the answer evaluation and added as
 a last row. Cost per question: 1 query embedding + 1 rerank, both cached,
@@ -75,7 +75,7 @@ def stage_rankings(item: GoldenItem, parts: SearchParts, candidates: int) -> dic
     with_exact = retrieval.retrieve(question).chunks
     scores = parts.reranker.rerank(question, [c.payload["embed_text"] for c in with_exact])
     reranked = [with_exact[s.index] for s in sorted(scores, key=lambda s: s.score, reverse=True)]
-    selected = SearchService(retrieval, parts.reranker).search(question, sector=item.sector).final
+    selected = SearchService(retrieval, parts.reranker).search(question).final
 
     return {
         "dense only": _keys([h.payload for h in dense]),

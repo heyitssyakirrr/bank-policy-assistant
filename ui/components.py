@@ -1,9 +1,11 @@
 """Pieces shared by the pages: the sidebar settings, the visitor's limits and
 history, the live step timeline, and how an answered turn looks.
 
-A turn (a TurnView dict) is drawn as: a status badge and who it applies to,
-the "In short" summary, the statements grouped as MUST / MAY / INFO with
-citation links, the sources, the agent steps, the cost line and thumbs up / down.
+A turn (a TurnView dict) is drawn in two layers (PROJECT_PLAN §14.4): what a
+customer reads (a status badge, the direct answer, the statements grouped as
+"Your bank must" / "What you can do" / "Your bank should or may" / "Good to
+know", each with its citation and date or product badge), and the proof,
+opened on demand (the policy wording, the agent steps, the cost line).
 """
 
 from __future__ import annotations
@@ -16,13 +18,6 @@ import streamlit as st
 from app.core.config import settings
 from ui.backend import Backend
 
-SECTORS: dict[str, str | None] = {
-    "Banking": "banking",
-    "Insurance and takaful": "insurance_takaful",
-    "Money services": "money_services",
-    "E-money": "non_bank_e_money",
-    "All sectors": None,
-}
 MODES = {"Agentic": "agentic", "Traditional": "traditional"}
 STATUS_BADGES = {  # (label, colour, icon)
     "answered": ("Answered", "green", ":material/check_circle:"),
@@ -36,10 +31,14 @@ OUTCOME_BADGES = {
     "out_of_scope": ("Outside the documents", "gray", ":material/block:"),
     "small_talk": ("Hello", "gray", ":material/waving_hand:"),
 }
-OBLIGATION_TAGS = {"must": ("MUST", "red"), "should_or_may": ("MAY", "blue"), "information": ("INFO", "gray")}
-# The group titles read with their badge: "MUST obligations", "MAY options and guidance", "INFO background".
-OBLIGATION_GROUPS = {"must": "obligations", "should_or_may": "options and guidance", "information": "background"}
-PROVISION_LABELS = {"S": "Standard (S): an obligation", "G": "Guidance (G)"}
+# Group order and titles: the bank's duties, then the customer's own steps, then the rest.
+OBLIGATION_GROUPS = {
+    "must": ("Your bank must", "red", ":material/gavel:"),
+    "action": ("What you can do", "green", ":material/directions_run:"),
+    "should_or_may": ("Your bank should or may", "blue", ":material/tune:"),
+    "information": ("Good to know", "gray", ":material/info:"),
+}
+PROVISION_LABELS = {"S": "Standard (S): the bank must comply", "G": "Guidance (G): encouraged, not required"}
 MODE_HELP = (
     "Agentic: the model plans the searches, runs them in parallel, checks the evidence and searches again "
     "if something is missing. Traditional: one search, then the answer."
@@ -64,17 +63,6 @@ def _remembered(widget, label: str, options: list[str], store: str, **kwargs) ->
         kwargs |= {"default": st.session_state[store], "required": True}
     widget(label, options, key=key, on_change=keep, **kwargs)
     return st.session_state[store]
-
-
-def sector_setting() -> str | None:
-    label = _remembered(
-        st.selectbox,
-        "Your institution",
-        list(SECTORS),
-        "sector_label",
-        help="Rules for your sector come first. A sector named in the question takes priority.",
-    )
-    return SECTORS[label]
 
 
 def mode_setting() -> str:
@@ -152,13 +140,13 @@ class Asked(NamedTuple):
 INTERRUPTED_MESSAGE = "The answer was interrupted. Please ask again."
 
 
-def stream_turn(backend: Backend, question: str, mode: str, sector: str | None, conversation_id: str | None) -> Asked:
+def stream_turn(backend: Backend, question: str, mode: str, conversation_id: str | None) -> Asked:
     """Ask, showing each agent step as it finishes (and an error, if any)."""
     started: dict[str, Any] = {}
     previous_ms = 0
     label = "Reading the question"
     with st.status(f":shimmer[{label}]", type="compact", expanded=True) as status:
-        for event in backend.chat(question, mode, sector, conversation_id):
+        for event in backend.chat(question, mode, conversation_id):
             match event["type"]:
                 case "start":
                     started = event
@@ -190,8 +178,8 @@ def live_label(step: dict[str, Any], current: str) -> str:
 
 
 def obligation_groups(statements: list[dict[str, Any]]) -> list[tuple[str, list[dict[str, Any]]]]:
-    """Statements grouped MUST, then MAY, then INFO (empty groups left out). An
-    unknown obligation from an old stored turn goes under INFO rather than vanishing."""
+    """Statements in OBLIGATION_GROUPS order (empty groups left out). An unknown
+    obligation from an old stored turn goes under "Good to know" rather than vanishing."""
 
     def group(statement: dict[str, Any]) -> str:
         return statement["obligation"] if statement["obligation"] in OBLIGATION_GROUPS else "information"
@@ -229,21 +217,27 @@ def result_badge(turn: dict[str, Any]) -> tuple[str, str, str | None]:
     return OUTCOME_BADGES.get(turn["outcome"]) or STATUS_BADGES.get(turn["status"], ("Unknown", "gray", None))
 
 
+def _sentence_case(text: str) -> str:
+    return text[:1].upper() + text[1:]  # str.capitalize() would lowercase "Islamic"
+
+
+def statement_badges(statement: dict[str, Any], sources: dict[str, dict[str, Any]]) -> list[str]:
+    """Date and product badges from the statement's sources: ":orange-badge[From 1 January 2027]"."""
+    cited = [sources[i] for i in statement["sources"] if i in sources]
+    badges = [f":orange-badge[From {s['not_in_force_until']}]" for s in cited if s.get("not_in_force_until")]
+    badges += [f":violet-badge[{_sentence_case(s['applies_to'])} only]" for s in cited if s.get("applies_to")]
+    return list(dict.fromkeys(badges))
+
+
 def render_turn(turn: dict[str, Any], backend: Backend, show_steps: bool = True) -> None:
     sources = {s["id"]: s for s in turn["sources"]}
     label, color, icon = result_badge(turn)
-    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-        st.badge(label, color=color, icon=icon)
-        if turn["outcome"] == "answer" and turn["statements"]:
-            st.caption(f"Applies to {turn['applies_to']}")
+    st.badge(label, color=color, icon=icon)
     if turn["summary"]:
         st.markdown(f"**In short:** {turn['summary']}" if turn["statements"] else turn["summary"])
 
-    # Obligations first, then guidance, then background; a comparison names each line's side.
-    several_topics = len({s["topic"] for s in turn["statements"]}) > 1
     for obligation, statements in obligation_groups(turn["statements"]):
-        tag, tag_color = OBLIGATION_TAGS[obligation]
-        title = OBLIGATION_GROUPS[obligation]
+        title, title_color, title_icon = OBLIGATION_GROUPS[obligation]
         lines = []
         for statement in statements:
             links = " · ".join(
@@ -251,23 +245,26 @@ def render_turn(turn: dict[str, Any], backend: Backend, show_steps: bool = True)
                 for i in statement["sources"]
                 if i in sources
             )
-            topic = f":gray[{statement['topic']}:] " if several_topics else ""
-            lines.append(f"- {topic}{statement['text']} {links}")
-        st.markdown(f":{tag_color}-badge[{tag}] **{title.capitalize()}**\n\n" + "\n".join(lines))
+            badges = " ".join(statement_badges(statement, sources))
+            lines.append(f"- {statement['text']} {badges} :gray[{links}]")
+        st.markdown(f"**:{title_color}[{title_icon} {title}]**\n\n" + "\n".join(lines))
     if turn.get("gaps"):
         st.caption(f"Not covered by the documents: {turn['gaps']}")
     for note in turn["notes"]:
         st.caption(f":material/info: {note}")
 
     if sources:
-        with st.expander(f"Sources · {len(sources)}", icon=":material/menu_book:"):
+        with st.expander(f"What the policy says · {len(sources)} passages", icon=":material/menu_book:"):
             for source in sources.values():
                 provision = (
                     f"{source['example']} box: an example, not an obligation"
                     if source.get("example")
                     else PROVISION_LABELS.get(source["provision"] or "", "Appendix, table or text: no S/G marker")
                 )
-                st.markdown(f"**{source['citation']}**  \n:gray[{provision}]")
+                extra = [f"applies to {source['applies_to']} only"] if source.get("applies_to") else []
+                if source.get("not_in_force_until"):
+                    extra.append(f"takes effect on {source['not_in_force_until']}")
+                st.markdown(f"**{source['citation']}**  \n:gray[{'; '.join([provision, *extra])}]")
                 st.markdown(_quote(source["snippet"]))
                 st.markdown(f"[Open in the PDF]({backend.pdf_link(source['pdf_url'])})")
     if show_steps and turn["steps"]:

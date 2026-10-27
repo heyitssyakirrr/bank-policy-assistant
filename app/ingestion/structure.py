@@ -41,12 +41,19 @@ PARAGRAPH_START_RE = re.compile(rf"^(?:(?P<provision>[SG])\s+)?(?P<pid>{PARAGRAP
 APPENDIX_PARAGRAPH_RE = re.compile(r"^(?P<pid>\d{1,2})\.\s+(?P<body>\S.*)$", re.S)
 
 PART_RE = re.compile(r"^(?:PART\s+[A-Z]\b|APPENDICES$)", re.IGNORECASE)
-APPENDIX_RE = re.compile(r"^APPENDIX\s+(?P<name>\d{1,2}[a-z]?)\b", re.IGNORECASE)
+APPENDIX_RE = re.compile(r"^APPENDIX\s+(?P<name>\d{1,2}[a-z]?|[IVX]{1,4})\b", re.IGNORECASE)  # "2", "IV"
 SECTION_RE = re.compile(r"^\d{1,2}[A-Z]?\s+[A-Za-z(]")
 LETTERED_RE = re.compile(r"^[A-Z]\.\s+\S")
 LONE_PROVISION_RE = re.compile(r"^[SG]$")
 # Trailing number allowed: a box title can carry a footnote marker ("Good practices 8").
 CALLOUT_RE = re.compile(r"^(?:(?:good|poor)\s+practices?|examples?|illustrations?)(?:\s+\d{1,3})?$", re.IGNORECASE)
+
+# "Paragraphs 19.1 to 19.4 are applicable to credit card-i issuers only": a note
+# between paragraphs, recorded as the manifest's applies_to, never part of a rule.
+APPLICABILITY_NOTE_RE = re.compile(
+    r"^Paragraphs?\s+\d[\d.]*(?:\s*(?:,|and|to)\s*\d[\d.]*)*\s+(?:is|are)\s+(?:only\s+)?applicable\s+to\b",
+    re.IGNORECASE,
+)
 
 MARKER_ALIGN_TOLERANCE = 8.0  # points: an "S" and its paragraph number sit on the same line
 MAX_HEADING_WORDS = 12  # longer than this, a "numbered title" is really a sentence
@@ -100,6 +107,9 @@ def unpack_layout_table(block: Block, in_appendix: bool) -> list[Block] | None:
     rows = [cells for cells in (_dedupe(row) for row in block.table_rows) if cells]
     if not rows:
         return None
+    if len(rows) == 1 and len(rows[0]) == 1 and heading_level(rows[0][0]) == LEVEL_PART:
+        # A boxed title: "| Appendix II - Minimum payment warning statement |"
+        return [replace(block, kind=BlockKind.HEADING, text=rows[0][0], table_rows=(), caption="")]
     numbered = sum(_is_numbered_row(cells, in_appendix) for cells in rows)
     if not (_is_numbered_row(rows[0], in_appendix) or numbered * 2 >= len(rows)):
         return None
@@ -270,6 +280,12 @@ def annotate(blocks: Iterable[Block], spec: DocumentSpec) -> list[AnnotatedBlock
             else:  # no position to match on: fall back to reading order
                 state.pending_provisions.append((text, block.page))
                 emit(Role.SKIP, "standalone S/G marker, no position match: queued for the next paragraph on this page")
+            continue
+
+        # Rule 0a: a note on which product the next paragraphs apply to (the
+        # manifest's applies_to carries it onto those paragraphs).
+        if APPLICABILITY_NOTE_RE.match(text):
+            emit(Role.SKIP, "applicability note (recorded in the manifest's applies_to)")
             continue
 
         # Rule 0b: a callout box title ("Good practices"). The box illustrates the

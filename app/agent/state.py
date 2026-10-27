@@ -14,6 +14,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Annotated, Any, Literal, Protocol, TypedDict
 
 from langchain_core.messages import BaseMessage, HumanMessage
@@ -23,7 +24,7 @@ from app.agent.budget import Budget
 from app.agent.evidence import Evidence, merge_evidence
 from app.agent.schemas import EvidenceReview, GroundedAnswer, QueryPlan
 from app.agent.verification import VerificationReport
-from app.core.config import settings
+from app.core.config import local_today, settings
 from app.llm.models import StructuredLLM
 from app.services.retrieval_service import ParagraphLookup
 from app.services.search_service import SearchResult
@@ -38,7 +39,6 @@ class SearchTool(Protocol):
     def search(
         self,
         question: str,
-        sector: str | None,
         documents: Sequence[str] = (),
         paragraph_refs: Sequence[ParagraphLookup] | None = None,
     ) -> SearchResult: ...
@@ -55,6 +55,7 @@ class AgentContext:
     search: SearchTool
     budget: Budget = field(default_factory=Budget)
     clock: Callable[[], float] = time.time
+    today: Callable[[], date] = local_today  # for rules not yet in force: Malaysia's date, or AS_OF_DATE
 
 
 def add_or_reset(current: int, update: int | None) -> int:
@@ -68,7 +69,6 @@ def extend_or_reset[T](current: list[T], update: list[T] | None) -> list[T]:
 class AgentState(TypedDict, total=False):
     messages: Annotated[list[BaseMessage], add_messages]  # the conversation: kept across turns
     question: str
-    sector: str | None  # the preferred sector; None = all sectors
     started_at: float  # epoch seconds: the request budget's clock
     plan: QueryPlan | None
     review: EvidenceReview | None
@@ -87,14 +87,13 @@ class AgentState(TypedDict, total=False):
     search_log: Annotated[list[dict[str, Any]], extend_or_reset]  # each search/lookup: query, filters, chunks
 
 
-def turn_input(question: str, sector: str | None, started_at: float | None = None) -> dict[str, Any]:
+def turn_input(question: str, started_at: float | None = None) -> dict[str, Any]:
     """The graph input for a new question: resets every per-turn field and
     adds the question to the conversation. Long input is cut (§5.5)."""
     question = question.strip()[: settings.max_question_chars]
     return {
         "messages": [HumanMessage(content=question)],
         "question": question,
-        "sector": sector,
         "started_at": time.time() if started_at is None else started_at,
         "plan": None,
         "review": None,

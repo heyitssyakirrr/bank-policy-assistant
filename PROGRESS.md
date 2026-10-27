@@ -143,6 +143,9 @@ packaging.
 | 26 Oct 16:15 | M7 re-run of the 8 paragraph-number items, traditional (`20261026-1615-only`) after the named-document fix: all answers cached | 0 | 0 | 1 |
 | 26 Oct 03:38 (Syakir) | **M7 full evaluation** (`20261026-0338-full`): 40 items × 2 modes, judged; cross-check stopped after 3 (gemini-3.8-flash 504s) | 185 | 89 | 68 |
 | 26 Oct (Syakir) | Live Streamlit Cloud check: 8.10, onboarding + takaful follow-up, NRIC, credit-card Compare, 8.10 again (cached); calls estimated from the answers' LLM-call counts | ~11 | ~5 | ~4 |
+| 27 Oct 22:19 | **v2 index**: 444 new chunks embedded into `customer_chunks` (9 batched `gemini-embedding-001` requests; 232 FTFC vectors from the cache). Not an LLM quota | 0 | 0 | 0 |
+| 27 Oct 22:24–22:40 | **v2 smoke**, agentic, `scripts.ask`: scam-1, future-1, islamic-1, then scam-1 and future-1 again after the fixes. 19 `deepseek-flash` calls (~70k tokens, about US$0.02), ~12 query embeddings | 0 | 0 | ~12 |
+| 27 Oct ~23:30 | v2 smoke after the code review: future-2 twice (check 8 redesigned between the runs), + 1 embedding batch for 11 re-indexed chunks. 7 `deepseek-flash` calls. **Milestone total: 26 DeepSeek calls** | 0 | 0 | ~4 |
 
 ---
 
@@ -264,6 +267,59 @@ bank-policy-assistant/
   documents don't repeat rules per sector); conventional vs Islamic and
   effective dates become manifest facts stored on each chunk. Plan:
   PROJECT_PLAN.md §14.
+
+**v2 build decisions (2026-10-27)**
+- *Ingestion, checked one document at a time.* Every S/G marker was compared
+  with the marker printed on the same line of the PDF (by position): 196/196
+  Credit Card, 42/42 PF, 38/38 RRF, 39/39 Complaints, 23/23 e-Banking. Four
+  generic rule fixes came out of it, each with a test: a number before a month
+  is a date, not a footnote marker ("on 1 April 2026"); a footnote marker after
+  a full stop at the end of a line counts ("websites. 13"); Roman-numeral
+  appendices ("APPENDIX II") open their own scope; a one-cell table that is an
+  appendix title is a heading. FTFC re-ingests byte-identical (0 changed hashes).
+- *Conventional vs Islamic from paragraph 2.1, not from the inline notes.* The
+  Credit Card PD's 2.1 lists every product-specific paragraph (more than its
+  inline notes, which also got glued onto the paragraph above, so ingestion now
+  drops them). 2.1(a) lists 24.15, which doesn't exist (section 24 ends at
+  24.9): left out, with a comment.
+- *Effective dates as manifest data,* copied from each document's own clause,
+  rather than parsed: about 8 clauses, worded differently each time. Verifier
+  check 8 (a statement on a rule not yet in force must give its year) is code;
+  the smoke run showed it firing and the regeneration fixing it.
+- *Sector removed, its database columns kept.* Dropping `conversations.user_sector`
+  and `turns.sector` would delete v1's audit data on the deployed Neon database
+  (the app migrates at start). They stay nullable and unused, marked "v1 only".
+- *Documents named in one place:* `app/core/documents.py` reads the manifest
+  for the running app (it doesn't import `app/ingestion/`); `DocCode` is
+  `Literal[DOCUMENT_CODES]`, so the planner's schema always matches the index.
+- *Two bugs found by the smoke run, both fixed in code:* the Gemini embedding
+  client was created twice when the agent's parallel searches started together,
+  and the garbage-collected one closed mid-request (also present in v1); the
+  reviewer sent a cross-reference to the wrong document (FTFC 11.3 for
+  e-Banking 11.3), so code now puts a reference in its passage's document unless
+  a passage names the other one.
+- *Check 8 redesigned after a smoke run:* requiring the date in every
+  statement made the generator write "From 1 January 2027" on each line, and a
+  regeneration that missed one cut a correct answer to "partially answered".
+  Code already badges each statement from its source, so check 8 now covers
+  the summary only, and code adds "This applies from <date>." when it's
+  missing: a fix, no regeneration. Re-run: answered, verified first time.
+- *Code review (27 Oct), all findings fixed:* "today" came from the system
+  clock in five places, so the response cache would have missed every day and
+  evaluations depended on their date: now `AgentContext.today` (Malaysia's
+  date; `AS_OF_DATE` pins it) and no date line in the prompt. Check 8 now needs
+  the month and year (not just the year) and checks the summary too; check 9
+  keeps at most 6 statements. Graph tests for check 8, an API test for
+  `not_in_force_until` (renamed from `takes_effect`: one name per concept), a
+  test that loads the real manifest. Para 37's "non-bank issuers" note is no
+  longer an `applies_to` (it is about the issuer, not a product). Not done, on
+  purpose: a separate evaluation metric for dated answers (an undated one can't
+  pass the verifier, so "verified" already counts it), and the Guide's six
+  topic cards stay hand-written (they map onto the documents only loosely).
+- *Golden set:* 50 customer questions; one natural question (insurance forced
+  with a loan) was dropped because no paragraph covers it, rather than given a
+  guessed label. The planner prompt first listed "insurance claims" as out of
+  scope, but FTFC 15.7 covers claim rejections: fixed, and fair-3 tests it.
 
 **FTFC example boxes fixed at read time, not by re-indexing (2026-10-26)**
 - The scenario evaluation (`20261026-2131-full`) showed the cost of the

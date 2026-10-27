@@ -26,6 +26,7 @@ from app.agent.prompts import reviewer_messages
 from app.agent.schemas import EvidenceReview, ParagraphRef
 from app.agent.state import AgentContext, AgentState
 from app.agent.verification import normalise_id
+from app.core.documents import document
 from app.llm.models import LLMUnavailableError
 
 MAX_FOLLOW_UPS_PER_ROUND = 2
@@ -35,19 +36,31 @@ MAX_CROSS_REFERENCES = 3
 def _new_cross_references(
     refs: list[ParagraphRef], evidence: Sequence[Evidence], relevant: Sequence[str]
 ) -> list[ParagraphRef]:
-    """Cross-references not already in the evidence. A reference without a
-    document gets the document of the relevant evidence when that is a
-    single document: "paragraph 8.4" in an e-KYC passage means e-KYC 8.4."""
+    """Cross-references not already in the evidence. A cross-reference comes
+    from a passage, so it is in that passage's document unless the passage
+    names another one: when the relevant evidence is all one document, a
+    reference with no document, or naming a document no relevant passage
+    names, gets that one ("paragraph 11.3" read in an e-Banking passage is
+    e-Banking 11.3, even if the reviewer wrote FTFC)."""
     present = {(e.document, e.paragraph_id) for e in evidence if not e.example}  # a box is not its rule
-    relevant_documents = {e.document for e in evidence if e.id in relevant}
+    relevant_evidence = [e for e in evidence if e.id in relevant]
+    relevant_documents = {e.document for e in relevant_evidence}
     default_document = next(iter(relevant_documents)) if len(relevant_documents) == 1 else None
+
+    def named_by_a_passage(code: str | None) -> bool:
+        named = document(code) if code else None
+        return named is not None and any(named.is_named_in(e.text) for e in relevant_evidence)
+
     kept: dict[tuple[str | None, str], ParagraphRef] = {}
     for ref in refs:
         paragraph_id = clean_paragraph_id(ref.paragraph_id)
-        document = ref.document or default_document
-        if paragraph_id is None or (document, paragraph_id) in present:
+        if ref.document in relevant_documents or named_by_a_passage(ref.document):
+            document_code = ref.document
+        else:
+            document_code = default_document or ref.document
+        if paragraph_id is None or (document_code, paragraph_id) in present:
             continue
-        kept.setdefault((document, paragraph_id), ParagraphRef(document=document, paragraph_id=paragraph_id))
+        kept.setdefault((document_code, paragraph_id), ParagraphRef(document=document_code, paragraph_id=paragraph_id))
     return list(kept.values())
 
 
@@ -98,7 +111,7 @@ def review_evidence(state: AgentState, runtime: Runtime[AgentContext]) -> dict[s
 
     context = runtime.context
     searched = [record["query"] for record in state.get("search_log", [])]
-    messages = reviewer_messages(state["plan"].standalone_question, evidence, state.get("sector"), searched)
+    messages = reviewer_messages(state["plan"].standalone_question, evidence, runtime.context.today(), searched)
     try:
         result = context.llm.invoke("reviewer", messages, EvidenceReview)
     except LLMUnavailableError as exc:

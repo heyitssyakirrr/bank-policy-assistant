@@ -2,10 +2,10 @@
 
     python -m evals.golden --check          every gold paragraph exists in chunks.jsonl
     python -m evals.golden --show           each question with its gold paragraphs' text
-    python -m evals.golden --show fact-6    one item
+    python -m evals.golden --show scam-1    one item
 
-A gold label is a paragraph key: "ekyc:8.4" for the main body, or
-"ekyc:Appendix 2:13" for an appendix (appendices reuse paragraph numbers).
+A gold label is a paragraph key: "card:13.3" for the main body, or
+"ftfc:Appendix 4:9" for an appendix (appendices reuse paragraph numbers).
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import gzip
 import json
 import sys
 from collections import defaultdict
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -22,16 +23,15 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, Field
 
-from app.agent.schemas import Sector
 from app.core.config import settings
 
 GOLDEN_PATH = Path("evals/golden_set.yaml")
+GOLDEN_AS_OF = date(2026, 10, 27)  # the date the answer key is written for (rules in force on it)
 Category = Literal[
-    "scenario",
-    "paraphrased",
-    "comparison",
-    "cross_reference",
-    "sector_specific",
+    "scenario",  # a customer's situation, in their words
+    "two_documents",  # the answer needs rules from two documents
+    "product_variant",  # conventional vs Islamic (credit card-i)
+    "not_yet_in_force",  # the answer must say from when the rule applies
     "follow_up",
     "out_of_scope",
     "ambiguous",
@@ -44,7 +44,6 @@ class GoldenItem(BaseModel):
     question: str
     expected_paragraphs: list[str] = Field(default_factory=list)
     expected_outcome: Literal["answer", "refuse", "clarify"]
-    sector: Sector | None = "banking"
     previous_turns: list[str] = Field(default_factory=list)
 
     @property

@@ -5,6 +5,7 @@ import json
 import streamlit as st
 
 from app.core.config import settings
+from evals.golden import load_golden
 
 MODE_METRICS = {  # results.json key -> (label, is a share shown as %)
     "outcome_accuracy": ("Right outcome (answer / refuse / clarify)", True),
@@ -28,10 +29,12 @@ def _value(value: float | None, share: bool) -> str:
     return f"{value:,.0f}" if value >= 100 else f"{value:.1f}"
 
 
+golden = load_golden()
 st.title("Evaluation")
 st.caption(
-    "A golden set of 40 questions in 8 categories, each with its gold paragraphs and expected outcome. "
-    "Retrieval is scored without an LLM; answers are scored by code checks and an LLM judge."
+    f"A golden set of {len(golden)} customer questions in {len({i.category for i in golden})} categories, each "
+    "with its gold paragraphs and expected outcome. Retrieval is scored without an LLM; answers are scored by "
+    "code checks and an LLM judge."
 )
 
 runs = sorted(settings.eval_results_dir.glob("*/results.json"))

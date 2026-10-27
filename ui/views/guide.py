@@ -1,10 +1,10 @@
-"""Guide: the three documents in plain English, and questions to try with what
-a correct answer says (content in ui/guide_content.py)."""
+"""Guide: what customers can ask about, in plain English, and questions to try
+with what a correct answer says (content in ui/guide_content.py)."""
 
 import streamlit as st
 
 from ui.components import questions_left
-from ui.guide_content import DOCUMENTS, QUESTIONS, READING_AN_ANSWER, TERMS
+from ui.guide_content import QUESTIONS, READING_AN_ANSWER, TERMS, TOPICS
 
 
 def ask(question: str, agentic_only: bool) -> None:
@@ -22,15 +22,17 @@ def ask(question: str, agentic_only: bool) -> None:
 
 st.title("Guide")
 st.caption(
-    "You don't need to read the 265 pages to use the assistant or to judge its answers. Here is what each "
-    "document covers, the words they use, and questions to try with what a correct answer says."
+    "You don't need to read BNM's 168 pages to use the assistant or to judge its answers. Here is what you "
+    "can ask about, the words the answers use, and questions to try with what a correct answer says."
 )
 
-st.subheader("The three documents")
-for column, (name, summary) in zip(st.columns(3, gap="medium"), DOCUMENTS.items(), strict=True):
-    with column.container(border=True):
-        st.markdown(f"**{name}**")
-        st.caption(summary)
+st.subheader("What you can ask about")
+items = list(TOPICS.items())
+for row in range(0, len(items), 3):
+    for column, (name, summary) in zip(st.columns(3, gap="medium"), items[row : row + 3], strict=False):
+        with column.container(border=True):
+            st.markdown(f"**{name}**")
+            st.caption(summary)
 
 st.subheader("Questions to try")
 st.caption(

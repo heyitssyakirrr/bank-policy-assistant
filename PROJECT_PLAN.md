@@ -948,9 +948,14 @@ v1 collection stays untouched; v2 indexes into a new collection
   entered in the manifest (checked against the PDF): a default date plus
   paragraph ranges with later dates. Ingestion stores `effective_from` on
   each chunk. Code compares it with today's date; a passage not yet in force
-  is noted "Not yet in force: takes effect <date>", and **verifier check 8**
-  makes a statement citing it mention the date (otherwise one regeneration,
-  then the statement is removed). The UI shows a "From <date>" badge.
+  is noted "Not yet in force: takes effect <date>"; each statement citing it
+  gets a "From <date>" badge from code, and **verifier check 8** makes the
+  summary give its month and year (if it doesn't, code adds "This applies from
+  <date>.": a recorded fix, no regeneration; changed 27 Oct after a smoke run). "Today" is Malaysia's date from the graph
+  context (`AgentContext.today`), pinned by `AS_OF_DATE` for evaluations so
+  results and the response cache don't change with the calendar. Dates in an
+  `effective_note` (part of a paragraph) are given to the generator as a note,
+  not checked.
 - **Documents named in one place.** Document codes, titles, short titles,
   name patterns and PDF files come from the manifest, not from code
   (`app/core/documents.py` reads it).
@@ -965,8 +970,11 @@ verifies, shown only when opened.
 - Statements grouped as **Your bank must** (S, or binding unmarked text),
   **Your bank should / may** (G), **What you can do** (a step the documents
   give the customer: report, complain, refer to FMOS), **Good to know**.
-- Limits enforced by the schema: summary at most 60 words; at most 6
-  statements; each statement at most 30 words.
+- Limits: at most 6 statements, enforced by code (verifier check 9 keeps the
+  first six; the generator lists the most important first); the summary (at
+  most 50 words) and each statement (at most 30) are limited by the prompt
+  only, because cutting words would change what a sentence says. (Changed
+  27 Oct after review: hard schema limits would turn into retries.)
 - Jargon explained on first use (SBR, FMOS, BNPL, provisional credit).
 - Conditions ("unless ...") and dates ("from 1 January 2027") stay in.
 

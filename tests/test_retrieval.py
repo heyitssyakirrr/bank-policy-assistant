@@ -67,16 +67,16 @@ def test_find_paragraph_refs(question, expected):
     ("question", "document"),
     [
         ("What does paragraph 9.1 of the Fair Treatment of Financial Consumers policy require?", "ftfc"),
-        ("What does e-KYC paragraph 8.21 say?", "ekyc"),
-        ("What does paragraph 14A.9.6 of the AML/CFT policy document require?", "amlcft"),
-        ("Electronic Know-Your-Customer paragraph 8.4", "ekyc"),
-        ("e KYC paragraph 8.4", "ekyc"),
-        ("anti money laundering paragraph 14A.9.6", "amlcft"),
-        ("Fair-treatment paragraph 9.1", "ftfc"),
-        ("What does paragraph 14A.9.6 say about e-KYC onboarding?", "ekyc"),  # a topic: only orders, see below
-        ("What does para 8.2 say?", None),  # no document named
-        ("Compare e-KYC 8.2 with FTFC 8.2", None),  # two named: don't guess
-        ("What does KYC paragraph 8.4 say?", None),  # plain KYC is a practice, not the e-KYC document
+        ("What does paragraph 13.3 of the credit card policy say?", "card"),
+        ("credit card-i paragraph 20.4", "card"),
+        ("BNPL paragraph 11.16", "pf"),
+        ("What does the reference rate framework say in 9.14?", "rrf"),
+        ("SBR paragraph 9.6", "rrf"),
+        ("e-banking fraud paragraph 11.1", "ebanking"),
+        ("complaints handling paragraph 11.5", "complaints"),
+        ("FTFC 16.9", "ftfc"),
+        ("What does para 9.1 say?", None),  # no document named
+        ("Compare credit card 21.21 with FTFC 11.7", None),  # two named: don't guess
         ("What does paragraph 13 require?", None),
     ],
 )
@@ -89,8 +89,8 @@ def hit(doc_code, paragraph_id):
 
 
 def test_the_named_documents_matches_come_first_and_none_are_lost():
-    hits = [hit("ekyc", "9.1"), hit("amlcft", "9.1"), hit("ftfc", "9.1")]
-    assert [h.id for h in named_document_first(hits, "ftfc")] == ["ftfc:9.1", "ekyc:9.1", "amlcft:9.1"]
+    hits = [hit("card", "9.1"), hit("pf", "9.1"), hit("ftfc", "9.1")]
+    assert [h.id for h in named_document_first(hits, "ftfc")] == ["ftfc:9.1", "card:9.1", "pf:9.1"]
     assert named_document_first(hits, None) == hits
     assert named_document_first(hits, "nowhere") == hits  # a wrong guess changes nothing
 
@@ -114,7 +114,7 @@ def test_exact_paragraph_is_returned_first(service):
 
 
 def test_a_document_named_as_a_topic_never_loses_the_exact_match(service):
-    # Only e-KYC is indexed here: "of the FTFC policy" must not hide e-KYC 8.10.
+    # Only the e-KYC fixture (from test_ingestion) is indexed: "of the FTFC policy" must not hide its 8.10.
     result = service.retrieve("What does paragraph 8.10 of the FTFC policy say?")
     top = result.chunks[0]
     assert top.exact_match and top.payload["doc_code"] == "ekyc" and top.payload["paragraph_id"] == "8.10"

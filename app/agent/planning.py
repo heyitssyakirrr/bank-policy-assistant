@@ -3,7 +3,7 @@ conversation) into a QueryPlan. The LLM decides the route; code then
 sanitises the plan, because a prompt is a request, not a guarantee:
 
 - at most 3 searches, none empty;
-- paragraph references must look like a paragraph number ("8.2", "14A.9.6");
+- paragraph references must look like a paragraph number ("9.6", "21.2");
   the index confirms they exist when they are looked up;
 - the route must agree with the content (a lookup with no valid
   reference becomes a search, a clarification with no question becomes a
@@ -36,7 +36,7 @@ LOOKUP_ROUTES = ("lookup", "search_and_lookup")
 
 
 def clean_paragraph_id(raw: str) -> str | None:
-    """'para 14a.9.6' -> '14A.9.6'; something that isn't a paragraph number -> None."""
+    """'para 21.2' -> '21.2'; something that isn't a paragraph number -> None."""
     candidate = _PARA_PREFIX_RE.sub("", raw.strip()).upper()
     return candidate if PARAGRAPH_ID_RE.fullmatch(candidate) else None
 
@@ -102,7 +102,7 @@ def recent_history(messages: list[BaseMessage]) -> list[BaseMessage]:
 
 def understand_question(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     question = state["question"]
-    messages = planner_messages(question, recent_history(state.get("messages", [])), state.get("sector"))
+    messages = planner_messages(question, recent_history(state.get("messages", [])))
     try:
         result = runtime.context.llm.invoke("planner", messages, QueryPlan)
     except LLMUnavailableError as exc:
@@ -111,13 +111,8 @@ def understand_question(state: AgentState, runtime: Runtime[AgentContext]) -> di
             "notes": ["Planner unavailable; searched the question as asked."],
             "llm_calls": exc.calls,
         }
-    plan = sanitise_plan(result.output, question)
-    update: dict[str, Any] = {}
-    sectors = {s.sector for s in plan.searches}
-    if len(sectors) == 1 and None not in sectors:  # every search names one sector ("takaful operators")
-        update["sector"] = sectors.pop()
-    return update | {
-        "plan": plan,
+    return {
+        "plan": sanitise_plan(result.output, question),
         "models": [result.model],
         "llm_calls": result.calls,
         "input_tokens": result.input_tokens,

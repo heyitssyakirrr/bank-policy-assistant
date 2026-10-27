@@ -2,7 +2,7 @@
 
 The graph streams one update per node (`stream_mode="updates"`). This turns
 each update into the line the user sees in "Agent steps", e.g.
-"Searched e-KYC for 'biometric verification': 5 passages". One function,
+"Searched Credit Card PD for 'late payment charge': 5 passages". One function,
 used by scripts/ask.py, the API's SSE stream and the UI.
 """
 
@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
-SHORT_TITLES = {"ekyc": "e-KYC", "ftfc": "FTFC", "amlcft": "AML/CFT"}
+from app.core.documents import short_title
+
 # The step timeline's label for each node; nodes without one (finish) aren't shown.
 STEP_TITLES = {
     "understand_question": "Plan",
@@ -26,11 +27,11 @@ STEP_TITLES = {
 
 
 def _documents(codes: list[str]) -> str:
-    return " + ".join(SHORT_TITLES[c] for c in codes) if codes else "all documents"
+    return " + ".join(short_title(c) for c in codes) if codes else "all documents"
 
 
 def _paragraph(ref: Any) -> str:
-    return f"{SHORT_TITLES[ref.document]} para {ref.paragraph_id}" if ref.document else f"para {ref.paragraph_id}"
+    return f"{short_title(ref.document)} para {ref.paragraph_id}" if ref.document else f"para {ref.paragraph_id}"
 
 
 def _search_line(record: dict[str, Any]) -> str:

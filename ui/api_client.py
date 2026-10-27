@@ -44,10 +44,8 @@ class ApiClient:
         self._http = httpx.Client(base_url=base_url, timeout=STREAM_TIMEOUT, transport=transport)
         self._public_url = public_url.rstrip("/")
 
-    def chat(
-        self, question: str, mode: str, sector: str | None, conversation_id: str | None = None
-    ) -> Iterator[dict[str, Any]]:
-        body = {"question": question, "mode": mode, "sector": sector, "conversation_id": conversation_id}
+    def chat(self, question: str, mode: str, conversation_id: str | None = None) -> Iterator[dict[str, Any]]:
+        body = {"question": question, "mode": mode, "conversation_id": conversation_id}
         try:
             with self._http.stream("POST", "/chat", json=body) as response:
                 if response.status_code != 200:

@@ -39,23 +39,22 @@ class ScriptedLLM:
 def payload(
     pid: str,
     text: str,
-    doc: str = "ekyc",
+    doc: str = "card",
     provision: str | None = "S",
-    sector: str | None = None,
     page: int = 6,
+    **extra: Any,
 ) -> dict[str, Any]:
     marker = f" ({provision})" if provision else ""
     return {
         "doc_code": doc,
         "paragraph_id": pid,
         "provision": provision,
-        "sector": sector,
         "text": text,
         "embed_text": text,
         "footnotes": [],
         "page_start": page,
         "citation": f"{doc} para {pid}{marker}, p. {page}",
-    }
+    } | extra
 
 
 def candidate(chunk_id: str, data: dict[str, Any], rank: int = 1, exact: bool = False) -> Candidate:
@@ -75,20 +74,19 @@ class FakeSearch:
     def search(
         self,
         question: str,
-        sector: str | None,
         documents: Sequence[str] = (),
         paragraph_refs: Sequence[ParagraphLookup] | None = None,
     ) -> SearchResult:
-        self.searches.append({"query": question, "sector": sector, "documents": list(documents)})
+        self.searches.append({"query": question, "documents": list(documents)})
         words = {w for w in question.lower().split() if len(w) > 3}
         hits = [
             candidate(cid, data, rank)
             for rank, (cid, data) in enumerate(self.corpus.items(), start=1)
             if (not documents or data["doc_code"] in documents) and words & set(data["text"].lower().split())
         ]
-        selection = select_final(hits, self.top_n, sector)
+        selection = select_final(hits, self.top_n)
         retrieval = RetrievalResult(question, [c.chunk for c in hits], [], [], [], {"embed": 1.0, "search": 1.0})
-        return SearchResult(question, selection.final, hits, selection, retrieval, sector, list(documents), True, {})
+        return SearchResult(question, selection.final, hits, selection, retrieval, list(documents), True, {})
 
     def lookup(self, refs: Sequence[ParagraphLookup]) -> list[Candidate]:
         self.lookups.append(list(refs))

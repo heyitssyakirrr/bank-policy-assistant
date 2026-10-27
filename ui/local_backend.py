@@ -56,19 +56,17 @@ class LocalBackend:
     def __init__(self, services: Services) -> None:
         self._services = services
 
-    def chat(
-        self, question: str, mode: str, sector: str | None, conversation_id: str | None = None
-    ) -> Iterator[dict[str, Any]]:
+    def chat(self, question: str, mode: str, conversation_id: str | None = None) -> Iterator[dict[str, Any]]:
         runner = self._services.runner
         try:
-            start = runner.start(question, sector, uuid.UUID(conversation_id) if conversation_id else None)
+            start = runner.start(question, uuid.UUID(conversation_id) if conversation_id else None)
         except DailyLimitReached as exc:
             yield {"type": "error", "message": str(exc)}
             return
         except Exception:
             yield {"type": "error", "message": STORE_DOWN_MESSAGE}
             return
-        yield from runner.stream(start, mode, sector)
+        yield from runner.stream(start, mode)
 
     def conversations(self, ids: Sequence[str]) -> list[dict[str, Any]]:
         if not ids:
@@ -98,9 +96,11 @@ class LocalBackend:
             return False
 
     def pdf_link(self, pdf_url: str) -> str:
-        """'/documents/ekyc.pdf#page=8' -> '/app/static/pd-ekyc-apr2024.pdf#page=8'."""
+        """'/documents/card.pdf#page=8' -> '/app/static/credit_card_and_credit_card-i_PD.pdf#page=8'.
+        A code no longer in the manifest (a v1 turn's 'ekyc') keeps its API path: a dead link, not a crash."""
         path, _, page = pdf_url.partition("#")
-        return f"/app/static/{DOCUMENT_FILES[Path(path).stem]}" + (f"#{page}" if page else "")
+        file = DOCUMENT_FILES.get(Path(path).stem)
+        return f"/app/static/{file}" + (f"#{page}" if page else "") if file else pdf_url
 
 
 def build_local_backend() -> LocalBackend:

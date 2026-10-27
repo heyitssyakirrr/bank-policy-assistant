@@ -3,16 +3,42 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 
 import yaml
 
-_LEADING_NUMBER_RE = re.compile(r"^(?:[SG]\s+)?\d{1,2}[A-Z]?(?:\.\d{1,2})+\s*")
+_SECTION_NUMBER_RE = re.compile(r"^(\d{1,2})\s+[A-Za-z(]")  # "8 Shariah concept"
+_PARAGRAPH_RE = re.compile(r"^\d{1,2}(?:\.\d{1,2})*$")
 
 
 class ManifestError(ValueError):
     """Raised for a malformed manifest, with a message that says where."""
+
+
+def _number(part: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in part.split("."))
+
+
+@dataclass(frozen=True, slots=True)
+class ParagraphSet:
+    """Paragraphs named the way the documents name them: "18" (section 18 and
+    everything under it), "21.2", "10.3-10.13" (a range within one section)."""
+
+    items: tuple[str, ...]
+
+    def __contains__(self, paragraph: str) -> bool:
+        if not _PARAGRAPH_RE.match(paragraph):
+            return False
+        number = _number(paragraph)
+        for item in self.items:
+            first, _, last = item.partition("-")
+            low, high = _number(first), _number(last or first)
+            if len(number) >= len(low) and low <= number[: len(low)] <= high:
+                return True
+        return False
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,33 +46,38 @@ class DocumentSpec:
     code: str
     file: str
     title: str
+    short_title: str = ""  # what the UI and citations call it: "Credit Card PD"
     skip_pages: frozenset[int] = frozenset()
     tag_pages: dict[str, frozenset[int]] = field(default_factory=dict)
-    sectors: dict[str, str] = field(default_factory=dict)  # paragraph-number prefix -> sector, e.g. "14A" -> "banking"
-    sector_phrases: dict[str, str] = field(default_factory=dict)  # opening phrase -> sector, for docs not split by part
+    effective_from: date | None = None  # the document's effective-date clause
+    effective_dates: tuple[tuple[date, ParagraphSet], ...] = ()  # paragraphs with another date
+    effective_notes: dict[str, str] = field(default_factory=dict)  # paragraph -> a date detail in words
+    applies_to: tuple[tuple[str, ParagraphSet], ...] = ()  # "credit card-i" -> the paragraphs only for it
+
+    def _section(self, paragraph_id: str | None, section_path: Sequence[str]) -> str | None:
+        """The paragraph number, or for text under a numbered heading ("8 Shariah
+        concept") the section number, so whole-section entries match it too."""
+        if paragraph_id:
+            return paragraph_id
+        numbered = [m.group(1) for h in section_path if (m := _SECTION_NUMBER_RE.match(h))]
+        return numbered[-1] if numbered else None
+
+    def effective_for(self, paragraph_id: str | None, section_path: Sequence[str], scope: str) -> date | None:
+        where = self._section(paragraph_id, section_path) if scope == "main" else None
+        for when, paragraphs in self.effective_dates:
+            if where and where in paragraphs:
+                return when
+        return self.effective_from
+
+    def effective_note_for(self, paragraph_id: str | None, scope: str) -> str | None:
+        return self.effective_notes.get(paragraph_id or "") if scope == "main" else None
+
+    def applies_to_for(self, paragraph_id: str | None, section_path: Sequence[str], scope: str) -> str | None:
+        where = self._section(paragraph_id, section_path) if scope == "main" else None
+        return next((label for label, paragraphs in self.applies_to if where and where in paragraphs), None)
 
     def tags_for_page(self, page: int) -> tuple[str, ...]:
         return tuple(sorted(tag for tag, pages in self.tag_pages.items() if page in pages))
-
-    def sector_for(
-        self, paragraph_id: str | None, section_path: tuple[str, ...] | list[str], text: str = ""
-    ) -> str | None:
-        """Which type of institution a chunk applies to (None = everyone).
-        Matches, in order: the paragraph number ("14A.15.1"); for tables and
-        text without one, the section heading ("14A CDD: Banking..."); and for
-        documents not split into sector parts, how the paragraph opens
-        ("S 8.11 For the money services business sector, ...")."""
-        for prefix, sector in self.sectors.items():
-            if paragraph_id and paragraph_id.startswith(prefix + "."):
-                return sector
-            if any(heading.startswith(prefix + " ") for heading in section_path):
-                return sector
-        if self.sector_phrases:
-            opening = _LEADING_NUMBER_RE.sub("", text).lower()
-            for phrase, sector in self.sector_phrases.items():
-                if opening.startswith(phrase.lower()):
-                    return sector
-        return None
 
 
 def parse_page_spec(items: list[int | str], *, where: str) -> frozenset[int]:
@@ -65,6 +96,26 @@ def parse_page_spec(items: list[int | str], *, where: str) -> frozenset[int]:
             raise ManifestError(f"{where}: bad page range {item!r}")
         pages.update(range(first, last + 1))
     return frozenset(pages)
+
+
+def _date(value: object, *, where: str) -> date | None:
+    if value is None or isinstance(value, date):
+        return value
+    try:
+        return date.fromisoformat(str(value))
+    except ValueError as exc:
+        raise ManifestError(f"{where}: bad date {value!r}, expected YYYY-MM-DD") from exc
+
+
+def _paragraphs(items: object, *, where: str) -> ParagraphSet:
+    """["18", "10.3-10.13"] -> ParagraphSet; a typo fails loudly here, not silently at query time."""
+    if not isinstance(items, list) or not items:
+        raise ManifestError(f"{where}: expected a non-empty list of paragraphs")
+    for item in map(str, items):
+        first, dash, last = item.partition("-")
+        if not _PARAGRAPH_RE.match(first) or (dash and not _PARAGRAPH_RE.match(last)):
+            raise ManifestError(f"{where}: bad paragraph {item!r}, expected e.g. '18' or '10.3-10.13'")
+    return ParagraphSet(tuple(map(str, items)))
 
 
 def load_manifest(path: Path) -> list[DocumentSpec]:
@@ -89,20 +140,27 @@ def load_manifest(path: Path) -> list[DocumentSpec]:
             str(tag): parse_page_spec(pages, where=f"{where}.tag_pages.{tag}")
             for tag, pages in (entry.get("tag_pages") or {}).items()
         }
-        sectors = entry.get("sectors") or {}
-        sector_phrases = entry.get("sector_phrases") or {}
-        for name, mapping in (("sectors", sectors), ("sector_phrases", sector_phrases)):
-            if not isinstance(mapping, dict) or not all(isinstance(v, str) for v in mapping.values()):
-                raise ManifestError(f"{where}.{name}: expected a mapping of text -> sector name")
         specs.append(
             DocumentSpec(
                 code=code,
                 file=str(entry["file"]),
                 title=str(entry["title"]),
+                short_title=str(entry.get("short_title") or entry["title"]),
                 skip_pages=parse_page_spec(entry.get("skip_pages"), where=f"{where}.skip_pages"),
                 tag_pages=tag_pages,
-                sectors={str(prefix): sector for prefix, sector in sectors.items()},
-                sector_phrases={str(phrase): sector for phrase, sector in sector_phrases.items()},
+                effective_from=_date(entry.get("effective_from"), where=f"{where}.effective_from"),
+                effective_dates=tuple(
+                    (
+                        _date(when, where=f"{where}.effective_dates"),
+                        _paragraphs(items, where=f"{where}.effective_dates"),
+                    )
+                    for when, items in (entry.get("effective_dates") or {}).items()
+                ),
+                effective_notes={str(k): str(v) for k, v in (entry.get("effective_notes") or {}).items()},
+                applies_to=tuple(
+                    (str(label), _paragraphs(items, where=f"{where}.applies_to"))
+                    for label, items in (entry.get("applies_to") or {}).items()
+                ),
             )
         )
     return specs

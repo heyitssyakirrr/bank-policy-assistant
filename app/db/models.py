@@ -33,7 +33,7 @@ class Conversation(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     user_id: Mapped[str | None] = mapped_column(String(128))  # empty until there is a login (SSO later)
     title: Mapped[str] = mapped_column(String(200))
-    user_sector: Mapped[str | None] = mapped_column(String(32))
+    user_sector: Mapped[str | None] = mapped_column(String(32))  # v1 only; kept so v1 audit rows survive
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
@@ -49,7 +49,7 @@ class Turn(Base):
     question: Mapped[str] = mapped_column(Text)  # after PII masking
     pii_masked: Mapped[list[Any]] = mapped_column(default=list)  # kinds masked, e.g. ["NRIC"]
     standalone_question: Mapped[str | None] = mapped_column(Text)
-    sector: Mapped[str | None] = mapped_column(String(32))
+    sector: Mapped[str | None] = mapped_column(String(32))  # v1 only; kept so v1 audit rows survive
     plan: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     answer: Mapped[dict[str, Any]] = mapped_column(JSON)
     outcome: Mapped[str] = mapped_column(String(16))  # "answer" | "out_of_scope" | "small_talk" | "clarify"

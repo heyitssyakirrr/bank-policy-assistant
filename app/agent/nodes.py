@@ -33,11 +33,9 @@ def search_record(result: SearchResult) -> dict[str, Any]:
         "kind": "search",
         "query": result.question,
         "documents": result.documents,
-        "sector": result.preferred_sector,
         "reranked": result.reranked,
         "dense_used": result.retrieval.dense_used,
         "chunks": [{"id": c.id, "citation": c.chunk.citation, "rerank_score": c.rerank_score} for c in result.final],
-        "collapsed": len(result.selection.collapsed),
         "timings_ms": {k: round(v) for k, v in result.timings_ms.items()},
     }
 
@@ -62,7 +60,7 @@ def generate_answer(state: AgentState, runtime: Runtime[AgentContext]) -> dict[s
 
     plan = state.get("plan")  # agentic: the planner's self-contained rewrite of a follow-up
     question = plan.standalone_question if plan else state["question"]
-    messages = generator_messages(question, evidence, state.get("sector"), state.get("feedback"))
+    messages = generator_messages(question, evidence, runtime.context.today(), state.get("feedback"))
     try:
         result = runtime.context.llm.invoke("generator", messages, GroundedAnswer)
     except LLMUnavailableError as exc:
@@ -91,7 +89,7 @@ def generate_answer(state: AgentState, runtime: Runtime[AgentContext]) -> dict[s
 
 
 def verify_answer(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    report = check_answer(state["answer"], answer_evidence(state))
+    report = check_answer(state["answer"], answer_evidence(state), runtime.context.today())
     update: dict[str, Any] = {"verifications": [report]}
     if report.complete:
         return update | {"answer": report.answer}

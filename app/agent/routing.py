@@ -16,13 +16,11 @@ from app.agent.schemas import ParagraphRef, SearchRequest
 from app.agent.state import AgentState
 
 
-def fan_out(
-    searches: Sequence[SearchRequest], refs: Sequence[ParagraphRef], sector: str | None, question: str
-) -> list[Send]:
+def fan_out(searches: Sequence[SearchRequest], refs: Sequence[ParagraphRef], question: str) -> list[Send]:
     """One `search_policies` per search, plus one `lookup_paragraphs` for all references."""
-    sends = [Send("search_policies", {"request": search, "sector": sector}) for search in searches]
+    sends = [Send("search_policies", {"request": search}) for search in searches]
     if refs:
-        sends.append(Send("lookup_paragraphs", {"refs": list(refs), "sector": sector, "question": question}))
+        sends.append(Send("lookup_paragraphs", {"refs": list(refs), "question": question}))
     return sends
 
 
@@ -32,7 +30,7 @@ def route_after_planning(state: AgentState) -> str | list[Send]:
         return "respond_directly"
     if plan.route == "clarify":
         return "ask_clarification"
-    return fan_out(plan.searches, plan.paragraph_refs, state.get("sector"), plan.standalone_question)
+    return fan_out(plan.searches, plan.paragraph_refs, plan.standalone_question)
 
 
 def route_after_review(state: AgentState) -> str | list[Send]:
@@ -40,5 +38,5 @@ def route_after_review(state: AgentState) -> str | list[Send]:
     if review.is_sufficient:
         return "generate_answer"
     question = state["plan"].standalone_question
-    sends = fan_out(review.follow_up_searches, review.cross_references, state.get("sector"), question)
+    sends = fan_out(review.follow_up_searches, review.cross_references, question)
     return sends or "generate_answer"

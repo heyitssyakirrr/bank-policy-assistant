@@ -126,10 +126,10 @@ def run_item(
     config = {"configurable": {"thread_id": f"{item.id}:{mode}"}}
     try:
         for previous in item.previous_turns:  # the conversation so far (its cost isn't counted for this turn)
-            graph.invoke(turn_input(previous, item.sector), config, context=context)
+            graph.invoke(turn_input(previous), config, context=context)
         requests_before = requests_sent()
         started = time.perf_counter()
-        state = graph.invoke(turn_input(item.question, item.sector), config, context=context)
+        state = graph.invoke(turn_input(item.question), config, context=context)
     except Exception as exc:  # one broken item must not stop the whole run
         result = score_turn(item, mode, {}, 0, cached=False)
         return result.model_copy(update={"error": f"{type(exc).__name__}: {exc}"})

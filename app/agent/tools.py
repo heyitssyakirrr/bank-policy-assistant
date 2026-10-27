@@ -31,12 +31,10 @@ logger = logging.getLogger("app.agent")
 
 class SearchTask(TypedDict):
     request: SearchRequest
-    sector: str | None  # used when the request names no sector
 
 
 class LookupTask(TypedDict):
     refs: list[ParagraphRef]
-    sector: str | None
     question: str  # searched in the named documents if a paragraph isn't found
 
 
@@ -53,13 +51,12 @@ def search_policies(task: SearchTask, runtime: Runtime[AgentContext]) -> dict[st
     try:
         result = runtime.context.search.search(
             request.query,
-            sector=request.sector or task["sector"],
             documents=request.documents,
             paragraph_refs=[],  # paragraphs are looked up by lookup_paragraphs, with their document
         )
     except Exception as exc:  # one failed branch must not lose the others' evidence
         return _failed("search", request.query, exc)
-    evidence = to_evidence(result.final, "search", request.query, requested_sector=request.sector)
+    evidence = to_evidence(result.final, "search", request.query)
     return {"evidence": evidence, "search_log": [search_record(result)]}
 
 
@@ -100,7 +97,7 @@ def lookup_paragraphs(task: LookupTask, runtime: Runtime[AgentContext]) -> dict[
     # would match nothing meaningful.
     documents = sorted({ref.document for ref in missing if ref.document})
     try:
-        result = search.search(task["question"], sector=task["sector"], documents=documents, paragraph_refs=[])
+        result = search.search(task["question"], documents=documents, paragraph_refs=[])
     except Exception as exc:
         failed = _failed("search", task["question"], exc)
         return {"evidence": evidence, "search_log": log + failed["search_log"], "notes": failed["notes"]}

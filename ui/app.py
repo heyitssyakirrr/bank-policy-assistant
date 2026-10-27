@@ -23,5 +23,5 @@ pages = [
 ]
 with st.sidebar:
     st.markdown("**BNM Policy Assistant**")
-    st.caption("e-KYC · Fair Treatment · AML/CFT")
+    st.caption("For bank customers: cards · loans · scams · complaints")
 st.navigation(pages).run()

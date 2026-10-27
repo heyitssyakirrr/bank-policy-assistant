@@ -67,6 +67,6 @@ def test_history_asks_only_for_the_visitors_conversations():
 
 
 def test_pdf_links_use_the_browser_address():
-    assert client(lambda r: httpx.Response(200)).pdf_link("/documents/ekyc.pdf#page=8") == (
-        "http://localhost:8000/documents/ekyc.pdf#page=8"
+    assert client(lambda r: httpx.Response(200)).pdf_link("/documents/card.pdf#page=8") == (
+        "http://localhost:8000/documents/card.pdf#page=8"
     )

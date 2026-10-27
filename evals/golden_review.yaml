@@ -5,7 +5,8 @@
 # syakir:      items Syakir spot-checked against the PDFs. Add each ID you check
 #              (aim for at least 10), and note any you changed.
 
-claude_code: [lookup-1, lookup-2, lookup-3, lookup-4, fact-1, fact-2, fact-3, fact-4, fact-5, fact-6, fact-7,
-  fact-8, fact-9, fact-10, compare-1, compare-2, compare-3, compare-4, compare-5, compare-6, xref-1, xref-2,
-  xref-3, xref-4, sector-1, sector-2, sector-3, sector-4, followup-1, followup-2, followup-3, followup-4]
+claude_code: [scam-1, scam-2, scam-3, scam-4, card-1, card-2, card-3, card-4, card-5, card-6, card-7, card-8,
+  card-9, card-10, card-11, card-12, card-13, rate-1, rate-2, rate-3, rate-4, rate-5, loan-1, loan-2, loan-3,
+  loan-4, complain-1, complain-2, fair-1, fair-2, fair-3, two-1, two-2, two-3, islamic-1, islamic-2, future-1,
+  future-2, future-3, followup-1, followup-2, followup-3]
 syakir: []

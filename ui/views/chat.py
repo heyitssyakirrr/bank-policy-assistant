@@ -11,17 +11,24 @@ from ui.components import (
     my_conversations,
     questions_left,
     render_turn,
-    sector_setting,
     stream_turn,
 )
-from ui.guide_content import DOCUMENTS
+from ui.guide_content import TOPICS
 
-# Each shows something the agent does: a cross-reference, a sector, a table, a comparison.
+# Each is a real situation, and shows something the agent does.
 EXAMPLES = {
-    "What does e-KYC paragraph 8.10 require?": "Follows a cross-reference to 8.4",
-    "Can a takaful operator onboard customers without meeting them face to face?": "Picks the takaful rules",
-    "What must a bank do if FAR exceeds 5%?": "Reads the FAR table",
-    "How do the e-KYC verification rules differ from AML's non-face-to-face rules?": "Compares two documents",
+    "Money left my account after I clicked a link in an SMS. Will my bank refund me?": (
+        "Liability and next steps, from the e-banking fraud rules"
+    ),
+    "My home loan instalment went up after the OPR rose. How fast can the bank do that, and must it tell me?": (
+        "Follows the SBR rules from the rate change to the notice"
+    ),
+    "I earn RM2,500 a month. Can I get a credit card, and is there a limit on how many?": (
+        "Reads the income thresholds"
+    ),
+    "I complained to my bank two weeks ago and heard nothing. What should happen, and where can I go next?": (
+        "Turnaround times, then the ombudsman"
+    ),
 }
 
 api = backend()
@@ -36,7 +43,6 @@ def ask_example() -> None:
 
 
 with st.sidebar:
-    sector = sector_setting()
     mode = mode_setting()
     if st.button("New conversation", icon=":material/add:", width="stretch"):
         state.conversation_id, state.turns = None, []
@@ -57,10 +63,11 @@ with st.sidebar:
                 st.rerun()
     health_line(api)
 
-st.title("Policy assistant")
+st.title("Your bank and your rights")
 st.caption(
-    "Answers only from three Bank Negara Malaysia policy documents. Every statement cites its paragraph and "
-    "says whether it is an obligation (MUST) or guidance (MAY). Not legal advice."
+    "Tell me what happened with your bank. I explain what the bank must do, what it may do and what you can "
+    "do next, only from Bank Negara Malaysia's policy documents, and every point cites its paragraph. "
+    "Not legal or financial advice."
 )
 
 for turn in state.turns:
@@ -70,7 +77,7 @@ for turn in state.turns:
         render_turn(turn, api)
 
 question = st.chat_input(
-    "Ask about e-KYC, fair treatment or AML/CFT rules",
+    "Describe what happened: a card, a loan, a scam, a fee, a complaint ...",
     max_chars=settings.max_question_chars,
     submit_mode="disable",
 )
@@ -78,9 +85,10 @@ question = st.chat_input(
 if not state.turns:
     intro = st.empty()
     with intro.container():
-        with st.container(horizontal=True, gap="medium"):
-            for name, scope in DOCUMENTS.items():
-                with st.container(border=True):
+        items = list(TOPICS.items())
+        for row in range(0, len(items), 3):
+            for column, (name, scope) in zip(st.columns(3, gap="medium"), items[row : row + 3], strict=False):
+                with column.container(border=True):
                     st.markdown(f"**{name}**")
                     st.caption(scope)
         st.pills(
@@ -91,8 +99,8 @@ if not state.turns:
             help=" ".join(f"{q} {what}." for q, what in EXAMPLES.items()),
         )
         st.caption(
-            ":material/menu_book: Not sure what to ask, or how to tell a good answer? The **Guide** in the "
-            "sidebar explains the three documents and lists questions with their expected answers."
+            ":material/menu_book: Not sure what to ask? The **Guide** in the sidebar explains what each "
+            "document covers, and lists questions with the answers to expect."
         )
         left = questions_left()
         if left is not None:
@@ -105,7 +113,7 @@ if question and can_ask():
     with st.chat_message("user"):
         st.markdown(question)
     with st.chat_message("assistant"):
-        asked = stream_turn(api, question, mode, sector, state.conversation_id)
+        asked = stream_turn(api, question, mode, state.conversation_id)
     state.conversation_id = asked.conversation_id
     if asked.turn is not None:
         state.turns.append(asked.turn)

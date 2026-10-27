@@ -5,6 +5,12 @@ answer, the two graphs, the state and schemas, and the design decisions with
 their reasons. Names follow [design_qa.md](design_qa.md): planner, reviewer,
 generator, verifier, tool, evidence (E1…), round.
 
+v2, the customer edition (PROJECT_PLAN §14): six customer-facing BNM documents
+declared in `app/data/ingest_manifest.yaml`, no sector logic, and two facts code
+stores on every chunk: the date it takes effect and the product it applies to.
+Some examples below still come from v1's e-KYC/AML documents where the mechanism
+is the same (the tag `v1-submitted` has v1 as built).
+
 ## 1. Components
 
 ```
@@ -23,7 +29,7 @@ generator, verifier, tool, evidence (E1…), round.
           ▼                        ▼                   ▼                   ▼
    SearchService             ChatModelClient      PostgresSaver       audit tables
    (app/services/)           (app/llm/models.py)  (agent memory)      (app/db/)
-     ├─► Qdrant (1,219 chunks, through vector_repository.py)
+     ├─► Qdrant (676 chunks in `customer_chunks`, through vector_repository.py)
      ├─► Gemini embeddings (the question)
      └─► Cohere rerank
 ```
@@ -75,8 +81,13 @@ PDF ─► parser.py (Docling) ─► Blocks ─► structure.py (rules) ─► 
    (`[e-KYC Policy Document | … | para 8.10 (Guidance)]`) is prepended to the
    text that is embedded and BM25-indexed. Stable IDs: UUIDv5 of
    `doc|scope|type|paragraph|part`; a content hash tells the indexer what to
-   re-embed. AML Part 14's sector copies are tagged with their sector
-   (14A banking, 14B insurance/takaful, 14C money services, 14D e-money).
+   re-embed. From the manifest, each chunk also carries `effective_from` (the
+   date in its document's effective-date clause, or the later date that clause
+   gives its paragraph, e.g. Personal Financing 10.3-10.13 from 1 January 2027),
+   an optional `effective_note`, and `applies_to` for Credit Card paragraphs that
+   para 2.1 limits to conventional cards or to credit card-i. The inline notes
+   saying so ("Paragraphs 19.1 to 19.4 are applicable to credit card-i issuers
+   only") are dropped from the text, so they aren't read as part of a rule.
 4. **Index** (`indexer.py`): each chunk becomes one Qdrant point with a dense
    vector (Gemini, 768 dimensions, `RETRIEVAL_DOCUMENT`), a BM25 sparse vector
    (our tokenizer keeps paragraph numbers such as `14a.9.6` whole; Qdrant
@@ -86,34 +97,38 @@ PDF ─► parser.py (Docling) ─► Blocks ─► structure.py (rules) ─► 
    Qdrant Cloud are loaded from the committed cache with 0 Gemini calls.
 
 Quality checks (`python -m app.ingestion.pipeline` writes them to
-`app/data/debug/report.txt`): e-KYC 57/57 and FTFC 120/120 main-body paragraphs
-correct; in AML two paragraph boundaries are wrong (14A.14.1 and 14B.16.2 merged
-into a neighbour, text kept); a per-page word-coverage check against PyMuPDF
-flags only blank-form pages. Known labelling issue: FTFC "Good practices" and
-"Poor practice" boxes are stored as their own chunks but keep the S marker of the
-paragraph they illustrate (50 chunks). The agent corrects this when it reads them:
-`to_evidence` in `app/agent/evidence.py` gives a chunk tagged `callout` no S/G
-marker and records its box title, so the generator sees "Example box".
+`app/data/debug/report.txt`): every S/G marker matches the marker printed on the
+same line of the PDF (Credit Card 196/196, Personal Financing 42/42, Reference
+Rate Framework 38/38, Complaints Handling 39/39, e-Banking 23/23); every
+footnote sits on the paragraph that references it; a per-page word-coverage
+check against PyMuPDF flags only template pages. Template appendices (sample
+notices, the blank product disclosure sheet) are tagged `form_template` and
+filtered out of search. Known labelling issue: "Good practices" and "Poor
+practice" boxes (FTFC, Reference Rate Framework) are stored as their own chunks
+but keep the S marker of the paragraph they illustrate. The agent corrects this
+when it reads them: `to_evidence` in `app/agent/evidence.py` gives a chunk
+tagged `callout` no S/G marker and records its box title, so the generator sees
+"Example box".
 
 ## 3. The search engine
 
-`SearchService.search(question, sector, documents, paragraph_refs)` →
+`SearchService.search(question, documents, paragraph_refs)` →
 `SearchResult.final` (5 passages):
 
 1. **Exact-lookup stage.** Paragraph numbers in the question are fetched by
    their `paragraph_id`; if the question names one document, its matches come
-   first. Dense search alone doesn't have 14A.9.6 in its top 5 for "What does
-   paragraph 14A.9.6 … require?" (it ranks 14A.9.16 first): a number has almost
-   no meaning to an embedding.
+   first (the manifest's `name_pattern` recognises "the credit card policy").
+   A number has almost no meaning to an embedding: in v1, dense search alone
+   didn't have 14A.9.6 in its top 5 for "What does paragraph 14A.9.6 … require?".
 2. **Hybrid retrieval.** The question is embedded (`RETRIEVAL_QUERY`) and
    BM25-encoded; Qdrant runs both searches in one round trip (top 30 each).
 3. **RRF fusion** (k = 60): ranks, not scores, because cosine (~0.7) and BM25
    (~2–30) are on different scales.
 4. **Rerank.** Cohere scores all 30 candidates by reading question and passage
    together. If Cohere fails, the fused order is kept (`reranked=False`).
-5. **Selection** (pure code): one copy of each rule repeated across sectors (word
-   overlap ≥ 0.85, ignoring tokens with digits), the user's sector preferred;
-   other sectors' rules moved down; named paragraphs never dropped.
+5. **Selection** (pure code): the top 5, with named paragraphs never dropped.
+   (v1 also collapsed the AML rules repeated per sector; the v2 documents
+   don't repeat rules, so that step was removed.)
 
 The traditional mode calls `search()` once with the question. The agentic mode's
 tools call it per planned search (often limited to one document); the
@@ -166,7 +181,7 @@ agentic:       understand_question (planner) ─► route_after_planning
 ## 5. State and schemas
 
 `AgentState` (`app/agent/state.py`) is one dictionary per question: `messages`
-(the conversation, the only field kept across turns), `question`, `sector`,
+(the conversation, the only field kept across turns), `question`,
 `plan`, `evidence` (merged by a reducer that de-duplicates and labels E1, E2…),
 `review`, `rounds`, `answer`, `verifications`, `feedback`, `outcome`, counters
 (`llm_calls`, tokens) and `search_log`. `turn_input()` resets every per-question
@@ -177,37 +192,47 @@ them:
 
 | Schema | Filled by | Holds |
 |---|---|---|
-| `QueryPlan` | planner | a route, the standalone question, up to 3 searches (query, documents, sector), paragraph references `{document, paragraph_id}`, a clarifying question, a one-line reason |
+| `QueryPlan` | planner | a route, the standalone question, up to 3 searches (query, documents), paragraph references `{document, paragraph_id}`, a clarifying question, a one-line reason |
 | `EvidenceReview` | reviewer | relevant evidence IDs, is_sufficient, what is missing, follow-up searches, cross-references to fetch |
-| `GroundedAnswer` | generator | status, summary, statements (text, obligation must / should_or_may / information, evidence IDs, an exact quote, topic), gaps |
+| `GroundedAnswer` | generator | status, summary, statements (text, obligation must / should_or_may / action / information, evidence IDs, an exact quote, topic), gaps |
 
 Routes: `search`, `lookup`, `search_and_lookup`, `clarify`, `out_of_scope`,
-`small_talk`. The real plan for "What does e-KYC paragraph 8.10 require?":
+`small_talk`. The real plan (smoke run, 27 Oct) for "I got an SMS about a
+parcel stuck at customs, clicked the link, and an hour later RM3,000 was
+transferred out of my savings account. The bank says it's my fault for
+clicking. Can they just refuse to pay me back?": three searches, all limited to
+the e-Banking document, in its own words:
 
-```json
-{"route": "lookup", "standalone_question": "What does paragraph 8.10 of the e-KYC policy document require?",
- "searches": [], "paragraph_refs": [{"document": "ekyc", "paragraph_id": "8.10"}],
- "reasoning": "The user names a paragraph and its document."}
 ```
+customer not held liable for unauthorised e-banking transaction fraud losses
+bank investigation of disputed transaction, written decision and provisional credit
+safety tips and fraud hotline to report an unauthorised transaction
+```
+
+Before the generator reads a passage, code writes its facts above it:
+"Cross-reference: E2 (para 11.4)", "Example box (Good practice)", "Applies to:
+Islamic credit cards (credit card-i) only", "Not yet in force: takes effect on
+1 January 2027", and a "Date note" for part of a paragraph.
 
 The **verifier** (`app/agent/verification.py`) is code. Every cited ID must be
 evidence the generator was given; the quote must appear in a cited passage
 (fragments of at least 3 words, in order); a "must" may not cite only guidance
-or FTFC example boxes;
+or example boxes; a statement resting on a rule not yet in force must give its
+date (check 8: the year must appear in the statement);
 the status must match the content; a cited passage that depends on another
-given passage ("as required under paragraph 8.4") must not be answered without
+given passage ("as required under paragraph 11.4") must not be answered without
 it. A serious problem gets one regeneration with the problems listed; whatever
 still fails is removed. An answer that leaves out a cross-referenced passage
 gets the same one regeneration; if it is still incomplete it is kept, because
 nothing in it is wrong. The MUST check trusts the S/G marker from ingestion,
-corrected for the FTFC example boxes (§2).
+corrected for the example boxes (§2).
 
 ## 6. Memory, audit and serving
 
 - **Memory:** the checkpointer saves the state after every step per conversation
-  thread (`<conversation>:<mode>`), so "what about takaful operators?" reads
+  thread (`<conversation>:<mode>`), so "What if it's an Islamic card?" reads
   the earlier question. The planner rewrites the follow-up into a standalone
-  question and switches the sector.
+  question.
 - **Audit:** our own tables (`conversations`, `turns`, `turn_events`,
   `feedback`) record the question, plan, evidence, answer, every verification
   report, models, prompt and index versions, tokens and latency, plus one row
@@ -235,8 +260,8 @@ corrected for the FTFC example boxes (§2).
 | LangGraph `StateGraph` | Typed shared state, conditional edges for the LLM's decisions, `Send` for parallel tool calls, a checkpointer for memory and per-node streaming for the UI; a hand-written loop would need all of these rebuilt and tested. |
 | Tools chosen through a structured plan, not provider function calling | Code validates the plan (paragraph IDs, limits, route consistency) before any tool runs, and the same schema works with any model. |
 | Paragraph chunks with a context header | People ask about and cite paragraphs; the header tells the embedding and BM25 which document and section a short rule belongs to. |
-| Hybrid + exact lookup + rerank | Meaning search misses codes like 14A.9.6; BM25 misses paraphrases; the reranker reads question and passage together. |
-| Sector copies collapsed by code | The AML copies are word-for-word the same; without collapsing, one rule fills all 5 slots. |
+| Hybrid + exact lookup + rerank | Meaning search misses codes like 13.3; BM25 misses paraphrases; the reranker reads question and passage together. |
+| Effective dates and products as manifest data, checked by code | They are facts each document states once, in its own words; a model reading "From 1 January 2027" in a note is reliable, a model remembering it is not, and check 8 makes the date impossible to drop. |
 | A paid main model with a fallback from another provider, and a cooldown | One provider's outage or overload (the Gemini free tier's 503s) doesn't stop answers; a model that is overloaded is skipped for 120 s instead of retried on every step. |
 | Structured output into Pydantic, then sanitised | Code can branch on fields safely and clip anything out of bounds. |
 | Postgres checkpointer + separate audit tables | Working memory and the product's permanent record have different owners and rules. |

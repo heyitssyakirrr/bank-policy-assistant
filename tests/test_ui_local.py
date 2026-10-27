@@ -13,6 +13,7 @@ from streamlit.testing.v1 import AppTest
 
 import ui.backend
 from app.api.runner import DAILY_LIMIT_MESSAGE
+from app.api.views import DOCUMENT_FILES
 from app.core.config import settings
 from app.db import vector_repository
 from tests.fakes import ScriptedLLM
@@ -34,7 +35,7 @@ def local(daily_limit=0, answers=1):
 
 def test_chat_speaks_the_api_event_contract():
     backend, _ = local()
-    events = list(backend.chat(QUESTION, "agentic", "banking"))
+    events = list(backend.chat(QUESTION, "agentic"))
     assert [e["type"] for e in events][0] == "start" and events[-1]["type"] == "answer"
     assert {e["title"] for e in events if e["type"] == "step"} >= {"Plan", "Review", "Write", "Verify"}
     assert events[-1]["turn"]["summary"] == ANSWER.summary
@@ -42,8 +43,8 @@ def test_chat_speaks_the_api_event_contract():
 
 def test_history_is_only_the_visitors_and_replays():
     backend, harness = local()
-    mine = list(backend.chat(QUESTION, "agentic", None))[0]["conversation_id"]
-    harness.audit.ensure_conversation(None, "someone else's question", None)
+    mine = list(backend.chat(QUESTION, "agentic"))[0]["conversation_id"]
+    harness.audit.ensure_conversation(None, "someone else's question")
     assert [c["id"] for c in backend.conversations([mine])] == [mine]
     assert backend.conversations([]) == []
     assert [t["question"] for t in backend.conversation(mine)] == [QUESTION]
@@ -51,8 +52,8 @@ def test_history_is_only_the_visitors_and_replays():
 
 def test_limits_and_outages_become_friendly_errors(monkeypatch):
     backend, _ = local(daily_limit=1)
-    list(backend.chat(QUESTION, "agentic", None))
-    assert list(backend.chat(QUESTION, "agentic", None)) == [{"type": "error", "message": DAILY_LIMIT_MESSAGE}]
+    list(backend.chat(QUESTION, "agentic"))
+    assert list(backend.chat(QUESTION, "agentic")) == [{"type": "error", "message": DAILY_LIMIT_MESSAGE}]
 
     backend, harness = local()
 
@@ -60,26 +61,26 @@ def test_limits_and_outages_become_friendly_errors(monkeypatch):
         raise ConnectionError("neon unreachable")
 
     monkeypatch.setattr(harness.audit, "ensure_conversation", down)
-    assert list(backend.chat(QUESTION, "agentic", None)) == [{"type": "error", "message": STORE_DOWN_MESSAGE}]
+    assert list(backend.chat(QUESTION, "agentic")) == [{"type": "error", "message": STORE_DOWN_MESSAGE}]
 
 
 def test_feedback_and_pdf_links():
     backend, _ = local()
-    turn_id = list(backend.chat(QUESTION, "agentic", None))[-1]["turn"]["turn_id"]
+    turn_id = list(backend.chat(QUESTION, "agentic"))[-1]["turn"]["turn_id"]
     assert backend.feedback(turn_id, 1) and not backend.feedback(str(uuid.uuid4()), 1)
-    assert backend.pdf_link("/documents/ekyc.pdf#page=8") == "/app/static/pd-ekyc-apr2024.pdf#page=8"
-    assert backend.pdf_link("/documents/amlcft.pdf") == "/app/static/PD_AMLCFTCPF_TFS_FI_Feb2024_v2.pdf"
+    assert backend.pdf_link("/documents/card.pdf#page=8") == "/app/static/credit_card_and_credit_card-i_PD.pdf#page=8"
+    assert backend.pdf_link("/documents/rrf.pdf") == "/app/static/pd-rrf-mar2026.pdf"
 
 
 def test_pdfs_are_published_once(tmp_path):
     source, static = tmp_path / "pdfs", tmp_path / "static"
     source.mkdir()
-    for name in ("pd-ekyc-apr2024.pdf", "pd-ftfc-mar24.pdf", "PD_AMLCFTCPF_TFS_FI_Feb2024_v2.pdf"):
+    for name in DOCUMENT_FILES.values():
         (source / name).write_bytes(b"%PDF-1.7 " + name.encode())
     publish_pdfs(source, static)
-    first = (static / "pd-ekyc-apr2024.pdf").stat().st_mtime_ns
+    first = (static / "pd-pf-sep25.pdf").stat().st_mtime_ns
     publish_pdfs(source, static)
-    assert len(list(static.iterdir())) == 3 and (static / "pd-ekyc-apr2024.pdf").stat().st_mtime_ns == first
+    assert len(list(static.iterdir())) == 6 and (static / "pd-pf-sep25.pdf").stat().st_mtime_ns == first
 
 
 def use_backend(monkeypatch, backend):
@@ -98,12 +99,12 @@ def pages(monkeypatch):
 
 def test_the_ask_page_answers_a_question(pages):
     app = AppTest.from_file(PAGES / "chat.py", default_timeout=30).run()
-    assert not app.exception and app.title[0].value == "Policy assistant"
+    assert not app.exception and app.title[0].value == "Your bank and your rights"
     app.chat_input[0].set_value(QUESTION).run()
     assert not app.exception
     shown = " ".join(m.value for m in app.markdown)
     assert ANSWER.summary in shown and ANSWER.statements[0].text in shown
-    assert "In short:" in shown and "Obligations" in shown  # obligations grouped apart from guidance
+    assert "In short:" in shown and "Your bank must" in shown  # obligations grouped apart from guidance
     assert any("Your conversations" in c.value for c in app.sidebar.caption)
     assert any("Answered by fake-planner + fake-reviewer + fake-generator" in c.value for c in app.caption)
 
@@ -175,10 +176,10 @@ def test_a_guide_question_is_asked_on_the_ask_page(pages):
     app = AppTest.from_file(PAGES.parent / "app.py", default_timeout=30).run()
     app.switch_page("views/guide.py").run()
     assert not app.exception and app.title[0].value == "Guide"
-    app.button(key="ask-e-KYC-0").click().run()
+    app.button(key="ask-Scams-0").click().run()
     assert not app.exception
     [turn] = app.session_state.turns
-    assert turn["question"] == "Who has to approve a financial institution's risk appetite for e-KYC?"
+    assert turn["question"].startswith("I clicked a link in an SMS and RM3,000 left my account.")
 
 
 # ---------------------------------------------------------------- the guide and the answer layout
@@ -190,15 +191,16 @@ def test_the_guide_doc_lists_every_question_on_the_guide_page():
     assert missing == []
 
 
-def test_statements_are_grouped_must_then_may_then_info():
+def test_statements_are_grouped_must_then_action_then_may_then_good_to_know():
     statements = [
         {"obligation": "information", "text": "i"},
         {"obligation": "must", "text": "m"},
         {"obligation": "should_or_may", "text": "s"},
+        {"obligation": "action", "text": "a"},
         {"obligation": "obsolete", "text": "o"},  # an old stored turn: shown, not dropped
     ]
     groups = obligation_groups(statements)
-    assert [o for o, _ in groups] == ["must", "should_or_may", "information"]
+    assert [o for o, _ in groups] == ["must", "action", "should_or_may", "information"]
     assert [s["text"] for s in groups[-1][1]] == ["i", "o"]
     assert obligation_groups([{"obligation": "must", "text": "m"}]) == [("must", [{"obligation": "must", "text": "m"}])]
 
@@ -208,18 +210,28 @@ def test_the_live_label_keeps_the_last_line_for_a_step_without_lines():
     assert live_label({"lines": []}, "Citations verified") == "Citations verified"  # finish
 
 
-def test_an_answer_with_two_topics_names_each_lines_topic(pages):
+def test_an_answer_shows_the_customer_groups_and_date_and_product_badges(pages):
+    future = {
+        "id": "E1",
+        "label": "Personal Financing PD 10.11 (S)",
+        "citation": "Personal Financing Policy Document, para 10.11 (S), p. 9",
+        "pdf_url": "/documents/pf.pdf#page=9",
+        "provision": "S",
+        "not_in_force_until": "1 January 2027",
+        "snippet": "S 10.11 A FSP is prohibited ...",
+    }
+    islamic = future | {"id": "E2", "not_in_force_until": None, "applies_to": "Islamic credit cards (credit card-i)"}
     turn = {
         "turn_id": "t",
         "outcome": "answer",
         "status": "answered",
-        "applies_to": "banking institutions",
-        "summary": "They differ.",
+        "summary": "Yes, from 2027.",
         "statements": [
-            {"obligation": "should_or_may", "text": "May use biometrics.", "topic": "e-KYC", "sources": []},
-            {"obligation": "must", "text": "Must get Board approval.", "topic": "AML/CFT", "sources": []},
+            {"obligation": "action", "text": "You can complain.", "topic": "next", "sources": []},
+            {"obligation": "must", "text": "From 1 January 2027, no flat rate.", "topic": "rate", "sources": ["E1"]},
+            {"obligation": "must", "text": "For credit card-i, a cap.", "topic": "cap", "sources": ["E2"]},
         ],
-        "sources": [],
+        "sources": [future, islamic],
         "notes": [],
         "steps": [],
         "verified": True,
@@ -235,14 +247,20 @@ def test_an_answer_with_two_topics_names_each_lines_topic(pages):
     def page(turn):
         from ui.components import render_turn
 
-        render_turn(turn, backend=None)
+        class Links:
+            def pdf_link(self, url):
+                return url
+
+        render_turn(turn, backend=Links())
 
     app = AppTest.from_function(page, args=(turn,), default_timeout=30).run()
     assert not app.exception
     blocks = [m.value for m in app.markdown]
-    must = next(i for i, b in enumerate(blocks) if "Obligations" in b)
-    may = next(i for i, b in enumerate(blocks) if "Options and guidance" in b)
-    assert must < may and ":gray[AML/CFT:]" in blocks[must] and ":gray[e-KYC:]" in blocks[may]
+    must = next(i for i, b in enumerate(blocks) if "Your bank must" in b)
+    action = next(i for i, b in enumerate(blocks) if "What you can do" in b)
+    assert must < action
+    assert ":orange-badge[From 1 January 2027]" in blocks[must]
+    assert ":violet-badge[Islamic credit cards (credit card-i) only]" in blocks[must]
 
 
 def test_guide_questions_about_the_agent_are_asked_in_agentic_mode(pages):
@@ -253,4 +271,4 @@ def test_guide_questions_about_the_agent_are_asked_in_agentic_mode(pages):
     app.button(key="ask-What the agent adds-1").click().run()
     assert not app.exception
     [turn] = app.session_state.turns  # a new conversation with just this question
-    assert turn["question"] == "What does para 8.2 say?" and turn["mode"] == "agentic"
+    assert turn["question"] == "What does paragraph 9.1 say?" and turn["mode"] == "agentic"

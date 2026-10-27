@@ -219,3 +219,30 @@ def test_snapshot_is_a_gzip_copy_docker_can_index_from(tmp_path):
     source.write_text('{"chunk": 1}\n', encoding="utf-8")
     target = write_snapshot(source)
     assert target.name == "chunks.jsonl.gz" and gzip.decompress(target.read_bytes()) == source.read_bytes()
+
+
+def test_parallel_searches_share_one_embedding_client(monkeypatch):
+    # The agent's searches run in parallel; two clients created at once made the
+    # first one get garbage-collected (closed) mid-request.
+    import threading
+    import time
+
+    from app.services import embedding_service
+
+    created = []
+
+    class SlowClient:
+        def __init__(self, **_):
+            time.sleep(0.05)
+            created.append(self)
+
+    monkeypatch.setattr(embedding_service, "_client", None)
+    monkeypatch.setattr(embedding_service.genai, "Client", SlowClient)
+    monkeypatch.setattr(embedding_service.settings, "gemini_api_key", "test")
+    got = []
+    threads = [threading.Thread(target=lambda: got.append(embedding_service._get_client())) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert len(created) == 1 and all(client is created[0] for client in got)

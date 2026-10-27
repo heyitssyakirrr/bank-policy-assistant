@@ -20,9 +20,7 @@ from app.core.config import settings
 
 
 class Backend(Protocol):
-    def chat(
-        self, question: str, mode: str, sector: str | None, conversation_id: str | None = None
-    ) -> Iterator[dict[str, Any]]: ...
+    def chat(self, question: str, mode: str, conversation_id: str | None = None) -> Iterator[dict[str, Any]]: ...
 
     def conversations(self, ids: Sequence[str]) -> list[dict[str, Any]]:
         """These conversations (one visitor's), most recent first."""

@@ -17,6 +17,7 @@ file and its own Qdrant collection (the indexer enforces this).
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -42,18 +43,23 @@ DOCUMENT, QUERY = "RETRIEVAL_DOCUMENT", "RETRIEVAL_QUERY"
 _V2_PREFIX = {QUERY: "task: search result | query: ", DOCUMENT: "title: none | text: "}
 
 _client: genai.Client | None = None
+_client_lock = threading.Lock()
 
 
 def _get_client() -> genai.Client:
     """Created on first use, so importing this module (e.g. to index from the
-    committed cache on a machine with no API key) never needs a key."""
+    committed cache on a machine with no API key) never needs a key. Locked:
+    the agent's parallel searches ask for it at the same moment, and a second
+    client replacing the first gets the first garbage-collected, which closes
+    its connection mid-request ("the client has been closed")."""
     global _client
-    if _client is None:
-        if not settings.gemini_api_key:
-            raise ValueError("GEMINI_API_KEY is not set (add it to .env)")
-        timeout_ms = int(settings.llm_timeout_s * 1000)
-        _client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=timeout_ms))
-    return _client
+    with _client_lock:
+        if _client is None:
+            if not settings.gemini_api_key:
+                raise ValueError("GEMINI_API_KEY is not set (add it to .env)")
+            timeout_ms = int(settings.llm_timeout_s * 1000)
+            _client = genai.Client(api_key=settings.gemini_api_key, http_options=types.HttpOptions(timeout=timeout_ms))
+        return _client
 
 
 def uses_task_prefixes(model: str) -> bool:

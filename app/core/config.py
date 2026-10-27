@@ -1,6 +1,8 @@
 import os
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal
+from zoneinfo import ZoneInfo
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -20,7 +22,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/bankpolicy"
     qdrant_url: str = "http://localhost:6333"  # becomes http://qdrant:6333 when the app runs in Docker
     qdrant_api_key: str = ""  # Qdrant Cloud only; the local container has no auth
-    qdrant_collection: str = "policy_chunks"  # one collection per embedding model (see indexer)
+    qdrant_collection: str = "customer_chunks"  # v2 corpus; v1 (e-KYC/AML) stays in "policy_chunks"
 
     # --- embeddings ("gemini-embedding-001" or "gemini-embedding-2")
     embedding_model: str = "gemini-embedding-001"
@@ -34,7 +36,6 @@ class Settings(BaseSettings):
     rerank_model: str = "rerank-v4.0-pro"  # "rerank-v4.0-fast" trades some quality for latency
     rerank_top_n: int = 5  # chunks kept after reranking = what the LLM will read
     rerank_calls_per_minute: int = 10  # Cohere trial key limit
-    default_sector: str = "banking"  # the users are bank staff: prefer the banking copy of repeated rules
 
     # --- LLM roles: "<provider>:<model>", built with LangChain's init_chat_model.
     # DeepSeek (paid) answers; Gemini is each role's fallback and the judge, so the
@@ -54,7 +55,7 @@ class Settings(BaseSettings):
     llm_cooldown_s: float = 120.0  # a model that failed with an overload/outage is tried last for this long
     llm_timeout_s: float = 20.0  # Gemini uses it as the server deadline: a stalled call fails fast and is retried
     # Gemini 3 "thinking", per role (DeepSeek's is always off: see app/llm/models.py). Default thinking made the planner take ~11 s; low keeps
-    # routing quality. The generator needs medium to combine linked passages (e-KYC 8.10 -> 8.4).
+    # routing quality. The generator needs medium to combine linked passages (PF 10.4 -> 10.3).
     planner_thinking_level: Literal["minimal", "low", "medium", "high"] = "low"
     reviewer_thinking_level: Literal["minimal", "low", "medium", "high"] = "low"
     generator_thinking_level: Literal["minimal", "low", "medium", "high"] = "medium"
@@ -75,6 +76,10 @@ class Settings(BaseSettings):
     daily_question_limit: int = 0  # questions per quota day, all visitors together (from the audit log)
     quota_timezone: str = "America/Los_Angeles"  # Gemini free-tier quotas reset at its midnight
     questions_per_session: int = 0  # questions per visitor's browser session
+
+    # --- "today", for rules not yet in force: the customers' date, not the server's (UTC on Streamlit Cloud)
+    local_timezone: str = "Asia/Kuala_Lumpur"
+    as_of_date: date | None = None  # pins "today" (evaluations: reproducible, and the cache keeps hitting)
 
     # --- Streamlit UI: "api" calls FastAPI over HTTP; "local" runs the agent in the UI's
     # own process (Streamlit Community Cloud, which runs a single process)
@@ -105,3 +110,8 @@ def enable_tracing(config: Settings = settings) -> bool:
     os.environ["LANGSMITH_API_KEY"] = config.langsmith_api_key
     os.environ["LANGSMITH_PROJECT"] = config.langsmith_project
     return True
+
+
+def local_today(config: Settings = settings) -> date:
+    """Today in Malaysia (or the pinned AS_OF_DATE): when a rule is "not yet in force"."""
+    return config.as_of_date or datetime.now(ZoneInfo(config.local_timezone)).date()

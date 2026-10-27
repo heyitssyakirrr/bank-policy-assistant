@@ -1,7 +1,7 @@
 """Hybrid retrieval: dense + BM25 search, fused with RRF, plus exact paragraph lookup.
 
     question
-      ├─ paragraph numbers in it? ("14A.9.6") ──► fetch those paragraphs directly
+      ├─ paragraph numbers in it? ("13.3") ──► fetch those paragraphs directly
       ├─ dense search (meaning)  ─┐
       └─ BM25 search (words)     ─┴─► RRF fusion ──► ranked candidates (for the reranker)
 
@@ -17,13 +17,13 @@ k (60) flattens the curve so rank 1 doesn't drown out ranks 2-10.
 
 Why the exact paragraph lookup
 ------------------------------
-Ranking is the wrong tool when the user names the thing they want. For
-"14A.9.6", dense search doesn't find 14A.9.6 at all (a number has no
-"meaning"), so RRF ranks 14A.9.7 (#1 dense, #2 BM25) above it. When the
+Ranking is the wrong tool when the user names the thing they want. A
+paragraph number has no "meaning", so dense search doesn't find "13.3" by
+its number, and a neighbouring paragraph can outrank it (v1: 14A.9.7 above 14A.9.6). When the
 question contains a paragraph number, we fetch that paragraph by its
 metadata and put it first. Real systems call this query routing.
 
-Paragraph numbers repeat across documents ("8.2" is in all three), so a
+Paragraph numbers repeat across documents ("9.1" is in all six), so a
 reference carries its document when it is known: the agent's planner
 supplies `(document, paragraph_id)` pairs; the traditional mode finds the
 numbers in the question with a regex, looks them up in all the documents
@@ -41,6 +41,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.core.config import settings
+from app.core.documents import policy_documents
 from app.db.vector_repository import DEFAULT_EXCLUDED_TAGS, SearchHit, VectorRepository
 from app.services.bm25_encoder import Bm25Encoder
 
@@ -87,21 +88,14 @@ def find_paragraph_refs(question: str) -> list[str]:
     return list(dict.fromkeys(ref.upper() for ref in PARAGRAPH_REF_RE.findall(question)))
 
 
-# How users name the three documents. Only used to ORDER the exact matches of a
-# paragraph number typed in the question ("paragraph 9.1 of the Fair Treatment …
-# policy": FTFC 9.1 before e-KYC 9.1 and AML 9.1). Never a filter: a name used as a
-# topic ("14A.9.6 … about e-KYC onboarding") then only changes the order, and no
+# How users name the documents (the manifest's name_pattern). Only used to ORDER
+# the exact matches of a paragraph number typed in the question ("paragraph 9.1 of
+# the Fair Treatment of Financial Consumers policy": FTFC 9.1 before Credit Card
+# 9.1). Never a filter: a name used as a topic only changes the order, and no
 # match is lost. Understanding the question stays the planner's job.
-DOCUMENT_NAME_RES = {
-    "ekyc": re.compile(r"\be[- ]?kyc\b|electronic (?:kyc|know[- ]your[- ]customer)", re.IGNORECASE),
-    "ftfc": re.compile(r"\bftfc\b|fair[- ]treatment", re.IGNORECASE),
-    "amlcft": re.compile(r"\bamla?\b|anti[- ]money laundering|\bcft\b|\btfs\b", re.IGNORECASE),
-}
-
-
 def named_document(question: str) -> str | None:
     """The one document the question names, or None (none or several named)."""
-    named = [code for code, pattern in DOCUMENT_NAME_RES.items() if pattern.search(question)]
+    named = [d.code for d in policy_documents() if d.is_named_in(question)]
     return named[0] if len(named) == 1 else None
 
 

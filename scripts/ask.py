@@ -21,8 +21,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from app.agent.checkpoint import state_serializer
 from app.agent.graph import build_agentic_graph
-from app.agent.prompts import applies_to
-from app.agent.schemas import DISCLAIMER, SECTOR_LABELS
+from app.agent.schemas import DISCLAIMER
 from app.agent.state import AgentContext, turn_input
 from app.agent.steps import describe_step
 from app.agent.traditional import build_traditional_graph
@@ -33,7 +32,7 @@ from app.llm.cache import ResponseCache
 from app.llm.models import ChatModelClient
 from app.services.search_service import build_search_service
 
-OBLIGATION_BADGE = {"must": "MUST", "should_or_may": "MAY ", "information": "INFO"}
+OBLIGATION_BADGE = {"must": "MUST", "should_or_may": "MAY ", "action": "YOU ", "information": "INFO"}
 BUILDERS = {"traditional": build_traditional_graph, "agentic": build_agentic_graph}
 
 
@@ -57,14 +56,13 @@ def print_answer(state: dict) -> None:
             print(f"  - {issue.check}: {issue.detail}")
     for note in state["notes"]:
         print(f"Note: {note}")
-    print(f"Applies to: {applies_to(state.get('sector'))}. {DISCLAIMER}")
+    print(DISCLAIMER)
 
 
 def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("question", nargs="+")
     cli.add_argument("--mode", choices=list(BUILDERS), default="traditional")
-    cli.add_argument("--sector", choices=[*SECTOR_LABELS, "all"], default=settings.default_sector)
     cli.add_argument("--steps", action="store_true", help="print each graph step as it happens")
     cli.add_argument("--follow-up", action="append", default=[], help="another question in the same conversation")
     cli.add_argument("--no-cache", action="store_true", help="don't read or write the response cache")
@@ -78,13 +76,12 @@ def main() -> None:
     context = AgentContext(llm=llm, search=build_search_service(cache))
     graph = BUILDERS[args.mode](checkpointer=InMemorySaver(serde=state_serializer()))
     config = {"configurable": {"thread_id": "cli"}}
-    sector = None if args.sector == "all" else args.sector
 
     for typed in [" ".join(args.question), *args.follow_up]:
         question = mask_pii(typed).text  # before Gemini and LangSmith, as the API does
         print(f"\nQ: {question}  ({args.mode})")
         started = time.perf_counter()
-        for chunk in graph.stream(turn_input(question, sector), config, context=context, stream_mode="updates"):
+        for chunk in graph.stream(turn_input(question), config, context=context, stream_mode="updates"):
             for node, update in chunk.items():
                 for line in describe_step(node, update or {}) if args.steps else []:
                     print(f"  {time.perf_counter() - started:5.1f}s · {line}")

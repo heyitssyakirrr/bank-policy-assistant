@@ -1,5 +1,8 @@
 # Deploying the demo to Streamlit Community Cloud
 
+> **Updating the live app from v1 to v2 (the customer edition)?** Skip to
+> [Updating v1 to v2 on the same link](#updating-v1-to-v2-on-the-same-link).
+
 The public link runs the UI and the agent in one Streamlit process
 (`UI_BACKEND=local`), with the index in **Qdrant Cloud** and the conversation
 memory and audit log in **Neon** (Postgres). Locally and in Docker the UI still
@@ -8,7 +11,7 @@ calls the FastAPI service (`UI_BACKEND=api`). Why: PROJECT_PLAN.md §5.7
 
 ```
 Browser ──► Streamlit Cloud: ui/app.py ──► TurnRunner ──► agentic / traditional graph
-                                              ├─► Qdrant Cloud   (1,219 passages)
+                                              ├─► Qdrant Cloud   (676 passages, collection customer_chunks)
                                               ├─► DeepSeek, Gemini, Cohere (your keys, from Secrets)
                                               └─► Neon Postgres  (memory + audit log)
 ```
@@ -39,8 +42,8 @@ python -m app.ingestion.indexer --require-cached
 ```
 
 It reads `app/data/processed/chunks.jsonl` and the embedding cache, and
-refuses to call Gemini (`--require-cached`). Expect `upserted: 1219` and
-`points in 'policy_chunks': 1219`. Close the terminal afterwards so the
+refuses to call Gemini (`--require-cached`). Expect `upserted: 676` and
+`points in 'customer_chunks': 676`. Close the terminal afterwards so the
 cloud address isn't used by accident.
 
 The Neon tables are created by the app itself on its first start
@@ -98,14 +101,17 @@ Gemini's quota does (3 pm Malaysia time, 4 pm from 1 November).
 The first start takes a few minutes (installing, then building the stack).
 Then, on the live link:
 
-1. The sidebar says **Ready · 1,219 passages indexed**.
-2. Ask "What does e-KYC paragraph 8.10 require?" in agentic mode: the steps
-   show *Review … Following cross-reference e-KYC para 8.4*, and the answer
-   has a MUST from 8.4 and a MAY from 8.10.
-3. Open a source with **Open in the PDF**: the PDF opens at the page.
-4. Ask a follow-up ("what about takaful operators?") in the same
+1. The sidebar says **Ready · 676 passages indexed**.
+2. Ask "I paid my credit card bill two days late and got a late fee. Is that
+   allowed?" in agentic mode: the answer has **Your bank must** statements
+   citing Credit Card PD 13.3 (the 4-day grace period) and 20.2 (the cap).
+3. Ask "My personal loan uses a flat rate. Is that being banned?": the
+   statement starts "From 1 January 2027" and shows the date badge.
+4. Open a source in **What the policy says → Open in the PDF**: the PDF opens
+   at the page.
+5. Ask a follow-up ("What if it's an Islamic card?") in the same
    conversation.
-5. **Compare modes** with "What does para 8.2 say?": agentic asks which
+6. **Compare modes** with "What does para 9.1 say?": agentic asks which
    document, traditional answers.
 
 If something fails, open **Manage app → Logs** on Streamlit Cloud.
@@ -115,3 +121,35 @@ If something fails, open **Manage app → Logs** on Streamlit Cloud.
 - Open it yourself shortly before sending: an app idle for several days is
   put to sleep and shows a wake-up button.
 - Send two links: the app and the GitHub repository.
+
+## Updating v1 to v2 on the same link
+
+The live app deploys from `feat/agentic-rag`. v2 is built on
+`feat/customer-edition` and merged into `feat/agentic-rag` once its tests and
+evaluation pass; pushing that branch redeploys the same URL. v1 stays
+available as the git tag `v1-submitted`, and its collection `policy_chunks`
+stays in Qdrant Cloud untouched (v2 reads `customer_chunks`).
+
+1. **Copy the v2 index into Qdrant Cloud** (0 Gemini calls: every vector is
+   in the local embedding cache). In a new PowerShell terminal with the venv
+   active:
+
+   ```powershell
+   $env:QDRANT_URL = "https://<your-cluster>.cloud.qdrant.io:6333"
+   $env:QDRANT_API_KEY = "<your Qdrant API key>"
+   $env:QDRANT_COLLECTION = "customer_chunks"
+   python -m app.ingestion.indexer --require-cached
+   ```
+
+   Expect `points in 'customer_chunks': 676`. Never add `--recreate`, and
+   never point it at `policy_chunks`.
+2. **Secrets:** nothing to add. `customer_chunks` is the default collection in
+   `app/core/config.py`. If your Secrets set `QDRANT_COLLECTION`, change it to
+   `customer_chunks`.
+3. **Push** `feat/agentic-rag` after the merge (`git push origin feat/agentic-rag`).
+   Streamlit Cloud redeploys within a few minutes; the new PDFs are copied
+   to `ui/static/` on the first start.
+4. **Check** the live app with section 5 above.
+5. **Rollback** if needed: the v1 code is the tag `v1-submitted`; reset the
+   app's branch to it (or push the tag's commit to a branch) and set
+   `QDRANT_COLLECTION = "policy_chunks"` in Secrets.

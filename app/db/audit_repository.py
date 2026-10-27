@@ -22,17 +22,13 @@ class AuditRepository:
     def __init__(self, sessions: sessionmaker[Session]) -> None:
         self._sessions = sessions
 
-    def ensure_conversation(
-        self, conversation_id: uuid.UUID | None, first_question: str, sector: str | None
-    ) -> uuid.UUID:
+    def ensure_conversation(self, conversation_id: uuid.UUID | None, first_question: str) -> uuid.UUID:
         """The conversation to add a turn to: the given one if it exists, else
         a new one titled after its first question."""
         with self._sessions.begin() as session:
             if conversation_id is not None and session.get(Conversation, conversation_id) is not None:
                 return conversation_id
-            conversation = Conversation(
-                id=conversation_id or uuid.uuid4(), title=first_question[:TITLE_CHARS], user_sector=sector
-            )
+            conversation = Conversation(id=conversation_id or uuid.uuid4(), title=first_question[:TITLE_CHARS])
             session.add(conversation)
             return conversation.id
 

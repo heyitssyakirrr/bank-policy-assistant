@@ -1,5 +1,7 @@
 """The traditional graph with a scripted LLM and an in-memory search."""
 
+from datetime import date
+
 from langgraph.checkpoint.memory import InMemorySaver
 
 from app.agent.budget import Budget
@@ -27,11 +29,11 @@ BAD_QUOTE = GOOD.model_copy(update={"text": "Stop using e-KYC.", "quote": "must 
 QUESTION = "What happens when FAR exceeds 5%?"
 
 
-def run(llm, question=QUESTION, sector="banking", budget=None, graph=None, thread="t"):
+def run(llm, question=QUESTION, budget=None, graph=None, thread="t"):
     search = FakeSearch(CORPUS)
     context = AgentContext(llm=llm, search=search, budget=budget or Budget())
     graph = graph or build_traditional_graph()
-    state = graph.invoke(turn_input(question, sector), {"configurable": {"thread_id": thread}}, context=context)
+    state = graph.invoke(turn_input(question), {"configurable": {"thread_id": thread}}, context=context)
     return state, search
 
 
@@ -44,7 +46,7 @@ def test_retrieve_generate_verify_in_one_pass():
     state, search = run(llm)
     assert state["verifications"][-1].passed and state["answer"].status == "answered"
     assert state["evidence"][0].paragraph_id == "13"
-    assert search.searches == [{"query": QUESTION, "sector": "banking", "documents": []}]
+    assert search.searches == [{"query": QUESTION, "documents": []}]
     assert state["llm_calls"] == 1 and state["generations"] == 1
     assert state["search_log"][0]["chunks"][0]["id"] == "c13"
     assert state["messages"][-1].content == "Notify the Bank."  # the reply joins the conversation
@@ -79,13 +81,6 @@ def test_nothing_retrieved_refuses_without_an_llm_call():
     assert state["answer"].status == "not_covered" and llm.calls == []
 
 
-def test_sector_none_means_all_sectors():
-    llm = ScriptedLLM(generator=[answered(GOOD)])
-    _, search = run(llm, sector=None)
-    assert search.searches[0]["sector"] is None
-    assert "all sectors" in llm.calls[0][1][-1].content
-
-
 def test_generator_down_returns_a_notice_not_an_exception():
     llm = ScriptedLLM(generator=[LLMUnavailableError("quota", 2)])
     state, _ = run(llm)
@@ -110,7 +105,7 @@ def test_second_turn_starts_fresh_but_keeps_the_conversation():
 
 
 def test_long_input_is_cut():
-    assert len(turn_input("x" * 10_000, None)["question"]) == 2000
+    assert len(turn_input("x" * 10_000)["question"]) == 2000
 
 
 def test_incomplete_answer_is_regenerated_once_then_kept():
@@ -127,6 +122,33 @@ def test_incomplete_answer_is_regenerated_once_then_kept():
     )
     llm = ScriptedLLM(generator=[answered(only_810), answered(only_810)])
     context = AgentContext(llm=llm, search=FakeSearch(linked))
-    state = build_traditional_graph().invoke(turn_input("biometrics controls", "banking"), context=context)
+    state = build_traditional_graph().invoke(turn_input("biometrics controls"), context=context)
     assert state["generations"] == 2 and state["answer"].status == "answered"
     assert "depends on" in llm.calls[1][1][-1].content
+
+
+# ---------------------------------------------------------------- check 8 through the graph
+
+FLAT_RATE = {"f1011": payload("10.11", "S 10.11 A FSP is prohibited from offering flat rate financing.", "pf")}
+FLAT_RATE["f1011"] |= {"effective_from": "2027-01-01"}
+UNDATED = Statement(
+    text="Flat-rate loans are banned.",
+    obligation="must",
+    evidence_ids=["E1"],
+    quote="prohibited from offering flat rate financing",
+    topic="flat rate",
+)
+
+
+def run_on_27_october(llm):
+    context = AgentContext(llm=llm, search=FakeSearch(FLAT_RATE), today=lambda: date(2026, 10, 27))
+    return build_traditional_graph().invoke(turn_input("Is flat rate financing prohibited?"), context=context)
+
+
+def test_a_rule_not_yet_in_force_is_dated_by_code_without_a_regeneration():
+    llm = ScriptedLLM(generator=[GroundedAnswer(status="answered", summary="Yes, they are.", statements=[UNDATED])])
+    state = run_on_27_october(llm)
+    assert llm.roles() == ["generator"] and state["verifications"][-1].passed
+    assert "Not yet in force: takes effect on 1 January 2027" in llm.calls[0][1][-1].content
+    assert state["answer"].summary == "This applies from 1 January 2027. Yes, they are."
+    assert state["answer"].statements == [UNDATED]  # the UI badges the statement from its source

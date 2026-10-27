@@ -5,8 +5,9 @@ Gemini, Cohere, Qdrant or Postgres needed."""
 import gzip
 import json
 import logging
+import re
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -23,6 +24,8 @@ from app.api.deps import Services
 from app.api.routes.health import readiness
 from app.api.runner import TurnRunner, index_version, quota_day_start
 from app.api.views import source_view
+from app.core.config import settings
+from app.core.documents import policy_documents
 from app.core.logging import RequestIdFilter
 from app.db.audit_repository import AuditRepository
 from app.db.models import Base
@@ -83,15 +86,15 @@ def harness():
 
 
 def test_chat_streams_start_steps_then_the_answer(harness):
-    events = harness.chat("Can banks use biometric technology?", sector="banking")
+    events = harness.chat("Can banks use biometric technology?")
     types = [e["type"] for e in events]
     assert types[0] == "start" and types[-1] == "answer" and set(types[1:-1]) == {"step"}
     assert [e["node"] for e in events if e["type"] == "step"][:2] == ["understand_question", "search_policies"]
 
     turn = events[-1]["turn"]
-    assert turn["status"] == "answered" and turn["verified"] and turn["applies_to"] == "banking institutions"
+    assert turn["status"] == "answered" and turn["verified"]
     assert turn["statements"][0]["sources"] == ["E1"]
-    assert turn["sources"][0]["pdf_url"] == "/documents/ekyc.pdf#page=6" and turn["sources"][0]["provision"] == "S"
+    assert turn["sources"][0]["pdf_url"] == "/documents/card.pdf#page=6" and turn["sources"][0]["provision"] == "S"
     assert turn["llm_calls"] == 3 and ["Citations verified"] in [s["lines"] for s in turn["steps"]]
 
 
@@ -146,7 +149,7 @@ def test_a_failing_graph_reports_an_error_and_is_still_audited():
 
 def test_conversations_can_be_limited_to_one_visitors(harness):
     mine = harness.chat("Can banks use biometric technology?")[0]["conversation_id"]
-    harness.audit.ensure_conversation(None, "someone else's question", None)
+    harness.audit.ensure_conversation(None, "someone else's question")
     listed = harness.client.get("/conversations", params={"ids": [mine]}).json()
     assert [c["id"] for c in listed] == [mine]
     assert len(harness.client.get("/conversations").json()) == 2
@@ -194,8 +197,8 @@ def test_feedback_is_saved_for_a_real_turn_only(harness):
 
 def test_documents_are_listed_and_served(harness):
     codes = [d["code"] for d in harness.client.get("/documents").json()]
-    assert codes == ["ekyc", "ftfc", "amlcft"]
-    pdf = harness.client.get("/documents/ekyc.pdf")
+    assert codes == ["card", "pf", "rrf", "ebanking", "complaints", "ftfc"]  # the manifest's order
+    pdf = harness.client.get("/documents/card.pdf")
     assert pdf.status_code == 200 and pdf.headers["content-type"] == "application/pdf"
     assert harness.client.get("/documents/other.pdf").status_code == 404
 
@@ -209,8 +212,8 @@ def test_requests_are_validated_and_tagged(harness):
 
 def start_and_stream(harness, question, mode="agentic", conversation_id=None):
     runner = harness.client.app.state.services.runner
-    start = runner.start(question, "banking", conversation_id)
-    return start, runner.stream(start, mode, "banking")
+    start = runner.start(question, conversation_id)
+    return start, runner.stream(start, mode)
 
 
 def test_a_client_leaving_mid_stream_is_still_audited(harness):
@@ -226,8 +229,8 @@ def test_a_client_leaving_right_after_start_is_audited_with_no_answer(harness):
     harness.chat("Can banks use biometric technology?")  # a previous turn in the thread
     runner = harness.services.runner
     conversation_id = harness.audit.list_conversations()[0].id
-    start = runner.start("And takaful operators?", None, conversation_id)
-    events = runner.stream(start, "agentic", None)
+    start = runner.start("And takaful operators?", conversation_id)
+    events = runner.stream(start, "agentic")
     assert next(events)["type"] == "start"
     events.close()  # the client left before any step
     turn = harness.audit.conversation_turns(conversation_id)[-1]
@@ -266,7 +269,7 @@ def test_a_second_question_while_one_runs_is_refused(harness):
     start, first = start_and_stream(harness, "Can banks use biometric technology?")
     next(first)
     runner = harness.client.app.state.services.runner
-    second = list(runner.stream(start, "agentic", "banking"))
+    second = list(runner.stream(start, "agentic"))
     assert second[0]["type"] == "error" and "already being answered" in second[0]["message"]
     first.close()
 
@@ -305,9 +308,12 @@ def test_index_version_hashes_the_chunks_or_their_gzip(tmp_path):
 @pytest.mark.parametrize(
     ("evidence", "label"),
     [
-        ({"document": "ekyc", "scope": "main", "paragraph_id": "8.4", "provision": "S"}, "e-KYC 8.4 (S)"),
-        ({"document": "ekyc", "scope": "Appendix 2", "paragraph_id": "13", "provision": None}, "e-KYC App. 2 para 13"),
-        ({"document": "amlcft", "scope": "main", "paragraph_id": None, "provision": None}, "AML/CFT table"),
+        ({"document": "card", "scope": "main", "paragraph_id": "13.3", "provision": "S"}, "Credit Card PD 13.3 (S)"),
+        ({"document": "ftfc", "scope": "Appendix 4", "paragraph_id": "9", "provision": None}, "FTFC PD App. 4 para 9"),
+        (
+            {"document": "complaints", "scope": "Appendix II", "paragraph_id": None, "provision": None},
+            ("Complaints Handling PD App. II para table"),
+        ),
         (
             {
                 "document": "ftfc",
@@ -316,10 +322,30 @@ def test_index_version_hashes_the_chunks_or_their_gzip(tmp_path):
                 "provision": None,
                 "example": "Good practice",
             },
-            "FTFC 14.4, good practice",
+            "FTFC PD 14.4, good practice",
         ),
     ],
 )
 def test_source_labels_are_short_and_unambiguous(evidence, label):
     full = evidence | {"id": "E1", "citation": "c", "text": "t", "page": 3}
     assert source_view(full).label == label
+
+
+def test_a_source_says_until_when_its_rule_is_not_in_force_and_which_product_it_is_for():
+    base = {"id": "E1", "document": "pf", "scope": "main", "paragraph_id": "10.11", "provision": "S"}
+    base |= {"citation": "c", "text": "t", "page": 9}
+    today = date(2026, 10, 27)
+    assert source_view(base | {"effective_from": "2027-01-01"}, today).not_in_force_until == "1 January 2027"
+    assert source_view(base | {"effective_from": date(2027, 1, 1)}, today).not_in_force_until == "1 January 2027"
+    assert source_view(base | {"effective_from": "2025-09-30"}, today).not_in_force_until is None
+    assert source_view(base, today).not_in_force_until is None  # a v1 turn has no date
+    islamic = source_view(base | {"applies_to": "Islamic credit cards (credit card-i)"}, today)
+    assert islamic.applies_to == "Islamic credit cards (credit card-i)"
+
+
+def test_the_real_manifest_lists_six_documents_the_app_can_serve():
+    documents = policy_documents()
+    assert len({d.code for d in documents}) == len(documents) == 6
+    for d in documents:
+        re.compile(d.name_pattern)
+        assert (settings.raw_pdf_dir / d.file).exists() and d.short_title and d.summary

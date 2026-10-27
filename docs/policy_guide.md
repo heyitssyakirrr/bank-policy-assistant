@@ -1,106 +1,117 @@
-# A plain-English guide to the three policy documents
+# A plain-English guide to the six policy documents
 
-The assistant answers only from three Bank Negara Malaysia (BNM) policy
-documents. You don't need to read their 265 pages to use it or to judge its
-answers: this guide says what each one is about, the words they use, and
-questions to try, each with what a correct answer says and where to check it.
-The same questions are on the app's **Guide: what to ask** page
-(`ui/guide_content.py`), each with an **Ask** button.
+The assistant answers only from six Bank Negara Malaysia (BNM) policy
+documents that set what banks must do for their customers. You don't need to
+read their 168 pages to use it or to judge its answers: this guide says what
+each one is about, the words the answers use, and questions to try, each with
+what a correct answer says and where to check it. The same questions are on
+the app's **Guide: what to ask** page (`ui/guide_content.py`), each with an
+**Ask** button.
+
+(v1 of this project answered compliance staff from the e-KYC and AML/CFT
+documents; it is frozen in the git tag `v1-submitted`.)
 
 ## How these documents work
 
 - **BNM** issues them; inside the documents BNM calls itself **"the Bank"**.
-- They tell financial institutions what they **must** do and what they **may**
-  or **should** do. Every numbered paragraph is marked:
-  - **S (Standard)** = an obligation. The paragraph says *shall* or *must*.
-    The assistant labels these **MUST**.
-  - **G (Guidance)** = advice or an example. The paragraph says *may* or
-    *should*. The assistant labels these **MAY**.
-  - Appendices and tables carry no S/G marker, but can still state
-    obligations (the e-KYC FAR table is one).
-- Rules are cited by paragraph: "e-KYC para 8.4 (S), p. 6" means paragraph 8.4
-  of the e-KYC document, a Standard, on printed page 6.
+  Your bank is a "financial service provider" (**FSP**), "financial
+  institution" (**FI**) or "issuer".
+- Every numbered paragraph is marked:
+  - **S (Standard)** = an obligation (*shall* or *must*). The assistant shows
+    these under **Your bank must**.
+  - **G (Guidance)** = encouraged, not required (*may* or *should*). Shown
+    under **Your bank should or may**.
+  - Steps the documents give *you* (report, complain, go to the ombudsman)
+    are shown under **What you can do**.
+- Some rules start later than the document. The assistant dates them ("From
+  1 January 2027, ...") and the app shows a badge.
+- Some Credit Card rules apply only to conventional cards or only to Islamic
+  cards (credit card-i); the app shows which.
+- BNM's rules don't contain any bank's actual rates or fees: for those, see
+  your bank's product disclosure sheet.
 
-## The three documents at a glance
+## The six documents at a glance
 
-| | e-KYC | Fair Treatment of Financial Consumers (FTFC) | AML/CFT/CPF and TFS |
+| Document | Issued | Pages | What a customer can ask it about |
 |---|---|---|---|
-| **In one line** | How a financial institution may verify a new customer's identity **online**, without meeting them | How a financial service provider must **treat its customers fairly** | How a reporting institution must **stop money laundering and terrorism financing**, and apply sanctions |
-| **Who it covers** | licensed banks and investment banks, life insurers, Islamic banks and family takaful operators, development financial institutions, e-money (payment instrument) issuers, money services businesses (e-KYC 5.2) | "financial service providers" (FSPs) | "reporting institutions" in the financial sector |
-| **Size** | 30 pages, 108 passages | 54 pages, 232 passages | 181 pages, 879 passages |
-| **Main topics** | Board approval and oversight (8.1–8.3), identity checks (8.4–8.18), AI and FAR (8.19–8.25), human-only e-KYC (8.26–8.28), weaknesses (8.29–8.30), reporting: monthly performance records submitted half-yearly (9), the FAR table (Appendix 2) | the Treat Customers Fairly Charter (9), culture (10), fair contract terms (11), information (12), fair dealing (13), advice (14), complaints (15), vulnerable consumers (16) | risk-based approach (10), compliance programme (11), customer due diligence for each sector (14A–14D), PEPs (15), wire transfers (19), cash reports (21), suspicious transaction reports (22), record keeping (24), sanctions (27–29) |
+| **Credit Card and Credit Card-i** | 19 Dec 2025 | 52 | who can get a card (age 21, RM24,000 a year), the minimum payment, the 4-day grace period, late charges, the interest-free period, unsolicited cards and limit increases, telemarketing (no calls 9 pm–9 am), disputed and unauthorised transactions, closing a card, supplementary cards |
+| **Personal Financing** | 30 Sep 2025 | 15 | maximum tenure (10 years), "pre-approved" offers, BNPL affordability checks and late fees, reminders; from 1 Jan 2027: the flat-rate ban, top-ups on home loans, the financial education module |
+| **Reference Rate Framework** | 27 Mar 2026 | 21 | the SBR and OPR, how fast instalments change and the notice you get, older BR/BLR loans, children's savings rates |
+| **Fair Treatment for Victims of Unauthorised e-Banking Transactions** | 28 Jun 2024 | 11 | what to do after a scam, when the bank can't make you pay, the investigation, provisional credit |
+| **Complaints Handling** | 28 Mar 2025 | 15 | acknowledgement by the next working day, decisions in 5 or 20 working days, updates, the written decision, FMOS |
+| **Fair Treatment of Financial Consumers (FTFC)** | 27 Mar 2024 | 54 | unfair contract terms, clear information, pressure selling, suitable advice, insurance claim rejections, vulnerable customers |
 
 ## Words you'll meet
 
 | Term | Meaning |
 |---|---|
-| **e-KYC** | electronic Know-Your-Customer: checking a customer's identity remotely (ID document, face match, liveness check) |
-| **FAR** | False Acceptance Rate: how often the e-KYC system wrongly accepts someone it should have rejected (e-KYC 8.21) |
-| **Board** | the institution's board of directors |
-| **CDD** | Customer Due Diligence: identifying and verifying customers and understanding their business |
-| **Non-face-to-face (non-FTF)** | opening a relationship with a customer without meeting them in person |
-| **PEP** | Politically Exposed Person: someone with a prominent public function, who needs extra checks |
-| **CTR** | Cash Threshold Report: a report to BNM of large cash transactions |
-| **STR** | Suspicious Transaction Report: a report to BNM when a transaction looks suspicious |
-| **TFS** | Targeted Financial Sanctions: freezing funds of people and entities on UN Security Council sanctions lists and Malaysia's Domestic List (AML 27.1.1) |
-| **Vulnerable consumer** | a customer who is more likely to be harmed (e.g. elderly, low digital skills) |
-| **14A / 14B / 14C / 14D** | the same AML rules, repeated for banks, insurers and takaful, money services, and e-money issuers |
+| **OPR** | Overnight Policy Rate: BNM's main interest rate |
+| **SBR** | Standardised Base Rate: the reference rate for floating loans since August 2022, moving with the OPR |
+| **BR / BLR** | Base Rate / Base Lending Rate: the reference rates of floating loans from before August 2022 |
+| **Spread** | what your bank adds on top of the SBR; it can only rise if your own credit risk changes |
+| **BNPL** | Buy Now Pay Later |
+| **Provisional credit** | money the bank credits you while it investigates a disputed transaction |
+| **FMOS** | Financial Markets Ombudsman Service: free dispute resolution once the bank has decided (FTFC still uses its old name, Ombudsman for Financial Services) |
+| **Credit card-i** | an Islamic credit card: profit or a fee instead of interest |
+| **ABC** | Automatic Balance Conversion: a card balance turned into a 3-year loan for cardholders in difficulty |
 
 ## Questions to try, and what a correct answer says
 
-### e-KYC
-| Question | A correct answer says | Check |
-|---|---|---|
-| Who has to approve a financial institution's risk appetite for e-KYC? | **MUST:** the **Board** approves the overall risk appetite and the internal framework for e-KYC | e-KYC 8.1 (S) |
-| What does e-KYC paragraph 8.10 require? | **MAY:** document verification, biometric matching, liveness detection. These serve the **MUST** in 8.4: identity checks must be secure and effective | e-KYC 8.10 (G), 8.4 (S) |
-| What must a bank do if FAR exceeds 5%? | **MUST:** if FAR is above 5% for any two months in a four-month period, notify BNM in writing within **7 working days** with an assessment and mitigation measures; the notification must cover the items in para 11 (performance, the false positives, fixes, new controls, the Board's view) | e-KYC App. 2 paras 10–11 |
-| How often must a bank revalidate its e-KYC technology provider? | **MUST:** review or revalidate the requirements on the provider in 8.22 (independent assessment, certification) at least **once every 3 years**, or when the solution changes materially | e-KYC 8.24, 8.22 (S) |
-| Can e-KYC be done entirely by a human, without AI? | **MAY:** yes, solely by a human representative, but it may give lower identity assurance and may not suit all circumstances. **MUST:** watch for a higher risk of misidentification and set internal safeguards | e-KYC 8.26, 8.27 (G), 8.28 (S) |
-| What must a bank do when it finds vulnerabilities in its e-KYC solution? | **MUST:** keep monitoring for vulnerabilities, and adopt immediate mitigation measures | e-KYC 8.29 (S) |
+### Scams
 
-### Fair Treatment of Financial Consumers
-| Question | A correct answer says | Check |
-|---|---|---|
-| Does a bank have to publish its commitment to treating customers fairly? | **MUST:** yes, prominently on its website, with how it will carry it out | FTFC 9.1 (S) |
-| What must senior management ensure for handling complaints? | **MUST:** enough resources, trained staff, and set timeframes for resolving complaints and claims | FTFC 15.4 (S) |
-| What should a bank do for vulnerable consumers? | **MUST:** assess the needs of vulnerable consumers and put in place policies and procedures to meet them | FTFC 16.2 (S) |
+- **I clicked a link in an SMS and RM3,000 left my account. The bank says it's my fault. Can they refuse to pay me back?**
+  MUST: the bank can't hold you responsible unless it proves you acted fraudulently, refused to cooperate, or broke the security duties it told you about (e.g. sharing your passcode); and you can't be made to bear the whole loss if the bank could have stopped it. *Check: e-Banking Fraud PD 9.5, 9.6, 9.7 (S).*
+- **It's been three weeks since I reported a fraudulent transfer. Do I get anything while I wait?**
+  MUST: after 14 working days the bank must offer provisional credit, up to the disputed amount or RM5,000 per case, whichever is lower, with no interest or fees; and keep you updated. *Check: e-Banking Fraud PD 11.1, 10.1 (S).*
+- **Someone got into my online banking last night. What do I do, and what must the bank do?**
+  MUST: the bank acknowledges your report and tells you within 3 working days what it needs. YOU CAN: make a police report, which the bank must advise you to do. *Check: e-Banking Fraud PD 9.2, 9.3 (S).*
 
-### AML/CFT/CPF and TFS
-| Question | A correct answer says | Check |
-|---|---|---|
-| How long must a bank keep customer and transaction records? | **MUST:** at least **six years** after the transaction or the end of the relationship | AML 24.3 (S) |
-| When must a bank report a cash transaction to BNM? | **MUST:** cash transactions of **RM25,000 and above** in a day, in the same account, in a cash threshold report to BNM | AML 21.3.1, 21.1.1 (S) |
-| What must a bank do if it suspects a transaction? | **MUST:** promptly submit a suspicious transaction report to BNM, and not disclose it or related information (no tipping off), except as AMLA section 14A(3) allows | AML 22.1.1, 23.1, 23.2 (S) |
-| What checks apply to a foreign politically exposed person? | **MUST:** have a system to identify foreign PEPs, and apply enhanced due diligence to them | AML 15.2.1, 15.2.3 (S) |
-| Can a bank onboard a customer without meeting them face to face? | **MAY:** yes. **MUST:** with Board approval, read together with the e-KYC document, with identity checks that are secure and effective | AML 14A.15.1 (G), 14A.15.2, 14A.15.3, 14A.15.7 (S) |
+### Credit cards
+
+- **I paid my credit card bill two days late and got a late fee. Is that allowed?**
+  MUST: you get a grace period of at least 4 calendar days after the due date; the late charge is the lower of 1% of the outstanding balance or RM100. *Check: Credit Card PD 13.3, 20.2 (S).*
+- **A credit card I never applied for arrived. Will they charge me an annual fee if I ignore it?**
+  MUST: the card can't be activated until you accept it, you aren't liable for any fees before that, and you don't need to go through a cancellation procedure. *Check: Credit Card PD 30.2 (S).*
+- **I earn RM2,000 a month and I'm 22. Can I get a credit card, and how many?**
+  MUST: you need to be at least 21 and earn at least RM24,000 a year; earning RM36,000 a year or less, you can hold cards from at most 2 issuers, with a limit of up to 2 times your monthly income per issuer. *Check: Credit Card PD 11.1, 11.2 (S).*
+- **I have an Islamic credit card. Is the late payment charge different?**
+  MUST: the same cap (the lower of 1% or RM100, minimum at most RM10); for credit card-i, any charge above the actual cost goes to a gharamah account. *Check: Credit Card PD 20.4 (S), 20.2 (S).*
+
+### Loans and rates
+
+- **BNM raised the OPR and my home loan instalment is going up. How soon, and must they tell me?**
+  MUST: the SBR moves by the same amount within 7 working days; your instalment is revised within 60 calendar days (30 from 2 January 2028); you get the new amount at least 7 calendar days before. *Check: Reference Rate Framework 9.6, 9.13, 9.14, 9.15 (S).*
+- **My personal loan uses a flat rate. Is that being banned?**
+  MUST: yes, from 1 January 2027 a lender can't offer personal financing with interest computed on a flat rate or the Rule of 78. *Check: Personal Financing PD 10.11 (S), effective 1 January 2027.*
+- **I missed my BNPL payment by a day. How much can they charge, and should they have reminded me?**
+  MUST: the late charge may only cover the actual cost of recovery, with no minimum charge; and a reminder must come at least 3 calendar days before the due date. *Check: Personal Financing PD 11.11, 11.16 (S).*
+
+### Complaints and fairness
+
+- **I complained two weeks ago and heard nothing. How long can the bank take?**
+  MUST: a written acknowledgement by the next working day; a decision within 5 working days for a simple case, or 20 for a complex one. *Check: Complaints Handling PD 11.3, 11.5, 11.6 (S).*
+- **The bank rejected my complaint. Is there anyone else I can go to?**
+  MUST: the bank must give its final decision in writing and refer you to the Financial Markets Ombudsman Service (FMOS) if your complaint is within FMOS's scope. *Check: Complaints Handling PD 12.2, 12.3 (S).*
+- **My insurer rejected my hospital claim with a one-line letter. Don't they have to explain?**
+  MUST: yes, a clear explanation of the reasons, including the policy terms or exclusions the decision rests on. *Check: FTFC PD 15.7 (S).*
 
 ### What the agent adds (asked in Agentic mode)
-| Question | What to look for |
-|---|---|
-| How do the e-KYC verification rules differ from AML's non-face-to-face rules? | the planner splits it into one search per document; the answer cites both documents |
-| What does para 8.2 say? | 8.2 exists in all three documents: the agent asks which one |
-| What is the interest rate cap on credit cards? | not in these documents: the agent refuses before searching |
 
-A follow-up also shows the agent: ask *"Can a customer be onboarded without
-meeting face to face?"*, then *"what about takaful operators?"*. The follow-up
-is rewritten from the conversation and the answer switches to the **14B**
-(insurance and takaful) rules.
+- **My BNPL provider charged me a late fee I think is too high, and ignored my complaint for a month. What can I do?**
+  One search per part: the BNPL rules and the complaint rules, then FMOS.
+- **What does paragraph 9.1 say?**
+  9.1 exists in every document: the agent asks which one.
+- **What's the current home loan interest rate at Maybank?**
+  A bank's live rates aren't in BNM's rules: the agent says so before searching.
 
 ## How to read an answer
 
-1. **The badge** at the top: *Answered*, *Partly answered*, *Not in the documents*,
-   *Needs clarification* or *Outside the documents*.
-2. **In short:** the direct answer in one or two sentences.
-3. **MUST: obligations:** what the institution must do, each with its paragraph.
-4. **MAY: options and guidance:** what it may or should do, or what BNM may do
-   (e.g. enforcement).
-5. **INFO: background:** definitions and scope.
-6. **Sources:** each cited paragraph with the passage and a link that opens the
-   PDF at that page. To check an answer, open the source and read the
-   paragraph: it must support the statement.
-7. **Agent steps:** what the agent did (plan, search, review, write, verify).
-
-*Citations verified* means code checked that every statement's supporting
-quote is in a passage it cites, and that no MUST rests only on guidance (G)
-paragraphs. It doesn't check that the answer is complete or that the meaning is
-right: compare it with the expected answers above.
+**In short** answers your question directly. **Your bank must** lists the
+bank's obligations; **What you can do** the steps open to you; **Your bank
+should or may** guidance; **Good to know** background. A badge such as *From
+1 January 2027* means the rule isn't in force yet. **What the policy says**
+shows each cited passage with a link to the PDF page. *Citations verified*
+means code checked that every statement's quote is in the passage it cites,
+that no MUST rests only on guidance, and that a rule not yet in force is
+dated. It doesn't check that the answer is complete. Not legal or financial
+advice.

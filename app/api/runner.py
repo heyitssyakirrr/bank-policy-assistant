@@ -125,7 +125,7 @@ class TurnRunner:
         self._thread_locks: defaultdict[str, threading.Lock] = defaultdict(threading.Lock)
         self._locks_guard = threading.Lock()
 
-    def start(self, question: str, sector: str | None, conversation_id: uuid.UUID | None) -> TurnStart:
+    def start(self, question: str, conversation_id: uuid.UUID | None) -> TurnStart:
         """Check the daily limit, mask PII and make sure the conversation
         exists. Called before the response starts, so a refusal or a database
         error becomes a proper HTTP error."""
@@ -134,10 +134,10 @@ class TurnRunner:
             if self._audit.count_turns_since(since) >= self._daily_limit:
                 raise DailyLimitReached(DAILY_LIMIT_MESSAGE)
         masked = mask_pii(question)
-        conversation_id = self._audit.ensure_conversation(conversation_id, masked.text, sector)
+        conversation_id = self._audit.ensure_conversation(conversation_id, masked.text)
         return TurnStart(conversation_id, uuid.uuid4(), masked.text, masked.masked)
 
-    def stream(self, start: TurnStart, mode: Mode, sector: str | None) -> Iterator[dict[str, Any]]:
+    def stream(self, start: TurnStart, mode: Mode) -> Iterator[dict[str, Any]]:
         thread_id = f"{start.conversation_id}:{mode}"
         with self._locks_guard:
             lock = self._thread_locks[thread_id]
@@ -145,11 +145,11 @@ class TurnRunner:
             yield {"type": "error", "message": BUSY_MESSAGE, "turn_id": str(start.turn_id)}
             return
         try:
-            yield from self._run(start, mode, sector, thread_id)
+            yield from self._run(start, mode, thread_id)
         finally:
             lock.release()
 
-    def _run(self, start: TurnStart, mode: Mode, sector: str | None, thread_id: str) -> Iterator[dict[str, Any]]:
+    def _run(self, start: TurnStart, mode: Mode, thread_id: str) -> Iterator[dict[str, Any]]:
         def bind_log_context() -> None:  # each SSE chunk may resume in another thread's context copy
             conversation_id_var.set(str(start.conversation_id))
             turn_id_var.set(str(start.turn_id))
@@ -176,9 +176,7 @@ class TurnRunner:
             }
             bind_log_context()
             graph_ran = True
-            for chunk in graph.stream(
-                turn_input(start.question, sector), config, context=self._context, stream_mode="updates"
-            ):
+            for chunk in graph.stream(turn_input(start.question), config, context=self._context, stream_mode="updates"):
                 for node, update in chunk.items():
                     update = update or {}
                     lines = describe_step(node, update)
@@ -253,7 +251,6 @@ class TurnRunner:
             question=start.question,
             pii_masked=start.pii_masked,
             standalone_question=plan.standalone_question if plan else None,
-            sector=state.get("sector"),
             plan=_jsonable(plan),
             answer=_jsonable(answer) or {},
             outcome=state.get("outcome", "answer"),

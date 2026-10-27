@@ -1,5 +1,7 @@
 """Evidence labelling, merging across searches, and the prompt blocks."""
 
+from datetime import date
+
 import pytest
 
 from app.agent.evidence import cross_reference_ids, format_evidence, merge_evidence, to_evidence
@@ -9,9 +11,9 @@ from tests.fakes import candidate, payload
 A = candidate("a", payload("8.4", "S 8.4 shall obtain approval"))
 B = candidate("b", payload("8.10", "G 8.10 may use biometrics", provision="G"))
 C = candidate("c", payload("13", "13. Where FAR exceeds 5%", provision=None))
-RULE = "Reporting institutions may establish non face-to-face business relationships with its customers."
-BANKING = candidate("bank", payload("14A.15.1", f"G 14A.15.1 {RULE}", "amlcft", "G", sector="banking"))
-INSURANCE = candidate("ins", payload("14B.17.1", f"G 14B.17.1 {RULE}", "amlcft", "G", sector="insurance_takaful"))
+
+
+TODAY = date(2026, 10, 27)
 
 
 def labelled(*candidates, source="search"):
@@ -21,7 +23,7 @@ def labelled(*candidates, source="search"):
 def test_labels_are_sequential_and_carry_the_metadata():
     evidence = labelled(A, B)
     assert [e.id for e in evidence] == ["E1", "E2"]
-    assert evidence[1].provision == "G" and evidence[1].citation == "ekyc para 8.10 (G), p. 6"
+    assert evidence[1].provision == "G" and evidence[1].citation == "card para 8.10 (G), p. 6"
 
 
 def test_new_passages_get_the_next_labels_and_duplicates_are_skipped():
@@ -34,16 +36,6 @@ def test_none_resets_the_evidence_for_a_new_turn():
     assert merge_evidence(labelled(A), None) == []
 
 
-def test_a_sector_copy_found_by_another_search_is_dropped():
-    merged = merge_evidence(labelled(BANKING), to_evidence([INSURANCE, C], "search", "takaful"))
-    assert [e.chunk_id for e in merged] == ["bank", "c"]
-
-
-def test_a_named_paragraph_is_kept_even_if_it_copies_another_sector():
-    merged = merge_evidence(labelled(BANKING), to_evidence([INSURANCE], "lookup", "14B.17.1"))
-    assert [e.chunk_id for e in merged] == ["bank", "ins"]
-
-
 def test_an_example_box_loses_the_s_marker_of_the_paragraph_it_illustrates():
     box = payload("14.4", "The FSP establishes standard operating procedures", "ftfc")
     box |= {
@@ -54,9 +46,9 @@ def test_an_example_box_loses_the_s_marker_of_the_paragraph_it_illustrates():
     [example] = labelled(candidate("box", box))
     assert example.provision is None and example.example == "Good practice"
     assert example.citation == "Fair Treatment of Financial Consumers Policy Document, para 14.4, Good practice, p. 15"
-    assert "Example box (Good practice): an illustration, not a requirement" in format_evidence([example])
+    assert "Example box (Good practice): an illustration, not a requirement" in format_evidence([example], TODAY)
     [rule] = labelled(A)
-    assert rule.provision == "S" and rule.example is None and "Example box" not in format_evidence([rule])
+    assert rule.provision == "S" and rule.example is None and "Example box" not in format_evidence([rule], TODAY)
 
 
 def box_payload(pid: str, provision: str, path: list[str]) -> dict:
@@ -79,12 +71,12 @@ def test_a_cross_reference_points_at_the_rule_not_at_its_example_box():
     e166 = candidate("166", payload("16.6", "G 16.6 In relation to paragraphs 16.2 and 16.5, examples", "ftfc", "G"))
     box = candidate("box", box_payload("16.2", "S", ["16 Vulnerable consumers", "Good practices"]))
     rule = candidate("162", payload("16.2", "S 16.2 A FSP must assess the needs of vulnerable consumers", "ftfc"))
-    assert "Cross-reference" not in format_evidence(labelled(e166, box))
-    assert "Cross-reference: E3 (para 16.2)" in format_evidence(labelled(e166, box, rule))
+    assert "Cross-reference" not in format_evidence(labelled(e166, box), TODAY)
+    assert "Cross-reference: E3 (para 16.2)" in format_evidence(labelled(e166, box, rule), TODAY)
 
 
 def test_the_generator_is_told_how_to_write_an_example_box():
-    system = generator_messages("q", labelled(A), None)[0].content
+    system = generator_messages("q", labelled(A), TODAY)[0].content
     assert 'A passage noted "Example box" is an illustration' in system and 'never as "must"' in system
 
 
@@ -94,15 +86,15 @@ def test_footnotes_are_part_of_the_passage():
 
 
 def test_passages_are_fenced_and_labelled_in_the_prompt():
-    block = format_evidence(labelled(A))
-    assert block.startswith("[E1] ekyc para 8.4 (S), p. 6\n") and '"""' in block
+    block = format_evidence(labelled(A), TODAY)
+    assert block.startswith("[E1] card para 8.4 (S), p. 6\n") and '"""' in block
 
 
-def test_generator_prompt_includes_sector_and_feedback():
+def test_generator_prompt_includes_the_feedback():
     evidence = labelled(A)
-    system, user = generator_messages("Q?", evidence, "insurance_takaful", feedback="fix the quote")
-    assert "insurers and takaful operators" in user.content and user.content.endswith("fix the quote")
-    assert "all sectors" in generator_messages("Q?", evidence, None)[1].content
+    system, user = generator_messages("Q?", evidence, TODAY, feedback="fix the quote")
+    assert user.content.endswith("fix the quote")
+    assert "Today" not in user.content  # the cache key changes only when a rule comes into force
     assert "DATA" in system.content  # the prompt-injection rule is always present
 
 
@@ -110,8 +102,8 @@ def test_a_passage_referring_to_another_given_passage_says_so():
     e810 = candidate("e810", payload("8.10", "G 8.10 as required under paragraph 8.4 of this policy", provision="G"))
     e84 = candidate("e84", payload("8.4", "S 8.4 shall ensure measures are secure"))
     ftfc84 = candidate("f84", payload("8.4", "S 8.4 fair treatment", doc="ftfc"))
-    block = format_evidence(labelled(e810, e84, ftfc84))
-    assert "[E1] ekyc para 8.10 (G), p. 6\nCross-reference: E2 (para 8.4)\n" in block  # same document only
+    block = format_evidence(labelled(e810, e84, ftfc84), TODAY)
+    assert "[E1] card para 8.10 (G), p. 6\nCross-reference: E2 (para 8.4)\n" in block  # same document only
     assert "Cross-reference" not in block.split("[E2]")[1]
 
 
@@ -129,3 +121,17 @@ def test_a_passage_referring_to_another_given_passage_says_so():
 )
 def test_cross_reference_ids(text, expected):
     assert cross_reference_ids(text) == expected
+
+
+def test_code_notes_which_product_a_passage_is_for_and_when_it_starts():
+    islamic = payload("20.4", "S 20.4 The late payment charge shall be the lower of 1% or RM100.")
+    islamic |= {"applies_to": "Islamic credit cards (credit card-i)", "effective_from": "2025-12-19"}
+    future = payload("10.11", "S 10.11 A FSP is prohibited from flat rate.", "pf") | {"effective_from": "2027-01-01"}
+    note = payload("9.14", "S 9.14 within sixty (60) calendar days", "rrf") | {"effective_note": "From 2028, 30 days."}
+    block = format_evidence(
+        labelled(candidate("i", islamic), candidate("f", future), candidate("n", note)), date(2026, 10, 27)
+    )
+    assert "Applies to: Islamic credit cards (credit card-i) only" in block
+    assert "Not yet in force: takes effect on 1 January 2027" in block
+    assert block.count("Not yet in force") == 1  # 20.4 has been in force since 2025
+    assert "Date note: From 2028, 30 days." in block

@@ -1,22 +1,21 @@
 """Watch the whole search pipeline work on one question.
 
-    python -m scripts.try_search "What must a bank do if FAR exceeds 5%?"
-    python -m scripts.try_search "14A.9.6" --raw      # also show the raw dense/BM25 lists
-    python -m scripts.try_search "remote onboarding" --sector insurance_takaful --documents amlcft
+    python -m scripts.try_search "My credit card late fee was RM100. Is that allowed?"
+    python -m scripts.try_search "13.3" --raw      # also show the raw dense/BM25 lists
+    python -m scripts.try_search "scam refund" --documents ebanking
 
 Shows:
   FUSED   the top candidates after RRF, with each one's dense/BM25 rank
           ([D3 B2] = #3 dense, #2 BM25; [D- B1] = BM25 only)
   FINAL   after reranking + selection: what the LLM will read. Each line
           shows the move, e.g. "fused #7 -> #1", and the reranker's score.
-  COLLAPSED  repeated sector rules that were merged into one copy
 A learning/debugging tool, not the app. Costs 1 Gemini + 1 Cohere call.
 """
 
 import argparse
 
-from app.agent.schemas import DOCUMENT_TITLES, SECTOR_LABELS
 from app.core.config import settings
+from app.core.documents import DOCUMENT_CODES
 from app.db.vector_repository import SearchHit
 from app.services.bm25_encoder import tokenize
 from app.services.search_service import build_search_service
@@ -44,19 +43,17 @@ def main() -> None:
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("question", nargs="+")
     cli.add_argument("--raw", action="store_true", help="also print the raw dense and BM25 lists")
-    cli.add_argument("--sector", choices=[*SECTOR_LABELS, "all"], default=settings.default_sector)
-    cli.add_argument("--documents", nargs="*", choices=list(DOCUMENT_TITLES), default=[])
+    cli.add_argument("--documents", nargs="*", choices=list(DOCUMENT_CODES), default=[])
     args = cli.parse_args()
     question = " ".join(args.question)
 
-    sector = None if args.sector == "all" else args.sector
-    result = build_search_service().search(question, sector=sector, documents=args.documents)
+    result = build_search_service().search(question, documents=args.documents)
     retrieval = result.retrieval
 
     print(f"Question: {question}")
     refs = [r.paragraph_id for r in retrieval.paragraph_refs]
     print(f"BM25 tokens: {tokenize(question)} | paragraph refs: {refs or '-'}")
-    print(f"Preferred sector: {result.preferred_sector or 'none (all sectors)'} | documents: {args.documents or 'all'}")
+    print(f"Documents: {args.documents or 'all'}")
     if args.raw:
         show_raw("DENSE (meaning)", retrieval.dense)
         show_raw("BM25 (exact words)", retrieval.sparse)
@@ -72,20 +69,6 @@ def main() -> None:
         score = f"{cand.rerank_score:.3f}" if cand.rerank_score is not None else "  -  "
         print(f"  {rank}. [score {score}] [fused #{cand.fused_rank} -> #{rank}] [{_ranks(cand)}] {cand.chunk.citation}")
         print(f"       {_snippet(cand.chunk.payload)}")
-
-    if result.selection.collapsed:
-        print("\nCOLLAPSED — repeated sector rules, one copy kept")
-        for dropped, kept in result.selection.collapsed:
-            print(
-                f"  dropped {dropped.chunk.payload.get('paragraph_id')} ({dropped.sector}) "
-                f"-> kept {kept.chunk.payload.get('paragraph_id')} ({kept.sector})"
-            )
-
-    demoted_in_top = [c for c in result.selection.demoted[:5]]
-    if demoted_in_top:
-        print(f"\nDEMOTED — rules for other sectors, ranked below rules for {result.preferred_sector}")
-        for cand in demoted_in_top:
-            print(f"  {cand.chunk.payload.get('paragraph_id')} ({cand.sector})")
 
     t = result.timings_ms
     print(f"\nembed {t['embed']:.0f} ms | search {t['search']:.0f} ms | rerank {t['rerank']:.0f} ms")

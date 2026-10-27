@@ -1,18 +1,14 @@
 """The full search: retrieve -> rerank -> select. This is what the chat calls.
 
-    query (+ documents filter, preferred sector)
+    query (+ documents filter)
       └─ RetrievalService   exact paragraph lookup + dense + BM25 + RRF  -> ~30 candidates
           └─ Reranker       scores every candidate against the question   -> best first
-              └─ select_final  one copy per repeated sector rule,
-                               named paragraphs guaranteed               -> final top 5
+              └─ select_final  named paragraphs guaranteed               -> final top 5
 
 If the reranker fails (quota used up, Cohere down), the search still answers
 using the fused order and says so (`reranked=False`). This is "graceful
 degradation": a slightly worse answer beats an error page, and the flag
 lets logs, monitoring and evaluation see it happened.
-
-The preferred sector is the caller's decision (the planner's reading of the
-question, else the user's sidebar choice); None means "show all sectors".
 """
 
 from __future__ import annotations
@@ -40,7 +36,6 @@ class SearchResult:
     candidates: list[Candidate]  # every candidate after reranking (for debugging/evaluation)
     selection: Selection
     retrieval: RetrievalResult
-    preferred_sector: str | None
     documents: list[str]  # the documents searched ([] = all)
     reranked: bool  # False = reranker failed, fused order used instead
     timings_ms: dict[str, float]
@@ -60,7 +55,6 @@ class SearchService:
     def search(
         self,
         question: str,
-        sector: str | None,
         documents: Sequence[str] = (),
         paragraph_refs: Sequence[ParagraphLookup] | None = None,
     ) -> SearchResult:
@@ -73,11 +67,10 @@ class SearchService:
         candidates, reranked = self._rerank(question, candidates)
         rerank_ms = (time.perf_counter() - started) * 1000
 
-        selection = select_final(candidates, self._top_n, sector)
+        selection = select_final(candidates, self._top_n)
         logger.info(
             f"search: {len(candidates)} candidates -> {len(selection.final)} final "
-            f"({'reranked' if reranked else 'NOT reranked, fused order'}; "
-            f"{len(selection.collapsed)} sector duplicates collapsed, prefer {sector or 'no sector'}) | rerank {rerank_ms:.0f}ms"
+            f"({'reranked' if reranked else 'NOT reranked, fused order'}) | rerank {rerank_ms:.0f}ms"
         )
         return SearchResult(
             question=question,
@@ -85,7 +78,6 @@ class SearchService:
             candidates=candidates,
             selection=selection,
             retrieval=retrieval,
-            preferred_sector=sector,
             documents=list(documents),
             reranked=reranked,
             timings_ms={**retrieval.timings_ms, "rerank": rerank_ms},

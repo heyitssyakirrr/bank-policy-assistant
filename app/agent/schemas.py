@@ -11,36 +11,27 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-DocCode = Literal["ekyc", "ftfc", "amlcft"]
-Sector = Literal["banking", "insurance_takaful", "money_services", "non_bank_e_money"]
-Obligation = Literal["must", "should_or_may", "information"]
+from app.core.documents import DOCUMENT_CODES
+
+DocCode = Literal[DOCUMENT_CODES]  # the manifest's codes: "card", "pf", ...
+# must: the bank must (S); should_or_may: the bank should or may (G); action: a step the
+# documents give the customer (report, complain, refer to FMOS); information: background.
+Obligation = Literal["must", "should_or_may", "action", "information"]
 AnswerStatus = Literal["answered", "partially_answered", "not_covered"]
 Route = Literal["search", "lookup", "search_and_lookup", "clarify", "out_of_scope", "small_talk"]
 Mode = Literal["agentic", "traditional"]  # which graph answers: the LLM decides, or a fixed line
 
-DISCLAIMER = "Based on BNM policy documents. Not legal advice."
-DOCUMENT_TITLES: dict[str, str] = {
-    "ekyc": "e-KYC Policy Document",
-    "ftfc": "Fair Treatment of Financial Consumers Policy Document",
-    "amlcft": "AML/CFT/CPF and TFS for FIs Policy Document",
-}
-SECTOR_LABELS: dict[str, str] = {
-    "banking": "banking institutions",
-    "insurance_takaful": "insurers and takaful operators",
-    "money_services": "money services businesses",
-    "non_bank_e_money": "non-bank e-money issuers",
-}
+DISCLAIMER = "Based on BNM policy documents. Not legal or financial advice: check your bank's own terms."
 
 
 class SearchRequest(BaseModel):
     query: str = Field(description="A self-contained search query in the documents' own wording")
     documents: list[DocCode] = Field(default_factory=list, description="[] searches all documents")
-    sector: Sector | None = Field(default=None, description="null = the user's own sector")
 
 
 class ParagraphRef(BaseModel):
     document: DocCode | None = Field(description="null only when the user did not say which document")
-    paragraph_id: str = Field(description='e.g. "8.2", "14A.9.6"')
+    paragraph_id: str = Field(description='e.g. "9.6", "21.2"')
 
 
 class QueryPlan(BaseModel):
@@ -70,6 +61,6 @@ class Statement(BaseModel):
 
 class GroundedAnswer(BaseModel):
     status: AnswerStatus
-    summary: str = Field(description="The direct answer in 1-2 sentences")
+    summary: str = Field(description="The direct answer to the customer's situation, in 1-2 plain sentences")
     statements: list[Statement] = Field(default_factory=list)
     gaps: str | None = Field(default=None, description="What the documents do not say")

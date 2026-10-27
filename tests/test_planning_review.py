@@ -46,7 +46,7 @@ def test_paragraph_ids_are_validated(raw, expected):
 
 
 def test_lookup_with_only_malformed_refs_becomes_a_search():
-    cleaned = sanitise_plan(plan(route="lookup", refs=[("ekyc", "section four")]), "q")
+    cleaned = sanitise_plan(plan(route="lookup", refs=[("card", "section four")]), "q")
     assert cleaned.route == "search" and cleaned.paragraph_refs == [] and cleaned.searches
 
 
@@ -55,12 +55,12 @@ def test_clarify_without_a_question_becomes_a_search():
 
 
 def test_refusal_carries_no_searches_or_refs():
-    cleaned = sanitise_plan(plan(route="out_of_scope", searches=["x"], refs=[("ekyc", "8.2")]), "q")
+    cleaned = sanitise_plan(plan(route="out_of_scope", searches=["x"], refs=[("card", "8.2")]), "q")
     assert cleaned.searches == [] and cleaned.paragraph_refs == []
 
 
 def test_duplicate_refs_are_merged():
-    cleaned = sanitise_plan(plan(route="lookup", refs=[("ekyc", "8.4"), ("ekyc", "para 8.4")]), "q")
+    cleaned = sanitise_plan(plan(route="lookup", refs=[("card", "8.4"), ("card", "para 8.4")]), "q")
     assert len(cleaned.paragraph_refs) == 1
 
 
@@ -105,14 +105,14 @@ def test_sufficient_with_nothing_relevant_keeps_all_evidence():
 
 
 def test_cross_reference_already_in_the_evidence_is_dropped():
-    refs = [ParagraphRef(document="ekyc", paragraph_id="8.4"), ParagraphRef(document="ekyc", paragraph_id="8.6")]
+    refs = [ParagraphRef(document="card", paragraph_id="8.4"), ParagraphRef(document="card", paragraph_id="8.6")]
     cleaned = sanitise_review(review(cross_references=refs), EVIDENCE, 4)
     assert [r.paragraph_id for r in cleaned.cross_references] == ["8.6"]
 
 
 def test_follow_ups_are_capped_by_the_search_budget():
     many = [SearchRequest(query=q) for q in "abc"]
-    refs = [ParagraphRef(document="ekyc", paragraph_id="8.6")]
+    refs = [ParagraphRef(document="card", paragraph_id="8.6")]
     assert len(sanitise_review(review(follow_up_searches=many), EVIDENCE, 4).follow_up_searches) == 2
     tight = sanitise_review(review(follow_up_searches=many, cross_references=refs), EVIDENCE, 2)
     assert len(tight.follow_up_searches) == 2 and tight.cross_references == []  # a lookup needs 2 slots
@@ -123,23 +123,35 @@ def test_follow_ups_are_capped_by_the_search_budget():
 def test_cross_reference_without_a_document_gets_the_relevant_evidences_document():
     refs = [ParagraphRef(document=None, paragraph_id="8.6")]
     cleaned = sanitise_review(review(relevant_evidence=["E1"], cross_references=refs), EVIDENCE, 4)
-    assert cleaned.cross_references[0].document == "ekyc"
+    assert cleaned.cross_references[0].document == "card"
 
 
-def test_same_number_in_another_document_does_not_count_as_present():
-    refs = [ParagraphRef(document="ftfc", paragraph_id="8.4")]  # e-KYC 8.4 is present, FTFC 8.4 isn't
-    assert sanitise_review(review(cross_references=refs), EVIDENCE, 4).cross_references == refs
+def test_a_cross_reference_in_a_document_no_passage_names_is_the_passages_document():
+    # Smoke run 27 Oct: an e-Banking passage's "paragraph 11.3" sent as FTFC 11.3
+    refs = [ParagraphRef(document="ftfc", paragraph_id="8.6")]
+    assert sanitise_review(review(cross_references=refs), EVIDENCE, 4).cross_references == [
+        ParagraphRef(document="card", paragraph_id="8.6")
+    ]
+
+
+def test_a_document_a_passage_names_is_kept_and_its_same_number_is_not_present():
+    names_ftfc = candidate(
+        "x", payload("9.1", "S 9.1 comply with paragraph 8.4 of the Fair Treatment of Financial Consumers policy")
+    )
+    evidence = merge_evidence(EVIDENCE, to_evidence([names_ftfc], "search", "q"))
+    refs = [ParagraphRef(document="ftfc", paragraph_id="8.4")]  # card 8.4 is present, FTFC 8.4 isn't
+    assert (
+        sanitise_review(review(relevant_evidence=["E3"], cross_references=refs), evidence, 4).cross_references == refs
+    )
 
 
 def test_routing_after_planning():
     assert route_after_planning({"plan": plan(route="out_of_scope")}) == "respond_directly"
     assert route_after_planning({"plan": plan(route="small_talk")}) == "respond_directly"
     assert route_after_planning({"plan": plan(route="clarify", clarifying="?")}) == "ask_clarification"
-    sends = route_after_planning(
-        {"plan": plan(route="search_and_lookup", searches=["a", "b"], refs=[("ekyc", "8.4")]), "sector": "banking"}
-    )
+    sends = route_after_planning({"plan": plan(route="search_and_lookup", searches=["a", "b"], refs=[("card", "8.4")])})
     assert [s.node for s in sends] == ["search_policies", "search_policies", "lookup_paragraphs"]
-    assert sends[0].arg["sector"] == "banking"
+    assert sends[0].arg == {"request": SearchRequest(query="a")}
 
 
 def test_routing_after_review():
@@ -148,9 +160,9 @@ def test_routing_after_review():
     assert route_after_review({"review": review(), "plan": current_plan}) == "generate_answer"  # nothing to try
     more = review(
         follow_up_searches=[SearchRequest(query="x")],
-        cross_references=[ParagraphRef(document="ekyc", paragraph_id="8.6")],
+        cross_references=[ParagraphRef(document="card", paragraph_id="8.6")],
     )
-    sends = route_after_review({"review": more, "sector": None, "plan": current_plan})
+    sends = route_after_review({"review": more, "plan": current_plan})
     assert [s.node for s in sends] == ["search_policies", "lookup_paragraphs"]
     assert sends[1].arg["question"] == "Full question?"
 

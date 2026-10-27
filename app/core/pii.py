@@ -12,7 +12,7 @@ Regex is the right tool here: the formats are fixed.
            Luhn checksum
   ACCOUNT  any other 10-20 digits, contiguous or in groups of 3+ (a mistyped
            card number is still masked, as an account)
-Paragraph numbers ("14A.9.6"), percentages and amounts are never touched.
+Paragraph numbers ("13.3", "21.2"), percentages and amounts are never touched.
 """
 
 from __future__ import annotations

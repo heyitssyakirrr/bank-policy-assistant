@@ -131,10 +131,10 @@ def build_report(
         f"{meta['date']} · commit `{meta['commit']}` · prompts `{meta['prompt_version']}` · "
         f"{len(items)} items evaluated ({meta['golden_size']} in the golden set)",
         "\n" + _table(["Role", "Model"], list(meta["models"].items())),
-        "\n**How the golden set was built:** questions written by Claude Code from the paragraphs in "
-        "`chunks.jsonl` (gold labels = those paragraphs); hard cases (comparison, cross-reference, follow-up, "
-        "out-of-scope, ambiguous) written by hand from the paragraph text. Claude writes the questions; the "
-        "models in the table above answer and judge. " + _review_line(meta.get("review", {})),
+        "\n**How the golden set was built:** customer situations written by Claude Code in a customer's own "
+        "words, after reading the six documents; the gold labels are the paragraphs a correct answer must cite, "
+        "each re-read against the question. Claude writes the questions; the models in the table above answer "
+        "and judge. " + _review_line(meta.get("review", {})),
         "\n## How to read this",
         HOW_TO_READ,
         "\n## Retrieval ablation (first 5 passages, single-turn answerable questions)",

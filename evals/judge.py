@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from app.agent.evidence import Evidence, format_evidence
 from app.agent.prompts import judge_messages
 from app.agent.schemas import GroundedAnswer
+from app.core.config import local_today
 from app.llm.models import LLMResult, StructuredLLM
 
 Verdict = Literal["yes", "partly", "no"]
@@ -46,7 +47,12 @@ def judge_answer(
 ) -> LLMResult[AnswerJudgement]:
     by_id = {e.id: e for e in evidence}
     statements = [
-        (s.obligation, s.text, s.quote, format_evidence([by_id[i] for i in s.evidence_ids if i in by_id]))
+        (
+            s.obligation,
+            s.text,
+            s.quote,
+            format_evidence([by_id[i] for i in s.evidence_ids if i in by_id], local_today()),
+        )
         for s in answer.statements
     ]
     return llm.invoke("judge", judge_messages(conversation, answer.summary, statements), AnswerJudgement)

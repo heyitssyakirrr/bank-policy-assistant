@@ -19,7 +19,7 @@ import subprocess
 import sys
 from collections import Counter
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,15 +34,15 @@ from app.llm.models import ChatModelClient, LLMUnavailableError, quota_name, rol
 from app.services.retrieval_service import RetrievalService
 from app.services.search_service import SearchService, build_search_parts
 from evals.answer_eval import TurnResult, evaluate_answers
-from evals.golden import GoldenItem, load_golden
+from evals.golden import GOLDEN_AS_OF, GoldenItem, load_golden
 from evals.judge import JudgeMismatchError, judge_answer, verdicts
 from evals.metrics import faithfulness
 from evals.report import build_report
 from evals.retrieval_eval import StageScore, evaluate_retrieval, retrieval_items
 
 REVIEW_PATH = Path("evals/golden_review.yaml")
-SMOKE_RETRIEVAL = ("lookup-1", "lookup-3", "fact-1", "fact-4", "fact-6", "compare-1", "xref-1", "sector-1")
-SMOKE_ANSWERS = ("fact-6", "xref-1", "followup-1", "scope-1", "ambiguous-1")
+SMOKE_RETRIEVAL = ("scam-1", "card-2", "card-5", "rate-1", "loan-1", "complain-1", "islamic-1", "future-1")
+SMOKE_ANSWERS = ("scam-1", "rate-1", "future-1", "followup-1", "scope-2", "ambiguous-1")
 FULL_CROSS_CHECK = 15  # gemini-3.8-flash allows 20 calls a day
 
 # Average LLM calls per turn, measured in the M1-M5 smoke runs (traditional: generator, sometimes a
@@ -82,7 +82,7 @@ def estimate(answer_items: Sequence[GoldenItem], modes: Sequence[str], judge: bo
 
 def stratified(turns: Sequence[TurnResult], n: int) -> list[TurnResult]:
     """Up to n turns, taking one per category in turn (round-robin), so the
-    cross-check covers comparisons and cross-references, not just easy lookups."""
+    cross-check covers two-document, Islamic and not-yet-in-force items, not only the common case."""
     by_category: dict[str, list[TurnResult]] = {}
     for turn in turns:
         by_category.setdefault(turn.category, []).append(turn)
@@ -152,11 +152,20 @@ def main() -> None:
     cli.add_argument("--no-retrieval", action="store_true")
     cli.add_argument("--cross-check", type=int, default=None, help="answers re-judged by gemini-3.8-flash")
     cli.add_argument("--estimate", action="store_true", help="print the expected API calls and stop")
+    cli.add_argument(
+        "--as-of",
+        type=date.fromisoformat,
+        default=GOLDEN_AS_OF,
+        help=f"the date answers are given on (default {GOLDEN_AS_OF}, the golden set's): which rules are in force",
+    )
     args = cli.parse_args()
     setup_logging("WARNING")
     enable_tracing()
     sys.stdout.reconfigure(encoding="utf-8")
 
+    # One "today" for the whole run (the agent and the judge): a re-run on another day
+    # replays the cache, and the not_yet_in_force items keep their meaning after 2027.
+    settings.as_of_date = args.as_of
     golden = load_golden()
     retrieval_candidates, answer_items = select_items(golden, args)
     retrieval_set = [] if args.no_retrieval else retrieval_items(retrieval_candidates)
@@ -188,6 +197,7 @@ def main() -> None:
         "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "commit": _commit(),
         "prompt_version": PROMPT_VERSION,
+        "as_of": args.as_of.isoformat(),
         "golden_size": len(golden),
         "models": {role: role_models(role)[0] for role in ("planner", "reviewer", "generator", "judge")}
         | {"judge cross-check": settings.judge_cross_check_model},

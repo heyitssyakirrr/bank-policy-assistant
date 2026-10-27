@@ -4,8 +4,8 @@
                         ▲                  │ serious problem (once)
                         └──── feedback ────┘
 
-The search uses the question as typed, the user's sector, all documents,
-and any paragraph numbers the question contains (found by regex).
+The search uses the question as typed, all documents, and any paragraph
+numbers the question contains (found by regex).
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from app.agent.state import AgentContext, AgentState
 
 
 def retrieve(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    result = runtime.context.search.search(state["question"], sector=state.get("sector"))
+    result = runtime.context.search.search(state["question"])
     return {
         "evidence": to_evidence(result.final, "search", result.question),
         "search_log": [search_record(result)],

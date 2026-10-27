@@ -9,14 +9,16 @@ from __future__ import annotations
 
 import uuid
 from collections.abc import Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from pydantic import BaseModel
 
-from app.agent.prompts import applies_to
+from app.agent.evidence import long_date
 from app.agent.schemas import DISCLAIMER
-from app.agent.steps import SHORT_TITLES, STEP_TITLES
+from app.agent.steps import STEP_TITLES
+from app.core.config import local_today
+from app.core.documents import policy_documents, short_title
 from app.db.models import Turn, TurnEvent
 
 SNIPPET_CHARS = 400
@@ -24,13 +26,15 @@ SNIPPET_CHARS = 400
 
 class SourceView(BaseModel):
     id: str  # "E3"
-    label: str  # "e-KYC 8.4 (S)": short enough for a citation chip
-    citation: str  # "e-KYC Policy Document, para 8.4 (S), p. 6"
+    label: str  # "Credit Card PD 13.3 (S)": short enough for a citation chip
+    citation: str  # "Credit Card and Credit Card-i Policy Document, para 13.3 (S), p. 8"
     document: str
     provision: str | None  # "S" | "G" | None
-    example: str | None = None  # an FTFC example box's title ("Good practices")
+    example: str | None = None  # an example box's title ("Good practices")
+    applies_to: str | None = None  # "Islamic credit cards (credit card-i)": that product only
+    not_in_force_until: str | None = None  # "1 January 2027": the rule takes effect then
     snippet: str
-    pdf_url: str  # relative to the API: "/documents/ekyc.pdf#page=8"
+    pdf_url: str  # relative to the API: "/documents/card.pdf#page=8"
 
 
 class StepView(BaseModel):
@@ -42,7 +46,7 @@ class StepView(BaseModel):
 
 class StatementView(BaseModel):
     text: str
-    obligation: str  # "must" | "should_or_may" | "information"
+    obligation: str  # "must" | "should_or_may" | "action" | "information"
     quote: str
     topic: str
     sources: list[str]  # E-labels, each present in TurnView.sources
@@ -61,7 +65,6 @@ class TurnView(BaseModel):
     statements: list[StatementView]
     gaps: str | None
     sources: list[SourceView]  # only the passages the answer cites
-    applies_to: str
     verified: bool
     notes: list[str]
     steps: list[StepView]  # the step timeline (the "finish" node and empty steps left out)
@@ -74,11 +77,7 @@ class TurnView(BaseModel):
     created_at: datetime | None = None
 
 
-DOCUMENT_FILES = {
-    "ekyc": "pd-ekyc-apr2024.pdf",
-    "ftfc": "pd-ftfc-mar24.pdf",
-    "amlcft": "PD_AMLCFTCPF_TFS_FI_Feb2024_v2.pdf",
-}
+DOCUMENT_FILES = {d.code: d.file for d in policy_documents()}
 
 
 def pdf_path(document: str) -> str:
@@ -90,21 +89,30 @@ def pdf_url(document: str, page: int) -> str:
     return f"{pdf_path(document)}#page={page}"
 
 
-def source_view(evidence: dict[str, Any]) -> SourceView:
+def not_in_force_until(evidence: dict[str, Any], today: date) -> str | None:
+    """'1 January 2027' for a stored passage not yet in force (its date is an ISO string in the audit log)."""
+    effective = evidence.get("effective_from")
+    starts = date.fromisoformat(effective) if isinstance(effective, str) else effective
+    return long_date(starts) if starts and starts > today else None
+
+
+def source_view(evidence: dict[str, Any], today: date | None = None) -> SourceView:
     text = evidence["text"]
     scope = evidence.get("scope", "main")
     paragraph = evidence.get("paragraph_id") or "table"
-    if scope != "main":  # appendices reuse paragraph numbers: "e-KYC App. 2 para 13"
+    if scope != "main":  # appendices reuse paragraph numbers: "Credit Card PD App. III para 1"
         paragraph = f"{scope.replace('Appendix', 'App.')} para {paragraph}"
     example = evidence.get("example")
     marker = f", {example.lower()}" if example else f" ({evidence['provision']})" if evidence.get("provision") else ""
     return SourceView(
         id=evidence["id"],
-        label=f"{SHORT_TITLES[evidence['document']]} {paragraph}{marker}",
+        label=f"{short_title(evidence['document'])} {paragraph}{marker}",
         citation=evidence["citation"],
         document=evidence["document"],
         provision=evidence.get("provision"),
         example=example,
+        applies_to=evidence.get("applies_to"),
+        not_in_force_until=not_in_force_until(evidence, today or local_today()),
         snippet=text if len(text) <= SNIPPET_CHARS else text[:SNIPPET_CHARS].rsplit(" ", 1)[0] + " …",
         pdf_url=pdf_url(evidence["document"], evidence["page"]),
     )
@@ -138,7 +146,6 @@ def turn_view(turn: Turn, events: Sequence[TurnEvent]) -> TurnView:
         ],
         gaps=answer.get("gaps"),
         sources=[source_view(evidence[i]) for i in cited if i in evidence],
-        applies_to=applies_to(turn.sector),
         verified=bool(verifications) and not verifications[-1].get("serious"),
         notes=turn.notes,
         steps=[
