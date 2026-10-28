@@ -335,6 +335,12 @@ def test_deepseek_gets_its_key_thinking_off_and_no_sdk_retries(monkeypatch):
     assert built.max_retries == 0 and built.extra_body == {"thinking": {"type": "disabled"}}
 
 
+def test_a_chat_model_takes_the_agent_timeout_unless_given_another(monkeypatch):
+    monkeypatch.setattr(settings, "deepseek_api_key", "ds-key")
+    assert build_chat_model("deepseek:deepseek-flash", "disabled").request_timeout == settings.llm_timeout_s
+    assert build_chat_model("deepseek:deepseek-flash", "disabled", timeout_s=90).request_timeout == 90
+
+
 def test_gemini_keeps_its_own_key_and_thinking_level(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "g-key")
     thinking = thinking_for_model("google_genai:gemini-3.1-flash-lite", "low")

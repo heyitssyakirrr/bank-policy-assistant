@@ -20,6 +20,7 @@ import sys
 from collections import Counter
 from collections.abc import Sequence
 from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,7 @@ from app.agent.state import AgentContext
 from app.core.config import enable_tracing, settings
 from app.core.logging import setup_logging
 from app.llm.cache import ResponseCache
-from app.llm.models import ChatModelClient, LLMUnavailableError, quota_name, role_models
+from app.llm.models import ChatModelClient, LLMUnavailableError, build_chat_model, quota_name, role_models
 from app.services.retrieval_service import RetrievalService
 from app.services.search_service import SearchService, build_search_parts
 from evals.answer_eval import TurnResult, evaluate_answers
@@ -183,10 +184,14 @@ def main() -> None:
     cache = ResponseCache(settings.response_cache_path)
     # Faithful attribution over speed: no cooldown, so each role's primary is always asked first.
     llm = ChatModelClient(cache=cache, cooldown_s=0)
+    judge_build = partial(build_chat_model, timeout_s=settings.judge_timeout_s)
+    judge = ChatModelClient(cache=cache, build=judge_build, cooldown_s=0)
     cross = None
     if cross_check:
         cross_model = settings.judge_cross_check_model
-        cross = ChatModelClient(cache=cache, models_for=lambda role: (cross_model, cross_model), cooldown_s=0)
+        cross = ChatModelClient(
+            cache=cache, build=judge_build, models_for=lambda role: (cross_model, cross_model), cooldown_s=0
+        )
     parts = build_search_parts(cache)
     context = AgentContext(llm=llm, search=SearchService(RetrievalService(parts.repo, parts.embed), parts.reranker))
 
@@ -210,7 +215,7 @@ def main() -> None:
 
     def save() -> None:
         usage = {
-            "llm_requests": dict(llm.requests) | (dict(cross.requests) if cross else {}),
+            "llm_requests": dict(llm.requests + judge.requests + (cross.requests if cross else Counter())),
             "embeddings": cache.misses_by_namespace["embed_query"],
             "reranks": cache.misses_by_namespace["rerank"],
             "cache_hits": cache.hits,
@@ -235,7 +240,7 @@ def main() -> None:
     save()
     if not args.no_judge:
         print("  judging...")
-        judge_turns(turns, llm, cross, cross_check)
+        judge_turns(turns, judge, cross, cross_check)
         save()
 
 

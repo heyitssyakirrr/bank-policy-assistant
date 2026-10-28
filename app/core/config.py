@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     deepseek_requests_per_minute: int = 120  # DeepSeek has no fixed rate limit; this only paces bursts
     llm_cooldown_s: float = 120.0  # a model that failed with an overload/outage is tried last for this long
     llm_timeout_s: float = 20.0  # Gemini uses it as the server deadline: a stalled call fails fast and is retried
+    judge_timeout_s: float = 90.0  # evaluation only: judging 6 statements and their passages often takes over 20 s
     # Gemini 3 "thinking", per role (DeepSeek's is always off: see app/llm/models.py). Default thinking made the planner take ~11 s; low keeps
     # routing quality. The generator needs medium to combine linked passages (PF 10.4 -> 10.3).
     planner_thinking_level: Literal["minimal", "low", "medium", "high"] = "low"

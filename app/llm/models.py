@@ -132,9 +132,10 @@ def provider_options(model: str, thinking: str) -> dict[str, Any]:
     return {}
 
 
-def build_chat_model(model: str, thinking: str) -> BaseChatModel:
+def build_chat_model(model: str, thinking: str, timeout_s: float | None = None) -> BaseChatModel:
     """ "deepseek:deepseek-flash" or "google_genai:gemini-3.1-flash-lite" -> a LangChain chat model."""
-    return init_chat_model(model, timeout=settings.llm_timeout_s, **provider_options(model, thinking))
+    timeout = settings.llm_timeout_s if timeout_s is None else timeout_s
+    return init_chat_model(model, timeout=timeout, **provider_options(model, thinking))
 
 
 def quota_name(model: str) -> str:

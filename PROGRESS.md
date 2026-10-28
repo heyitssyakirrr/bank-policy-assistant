@@ -146,6 +146,8 @@ packaging.
 | 27 Oct 22:19 | **v2 index**: 444 new chunks embedded into `customer_chunks` (9 batched `gemini-embedding-001` requests; 232 FTFC vectors from the cache). Not an LLM quota | 0 | 0 | 0 |
 | 27 Oct 22:24–22:40 | **v2 smoke**, agentic, `scripts.ask`: scam-1, future-1, islamic-1, then scam-1 and future-1 again after the fixes. 19 `deepseek-flash` calls (~70k tokens, about US$0.02), ~12 query embeddings | 0 | 0 | ~12 |
 | 27 Oct ~23:30 | v2 smoke after the code review: future-2 twice (check 8 redesigned between the runs), + 1 embedding batch for 11 re-indexed chunks. 7 `deepseek-flash` calls. **Milestone total: 26 DeepSeek calls** | 0 | 0 | ~4 |
+| 28 Oct 00:13 | **v2 full evaluation** (Syakir), `evals/results/20261028-0013-full`: 200 `deepseek-flash`, 141 embeddings. The judge's 20 s deadline timed out ~50 calls (7 answers judged by the 3.5 fallback); the cross-check got 3 `gemini-3.8-flash` calls, all timeouts, so 0 answers cross-checked | 141 | 7 | 141 |
+| 28 Oct ~01:00 | Judge probe (Claude Code): 4 judge calls at 20 s and 90 s, 6 `gemini-3.8-flash` (3 timeouts at 20 s; 503, disconnect, 504 at 90 s: the model was overloaded) | 4 | 0 | 0 |
 
 ---
 
