@@ -64,12 +64,24 @@ leaves the date out, the verifier adds "This applies from 1 January 2027."
 
 ## Results
 
-**v2 has not been evaluated yet.** The golden set is ready (50 customer
-questions in 7 categories, `evals/golden_set.yaml`); Syakir runs
-`python -m evals.run --full` and the results will be reported here and in
-[docs/testing_and_evaluation.md](docs/testing_and_evaluation.md). v1's full
-evaluation (40 compliance questions): agentic 100% outcome accuracy, 91%
-citation recall, 97% faithfulness (the README at the tag `v1-submitted` has the full tables).
+50 customer questions in 7 categories (`evals/golden_set.yaml`), written the
+way customers ask, each with gold paragraphs checked against the PDFs. Final
+run `evals/results/20261116-1136-full` (commit `ae07ab2`):
+
+| | Traditional | Agentic |
+|---|---|---|
+| Right outcome (answer / refuse / clarify) | 86% | **100%** |
+| Refused, when the documents don't cover it | 1 of 6 | **6 of 6** |
+| Gold paragraphs cited | 89% | 91% |
+| Answers passing every citation check | 100% | 100% |
+| Statements supported by their citation (LLM judge) | 99% | 98% |
+| Median time, live calls (`20261116-1014-full`) | 3.4 s | 7.9 s |
+
+Traditional mode has no planner, so for a question the documents don't cover
+it usually answers "BNM's rules don't say X" with related rules instead of
+declining: an accepted limit (PROJECT_PLAN §14.7). How the first v2 run's
+failures were fixed: [docs/testing_and_evaluation.md](docs/testing_and_evaluation.md).
+v1 (40 compliance questions) is in the README at the tag `v1-submitted`.
 
 ## How it works
 

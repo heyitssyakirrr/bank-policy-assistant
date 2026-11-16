@@ -154,6 +154,11 @@ packaging.
 | 16 Nov 10:42 | Smoke after the wording fix (no 'passages', short gaps): 8 items, both modes, `20261116-1042-only`. 14 `deepseek-flash`. 'passage' in 1 of 16 answers (was 78 of 100) | 12 | 0 | 0 |
 | 16 Nov 10:46 | Smoke after next steps got their own slots: 6 problem questions, both modes, `20261116-1046-only`. 15 `deepseek-flash`. Next steps in 9 of 12 answers; faithfulness 97% / 100% | 12 | 0 | 0 |
 | 16 Nov 10:48 | **Second v2 full evaluation** (final prompts 2026-11-16.3), `20261116-1048-full`: 95 `deepseek-flash` (planner and reviewer cached). Agentic: outcome 100%, faithfulness 100%, citation recall 93%. Traditional: faithfulness 98%, refused 0 of 6 out-of-scope (answers 'BNM's rules don't say X' plus related rules). Cross-check: 3 `gemini-3.8-flash` calls, model overloaded, 0 checked | 81 | 0 | 5 |
+| 16 Nov ~11:05 | App re-test: the scam example in the local app, then `scripts.ask` after the reviewer fix. 5 `deepseek-flash` | 0 | 0 | 3 |
+| 16 Nov 11:16 | **Third v2 full evaluation**, commit 86b8046 (second review fixes, reviewer keeps next steps), `20261116-1116-full`: 154 `deepseek-flash`, 9 embeddings. Agentic citation recall fell to 86%: scam-1 led with an assumed exclusion | 90 | 0 | 9 |
+| 16 Nov 11:31 | Smoke after the 'don't assume facts' rule: scam-1 scam-4 card-13 scam-3 rate-1, both modes, `20261116-1131-only`. 11 `deepseek-flash` | 10 | 0 | 0 |
+| 16 Nov 11:33 | Smoke, scam-1 and scam-4 after 'lead with the protection', `20261116-1133-only`. 5 `deepseek-flash` | 4 | 0 | 0 |
+| 16 Nov 11:36 | **Final v2 full evaluation**, commit ae07ab2, prompts 2026-11-16.7, `20261116-1136-full`: 104 `deepseek-flash`, 4 embeddings. Agentic: outcome 100%, verified 100%, faithfulness 98%, citation recall 91%. Traditional: faithfulness 99%, refused 1 of 6 (accepted). Cross-check: 3 `gemini-3.8-flash` calls, overloaded. **Day total (16 Nov): about 400 `gemini-3.1-flash-lite`, 15 `gemini-3.8-flash`, about 640 `deepseek-flash`** | 86 | 0 | 4 |
 
 ---
 

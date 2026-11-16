@@ -1,6 +1,56 @@
 # Testing and evaluation
 
-> **v2 note (27 Oct 2026):** the results and the golden set described here are v1's. v2's golden set is `evals/golden_set.yaml` (50 customer questions); its results are added after the v2 evaluation.
+## v2: the customer edition (16 Nov 2026)
+
+The tests and the evaluation harness below are shared by both versions; the
+results after this section are v1's.
+
+**Golden set:** 50 customer questions in 7 categories (`evals/golden_set.yaml`):
+scenarios told in a customer's words, questions needing two documents,
+Islamic-card variants, rules not yet in force, follow-ups, 6 out-of-scope
+questions and 2 ambiguous ones. Answers are given as of 27 Oct 2026
+(`--as-of`), so rules starting on 1 January 2027 stay "not yet in force".
+
+**From the first run to the final run** (agentic mode):
+
+| | 28 Oct (`20261028-0013-full`) | 16 Nov (`20261116-1136-full`) |
+|---|---|---|
+| Right outcome | 98% | 100% |
+| Gold paragraphs cited | 85% | 91% |
+| Gold paragraphs retrieved | 85% | 93% |
+| Statements supported by their citation | 95% | 98% |
+
+**What the first run found, and the fix** (PROJECT_PLAN §14.7):
+1. *"You can complain to your bank"* tacked onto answers, cited to a rule
+   about something else: 16 of the 17 statements the judge marked
+   unsupported. Fix: verifier check 10 drops such a step unless it cites a
+   passage about complaints or redress.
+2. *A scam question about CCRIS refused* (scam-4): the planner read CCRIS as
+   a credit score. Fix: CCRIS reporting is in scope.
+3. *Sibling paragraphs cut off* (RRF 9.6 beside 9.13, ranked 6th to 8th).
+   Fix: 8 passages per search instead of 5.
+4. *The judge timed out* (about 50 calls at a 20 s deadline). Fix: 90 s for
+   the judge only.
+
+**What the review in the app found:** answers that told customers what "the
+passages" don't say (78 of 100); a scam answer with no next steps, because
+the reviewer dropped the hotline, report and provisional-credit passages; an
+answer that led with an exception the customer never stated ("you approved
+the payment yourself"). Each has a prompt fix, checked by a smoke run and
+then the final full run.
+
+**Accepted limits:** traditional mode answers 5 of 6 out-of-scope questions
+with related rules instead of declining (agentic declines all 6). The
+cross-check judge (`gemini-3.8-flash`) was overloaded on every run, so judge
+agreement is unmeasured. Retrieval of customer-worded questions: BM25 alone
+finds a gold paragraph in the top 5 for 44% of questions, dense search 97%;
+fusing them drops to 74% and the reranker restores 97%.
+
+**Tests:** `pytest -q` runs 382 tests (v1 had 335; the table below lists v1's). Every run and its API calls: the quota ledger in PROGRESS.md.
+
+---
+
+## v1: the compliance edition
 
 Quality is checked at four levels. The lower three are **pytest**: fast, free,
 no API keys, the same result every run. The top level is the **evaluation**,
