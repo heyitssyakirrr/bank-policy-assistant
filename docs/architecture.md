@@ -220,8 +220,10 @@ evidence the generator was given; the quote must appear in a cited passage
 or example boxes; the summary must give the date of a cited rule not yet in
 force (check 8: if it doesn't, code adds "This applies from 1 January 2027.",
 and each such statement gets a date badge); at most 6 statements are kept
-(check 9); a "you can complain" step must cite a passage about complaints or
-redress, or it is dropped (check 10); the status must match the content; a cited passage that depends on another
+(check 9); an "action" or "information" statement telling the customer to
+complain or escalate must cite a passage about complaints or redress, or any
+Complaints Handling passage, or it is dropped (check 10); the status must
+match the content; a cited passage that depends on another
 given passage ("as required under paragraph 11.4") must not be answered without
 it. A serious problem gets one regeneration with the problems listed; whatever
 still fails is removed. An answer that leaves out a cross-referenced passage

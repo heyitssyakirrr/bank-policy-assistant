@@ -308,7 +308,7 @@ class GroundedAnswer(BaseModel):
     status: Literal["answered", "partially_answered", "not_covered"]
     summary: str  # the direct answer in 1–2 sentences
     statements: list[Statement]
-    gaps: str | None  # what the documents don't say
+    gaps: str | None  # one short sentence on what BNM's rules don't say, or null (§14.7)
 ```
 
 **How citations work (the bonus point):**
@@ -1017,7 +1017,10 @@ app changed these, each with Syakir's OK:
 - **Next steps in every problem answer.** When the customer describes a
   problem, 1 or 2 statements are the next steps a passage gives (report at
   once, police report, provisional credit, FMOS). The first answer to the
-  scam example said only what the bank must not do.
+  scam example said only what the bank must not do. The reviewer keeps such
+  passages as relevant even when the question doesn't ask what to do: it
+  had dropped the hotline, report and provisional-credit passages, so the
+  generator never saw them.
 - **Nearby passages are not an answer.** The generator returns not_covered
   when no passage answers what was asked (traditional mode had refused 0 of
   6 out-of-scope questions; v1 refused all). CCRIS reporting is in scope

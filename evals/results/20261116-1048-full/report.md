@@ -54,11 +54,11 @@ Agentic mode, all evidence it gathered (planner searches, lookups, follow-ups): 
 | Answers that used a fallback model (the primary failed) | 0 | 0 |
 | LLM calls per question | 1.08 | 2.82 |
 | Tokens per question | 4058 | 8124 |
-| Latency p50 (s) | 3.39 | 3.10 |
-| Latency p95 (s) | 6.27 | 7.86 |
+| Latency p50 (s) | 3.39 | - |
+| Latency p95 (s) | 6.27 | - |
 | Errors (outages, crashes; excluded above) | 0 | 0 |
 
-Latency counts only questions answered with live API calls (traditional: 44, agentic: 36); cached replays are excluded.
+Latency counts only questions answered with live API calls (traditional: 44, agentic: 0); cached replays are excluded. Corrected after the run: every agentic turn replayed its planner from the cache (only the generator prompt had changed), so none is a real latency; the agentic latency is in `20261116-1014-full` (p50 7.92 s, p95 21.34 s).
 
 ## By category (outcome accuracy · citation recall)
 | Category | traditional | agentic |

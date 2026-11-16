@@ -59,7 +59,7 @@ headline = {  # tile label (short enough not to be cut) -> metric
 }
 tiles = list(headline.items())
 columns = [column for _ in range(0, len(tiles), 2) for column in st.columns(2)]  # 2 x 2: 4 across cut the text
-for column, (tile, metric) in zip(columns, tiles, strict=True):
+for column, (tile, metric) in zip(columns, tiles, strict=False):  # an odd count leaves one cell empty
     label, share = MODE_METRICS[metric]
     agentic, traditional = by_mode["agentic"].get(metric), by_mode["traditional"].get(metric)
     column.metric(

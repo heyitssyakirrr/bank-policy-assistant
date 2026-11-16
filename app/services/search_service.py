@@ -3,7 +3,7 @@
     query (+ documents filter)
       └─ RetrievalService   exact paragraph lookup + dense + BM25 + RRF  -> ~30 candidates
           └─ Reranker       scores every candidate against the question   -> best first
-              └─ select_final  named paragraphs guaranteed               -> final top 5
+              └─ select_final  named paragraphs guaranteed               -> final top 8
 
 If the reranker fails (quota used up, Cohere down), the search still answers
 using the fused order and says so (`reranked=False`). This is "graceful

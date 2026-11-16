@@ -6,7 +6,7 @@ follow-up) and the turn is scored on:
   - citation recall: the share of gold paragraphs the answer cites
   - evidence recall: the share of gold paragraphs the mode retrieved at all
   - verified: the final answer passed every verifier check
-  - cost: LLM calls, tokens, latency (latency only when no response was cached)
+  - cost: LLM calls, tokens, latency (latency only when every LLM call was live)
 The judge (judge.py) then adds faithfulness and relevancy.
 """
 
@@ -54,7 +54,7 @@ class TurnResult(BaseModel):
     input_tokens: int
     output_tokens: int
     latency_ms: int
-    cached: bool  # True: no API request was sent, so latency_ms is not a real latency
+    cached: bool  # True: some LLM call was a cache replay, so latency_ms is not a real latency
     error: str | None = None
     # filled in by the judge
     verdicts: list[str] = []
@@ -122,7 +122,9 @@ def score_turn(item: GoldenItem, mode: str, state: dict[str, Any], latency_ms: i
 def run_item(
     item: GoldenItem, mode: str, graph: Any, context: AgentContext, requests_sent: Callable[[], int]
 ) -> TurnResult:
-    """`requests_sent` counts real API requests so far: unchanged = the turn was a cached replay."""
+    """`requests_sent` counts real API requests so far. A turn that sent fewer requests than it made
+    LLM calls replayed some from the cache (e.g. the planner cached, the generator live after a prompt
+    change): its latency would make the mode look faster than it is."""
     config = {"configurable": {"thread_id": f"{item.id}:{mode}"}}
     try:
         for previous in item.previous_turns:  # the conversation so far (its cost isn't counted for this turn)
@@ -134,7 +136,8 @@ def run_item(
         result = score_turn(item, mode, {}, 0, cached=False)
         return result.model_copy(update={"error": f"{type(exc).__name__}: {exc}"})
     latency_ms = int((time.perf_counter() - started) * 1000)
-    return score_turn(item, mode, dict(state), latency_ms, cached=requests_sent() == requests_before)
+    sent = requests_sent() - requests_before
+    return score_turn(item, mode, dict(state), latency_ms, cached=sent < state.get("llm_calls", 0))
 
 
 def evaluate_answers(

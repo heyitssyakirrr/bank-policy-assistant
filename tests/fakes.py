@@ -65,7 +65,7 @@ class FakeSearch:
     """Search over a fixed corpus: {chunk_id: payload}. A query matches the
     chunks whose text contains any of its words longer than 3 letters."""
 
-    def __init__(self, corpus: dict[str, dict[str, Any]], top_n: int = 5) -> None:
+    def __init__(self, corpus: dict[str, dict[str, Any]], top_n: int = 8) -> None:
         self.corpus = corpus
         self.top_n = top_n
         self.searches: list[dict[str, Any]] = []

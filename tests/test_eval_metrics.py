@@ -286,6 +286,26 @@ def test_a_cached_replay_is_marked_so_its_latency_is_ignored():
     assert result.cached
 
 
+def test_a_partly_cached_turn_is_marked_cached_too():
+    """Two LLM calls (a bad quote, then the regeneration) but one request sent: one was a replay."""
+    item = GoldenItem(
+        id="a",
+        category="scenario",
+        question="technology",
+        expected_paragraphs=["card:8.4"],
+        expected_outcome="answer",
+    )
+    bad_quote = GOOD.model_copy(
+        update={"statements": [GOOD.statements[0].model_copy(update={"quote": "words that are not there"})]}
+    )
+    llm = CountingLLM(generator=[bad_quote, GOOD])
+    requests = iter([0, 1])  # before and after the turn
+    [result] = evaluate_answers(
+        [item], ["traditional"], AgentContext(llm=llm, search=FakeSearch(EVAL_CORPUS)), lambda: next(requests)
+    )
+    assert result.llm_calls == 2 and result.cached
+
+
 def test_judging_isolates_failures_and_stops_the_cross_check_at_the_first_outage():
     turns = [turn(item_id=str(i), answer=GOOD) for i in range(3)]
     judge = CountingLLM(judge=[judgement(1), LLMUnavailableError("quota", 2), judgement(1)])

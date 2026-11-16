@@ -63,4 +63,4 @@ class GroundedAnswer(BaseModel):
     status: AnswerStatus
     summary: str = Field(description="The direct answer to the customer's situation, in 1-2 plain sentences")
     statements: list[Statement] = Field(default_factory=list)
-    gaps: str | None = Field(default=None, description="What the documents do not say")
+    gaps: str | None = Field(default=None, description="One short sentence on what BNM's rules don't say, or null")

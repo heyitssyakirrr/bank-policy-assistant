@@ -157,9 +157,9 @@
    "cross_checked": 0,
    "llm_calls": 2.82,
    "tokens": 8124.46,
-   "latency_p50": 3.099,
-   "latency_p95": 7.857,
-   "latency_n": 36
+   "latency_p50": null,
+   "latency_p95": null,
+   "latency_n": 0
   }
  },
  "retrieval": [
@@ -4933,7 +4933,7 @@
    "input_tokens": 8301,
    "output_tokens": 1002,
    "latency_ms": 3044,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -6305,7 +6305,7 @@
    "input_tokens": 8632,
    "output_tokens": 1027,
    "latency_ms": 3308,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -6890,7 +6890,7 @@
    "input_tokens": 6850,
    "output_tokens": 823,
    "latency_ms": 2911,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -7489,7 +7489,7 @@
    "input_tokens": 9752,
    "output_tokens": 1106,
    "latency_ms": 2882,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -8143,7 +8143,7 @@
    "input_tokens": 7963,
    "output_tokens": 794,
    "latency_ms": 3131,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -8684,7 +8684,7 @@
    "input_tokens": 8070,
    "output_tokens": 986,
    "latency_ms": 2942,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -10191,7 +10191,7 @@
    "input_tokens": 7988,
    "output_tokens": 928,
    "latency_ms": 3564,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -10842,7 +10842,7 @@
    "input_tokens": 7245,
    "output_tokens": 750,
    "latency_ms": 2658,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -11304,7 +11304,7 @@
    "input_tokens": 6271,
    "output_tokens": 605,
    "latency_ms": 2258,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -12027,7 +12027,7 @@
    "input_tokens": 8562,
    "output_tokens": 837,
    "latency_ms": 2681,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -12684,7 +12684,7 @@
    "input_tokens": 7886,
    "output_tokens": 1059,
    "latency_ms": 3453,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -13492,7 +13492,7 @@
    "input_tokens": 8612,
    "output_tokens": 1089,
    "latency_ms": 3972,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -14065,7 +14065,7 @@
    "input_tokens": 6867,
    "output_tokens": 652,
    "latency_ms": 2548,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -14893,7 +14893,7 @@
    "input_tokens": 15098,
    "output_tokens": 1228,
    "latency_ms": 3710,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -15468,7 +15468,7 @@
    "input_tokens": 8028,
    "output_tokens": 915,
    "latency_ms": 3082,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -16037,7 +16037,7 @@
    "input_tokens": 7156,
    "output_tokens": 737,
    "latency_ms": 2697,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -16778,7 +16778,7 @@
    "input_tokens": 11852,
    "output_tokens": 1230,
    "latency_ms": 3286,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -17226,7 +17226,7 @@
    "input_tokens": 5739,
    "output_tokens": 629,
    "latency_ms": 2270,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -17852,7 +17852,7 @@
    "input_tokens": 8278,
    "output_tokens": 1016,
    "latency_ms": 3697,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -18890,7 +18890,7 @@
    "input_tokens": 5620,
    "output_tokens": 587,
    "latency_ms": 2155,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -19680,7 +19680,7 @@
    "input_tokens": 8206,
    "output_tokens": 981,
    "latency_ms": 3871,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -20170,7 +20170,7 @@
    "input_tokens": 6337,
    "output_tokens": 829,
    "latency_ms": 2893,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -21437,7 +21437,7 @@
    "input_tokens": 7220,
    "output_tokens": 917,
    "latency_ms": 2858,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -22108,7 +22108,7 @@
    "input_tokens": 8980,
    "output_tokens": 986,
    "latency_ms": 3481,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -22747,7 +22747,7 @@
    "input_tokens": 7459,
    "output_tokens": 898,
    "latency_ms": 3439,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -23415,7 +23415,7 @@
    "input_tokens": 7917,
    "output_tokens": 925,
    "latency_ms": 3099,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -24214,7 +24214,7 @@
    "input_tokens": 8623,
    "output_tokens": 993,
    "latency_ms": 3173,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -24895,7 +24895,7 @@
    "input_tokens": 8883,
    "output_tokens": 993,
    "latency_ms": 3892,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -26250,7 +26250,7 @@
    "input_tokens": 6538,
    "output_tokens": 916,
    "latency_ms": 3085,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -26736,7 +26736,7 @@
    "input_tokens": 5939,
    "output_tokens": 526,
    "latency_ms": 1933,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -27244,7 +27244,7 @@
    "input_tokens": 7291,
    "output_tokens": 957,
    "latency_ms": 3493,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -27840,7 +27840,7 @@
    "input_tokens": 6561,
    "output_tokens": 794,
    "latency_ms": 2518,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -28476,7 +28476,7 @@
    "input_tokens": 7455,
    "output_tokens": 992,
    "latency_ms": 3124,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -28978,7 +28978,7 @@
    "input_tokens": 6068,
    "output_tokens": 705,
    "latency_ms": 7778,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -29574,7 +29574,7 @@
    "input_tokens": 8024,
    "output_tokens": 1024,
    "latency_ms": 7857,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
@@ -30197,7 +30197,7 @@
    "input_tokens": 7125,
    "output_tokens": 892,
    "latency_ms": 13018,
-   "cached": false,
+   "cached": true,
    "error": null,
    "verdicts": [
     "yes",
