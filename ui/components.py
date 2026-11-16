@@ -198,7 +198,8 @@ def _step(step: dict[str, Any], took_ms: int) -> None:
 
 
 def _steps_label(turn: dict[str, Any]) -> str:
-    return f"Agent steps · {len(turn['steps'])} · {turn['latency_ms'] / 1000:.1f} s"
+    verified = " · citations verified" if turn["verified"] else ""
+    return f"How it was answered · {len(turn['steps'])} steps · {turn['latency_ms'] / 1000:.1f} s{verified}"
 
 
 # ---------------------------------------------------------------- a turn, answered
@@ -229,7 +230,7 @@ def statement_badges(statement: dict[str, Any], sources: dict[str, dict[str, Any
     return list(dict.fromkeys(badges))
 
 
-def render_turn(turn: dict[str, Any], backend: Backend, show_steps: bool = True) -> None:
+def render_turn(turn: dict[str, Any], backend: Backend) -> None:
     sources = {s["id"]: s for s in turn["sources"]}
     label, color, icon = result_badge(turn)
     st.badge(label, color=color, icon=icon)
@@ -267,24 +268,25 @@ def render_turn(turn: dict[str, Any], backend: Backend, show_steps: bool = True)
                 st.markdown(f"**{source['citation']}**  \n:gray[{'; '.join([provision, *extra])}]")
                 st.markdown(_quote(source["snippet"]))
                 st.markdown(f"[Open in the PDF]({backend.pdf_link(source['pdf_url'])})")
-    if show_steps and turn["steps"]:
-        with st.status(_steps_label(turn), type="compact", state="complete"):
-            previous_ms = 0
-            for step in turn["steps"]:
-                _step(step, step["ms"] - previous_ms)
-                previous_ms = step["ms"]
+    # The proof and the cost stay one click away: the steps, then what the turn used.
+    with st.status(_steps_label(turn), type="compact", state="complete"):
+        previous_ms = 0
+        for step in turn["steps"]:
+            _step(step, step["ms"] - previous_ms)
+            previous_ms = step["ms"]
+        st.caption(" · ".join(_cost_facts(turn)))
+    st.caption(turn["disclaimer"])
+    _feedback(turn, backend)
 
-    facts = ["Citations verified"] if turn["verified"] else []
+
+def _cost_facts(turn: dict[str, Any]) -> list[str]:
     models = list(dict.fromkeys(m.split(":", 1)[-1] for m in turn["models"]))  # a fallback shows up here
-    facts += [
+    return [
         f"{turn['mode'].capitalize()} mode",
         *([f"Answered by {' + '.join(models)}"] if models else []),
         f"{turn['llm_calls']} LLM call{'s' if turn['llm_calls'] != 1 else ''}",
         f"{turn['input_tokens'] + turn['output_tokens']:,} tokens",
-        f"{turn['latency_ms'] / 1000:.1f} s",
     ]
-    st.caption(" · ".join(facts) + f"  \n{turn['disclaimer']}")
-    _feedback(turn, backend)
 
 
 def _feedback(turn: dict[str, Any], backend: Backend) -> None:

@@ -1040,8 +1040,12 @@ app changed these, each with Syakir's OK:
   payment yourself", which the customer never said.
 - **Claude Code runs the full evaluations** during the pre-deploy review
   (Syakir, 16 Nov), logging every call in the quota ledger.
-- **Ask page: compact.** Short topic cards and the example questions first;
-  the full topic text stays on the Guide page.
+- **Ask page: compact** (redesigned 16 Nov after Syakir's review of the live
+  app): a small header with a divider, six colour-tinted topic tiles in one
+  row (3 x 2 on a phone) under *What happened?*, the selected topic's example
+  questions below, and a one-line input. No intro paragraph; the full topic
+  text stays on the Guide page. An answer keeps its grouped statements; the
+  steps and the cost sit in one "How it was answered" dropdown.
 - **Accepted limit: traditional mode rarely refuses.** It has no planner, so
   an out-of-scope question (a bank's live rate, a CTOS score, which card to
   pick) still reaches the generator with nearby passages, and the generator

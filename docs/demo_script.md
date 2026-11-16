@@ -33,7 +33,8 @@ written for banks. The assistant reads your situation and answers in plain
 words, citing the paragraph for every point, and says when the rules don't
 cover it."*
 
-Point at the example questions and the six topic cards.
+Point at the six topic tiles under *What happened?*: click one and its example
+questions appear underneath; clicking a question asks it.
 
 ## 2. A scam victim: why an agent (3 min, Ask)
 Click the example **"Money left my account after I clicked a link in an SMS.

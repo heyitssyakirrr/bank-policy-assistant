@@ -111,7 +111,7 @@ def test_the_ask_page_answers_a_question(pages):
 
 def test_an_example_question_is_asked_once(pages):
     app = AppTest.from_file(PAGES / "chat.py", default_timeout=30).run()
-    app.pills[0].set_value(app.pills[0].options[0]).run()
+    app.button(key="example_0").click().run()
     assert not app.exception and len(app.session_state.turns) == 1
     app.run()  # a rerun must not ask it again
     assert len(app.session_state.turns) == 1

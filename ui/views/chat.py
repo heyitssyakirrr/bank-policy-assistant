@@ -15,31 +15,64 @@ from ui.components import (
 )
 from ui.guide_content import TOPICS
 
-# Each is a real situation, and shows something the agent does.
-EXAMPLES = {
-    "Money left my account after I clicked a link in an SMS. Will my bank refund me?": (
-        "Liability and next steps, from the e-banking fraud rules"
-    ),
-    "My home loan instalment went up after the OPR rose. How fast can the bank do that, and must it tell me?": (
-        "Follows the SBR rules from the rate change to the notice"
-    ),
-    "I earn RM2,500 a month. Can I get a credit card, and is there a limit on how many?": (
-        "Reads the income thresholds"
-    ),
-    "I complained to my bank two weeks ago and heard nothing. What should happen, and where can I go next?": (
-        "Turnaround times, then the ombudsman"
-    ),
-}
-
 api = backend()
 state = st.session_state
 state.setdefault("conversation_id", None)
 state.setdefault("turns", [])
+state.setdefault("topic", next(iter(TOPICS)))
+
+PAGE_CSS = """
+.stMainBlockContainer { padding-top: 2.5rem; max-width: 880px; }
+.st-key-ask_header { border-bottom: 1px solid var(--st-border-color, rgba(128,128,128,.25)); padding-bottom: .75rem; }
+.st-key-ask_header h1 { font-size: 1.45rem; line-height: 1.3; padding: 0; margin: 0; }
+.st-key-ask_header [data-testid="stMarkdownContainer"], .st-key-ask_header [data-testid="stCaptionContainer"] {
+  margin-bottom: 0 !important; }
+.st-key-header_icon span[role="img"] {
+  font-size: 1.35rem; padding: .45rem; border-radius: .6rem; background: rgba(47,109,181,.15); color: #4a8bd6; }
+[data-testid="stBottomBlockContainer"] { max-width: 880px; }
+[data-testid="stChatInput"] > div { padding: .3rem .5rem .3rem 1rem; }
+[data-testid="stChatInput"] textarea { min-height: 2rem !important; }
+.st-key-topics button { padding: .7rem .3rem .6rem; height: 100%; }
+.st-key-topics button span[data-has-shortcut] { flex-direction: column; gap: .4rem; }
+.st-key-topics button p { font-size: .85rem; font-weight: 500; white-space: nowrap; }
+.st-key-questions button > div, .st-key-questions button span[data-has-shortcut] { width: 100%; }
+.st-key-questions button span[data-has-shortcut] { flex-direction: row-reverse; justify-content: space-between; }
+.st-key-questions button p { font-size: .9rem; text-align: left; }
+@media (max-width: 640px) {
+  .stMainBlockContainer { padding-top: 4rem; }
+  .st-key-topics [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .5rem; }
+  .st-key-topics [data-testid="stColumn"] { flex: 1 1 calc(33.3% - .5rem) !important; min-width: calc(33.3% - .5rem) !important; }
+}
+"""
 
 
-def ask_example() -> None:
-    """A clicked example is asked once: the pill is cleared so a rerun can't ask it again."""
-    state.example_question, state.example = state.example, None
+def topic_css(selected: str, dark: bool) -> str:
+    """Each tile's icon square in its topic's tint; the selected tile filled with it."""
+    rules = []
+    for index, (name, topic) in enumerate(TOPICS.items()):
+        fill, ink = (
+            (topic.tint.dark_fill, topic.tint.dark_ink) if dark else (topic.tint.light_fill, topic.tint.light_ink)
+        )
+        key = f".st-key-topic_{index}"
+        rules.append(
+            f"{key} [data-testid='stIconMaterial'] {{ background: {fill}; color: {ink}; font-size: 1.4rem; "
+            "padding: .5rem; border-radius: .65rem; }"
+        )
+        if name == selected:
+            rules.append(
+                f"{key} button {{ background: {fill}; border: 1.5px solid {ink}; }} {key} button p {{ color: {ink}; }}"
+            )
+            rules.append(f".st-key-questions [data-testid='stIconMaterial'] {{ color: {ink}; }}")
+    return "\n".join(rules)
+
+
+def pick(name: str) -> None:
+    state.topic = name
+
+
+def ask(question: str) -> None:
+    """A clicked example is asked once: it's kept until the page asks it, then removed."""
+    state.example_question = question
 
 
 with st.sidebar:
@@ -62,13 +95,17 @@ with st.sidebar:
                 state.turns = api.conversation(conversation["id"])
                 st.rerun()
     health_line(api)
+    left = questions_left()
+    if left is not None:
+        st.caption(f"{left} questions left in this session")
 
-st.title("Your bank and your rights")
-st.caption(
-    "Tell me what happened with your bank. I explain what the bank must do, what it may do and what you can "
-    "do next, only from Bank Negara Malaysia's policy documents, and every point cites its paragraph. "
-    "Not legal or financial advice."
-)
+st.html(f"<style>{PAGE_CSS}{topic_css(state.topic, st.context.theme.type == 'dark')}</style>")
+
+with st.container(key="ask_header", horizontal=True, vertical_alignment="center", gap="small"):
+    st.container(key="header_icon", width="content").markdown(":material/account_balance:")
+    with st.container(gap=None):
+        st.title("Your bank and your rights")
+        st.caption("Answers from Bank Negara Malaysia's policy documents · not legal or financial advice")
 
 for turn in state.turns:
     with st.chat_message("user"):
@@ -77,7 +114,7 @@ for turn in state.turns:
         render_turn(turn, api)
 
 question = st.chat_input(
-    "Describe what happened: a card, a loan, a scam, a fee, a complaint ...",
+    "Describe what happened with your bank…",
     max_chars=settings.max_question_chars,
     submit_mode="disable",
 )
@@ -85,26 +122,23 @@ question = st.chat_input(
 if not state.turns:
     intro = st.empty()
     with intro.container():
-        st.pills(
-            "Try a question",
-            list(EXAMPLES),
-            key="example",
-            on_change=ask_example,
-            help=" ".join(f"{q} {what}." for q, what in EXAMPLES.items()),
-        )
-        st.caption("What you can ask about")
-        items = list(TOPICS.items())
-        for row in range(0, len(items), 3):
-            for column, (name, topic) in zip(st.columns(3), items[row : row + 3], strict=False):
-                with column.container(border=True):
-                    st.markdown(f"{topic.icon} **{name}**  \n:gray[{topic.short}]")
-        st.caption(
-            ":material/menu_book: The **Guide** in the sidebar lists everything each topic covers, "
-            "with questions to try and the answers to expect."
-        )
-        left = questions_left()
-        if left is not None:
-            st.caption(f"{left} questions left in this session.")
+        st.caption("What happened?")
+        with st.container(key="topics"):
+            tiles = zip(st.columns(len(TOPICS), gap="small"), TOPICS.items(), strict=True)
+            for index, (column, (name, topic)) in enumerate(tiles):
+                column.button(
+                    topic.label, key=f"topic_{index}", icon=topic.icon, width="stretch", on_click=pick, args=(name,)
+                )
+        with st.container(key="questions", gap="small"):
+            for index, example in enumerate(TOPICS[state.topic].questions):
+                st.button(
+                    example,
+                    key=f"example_{index}",
+                    icon=":material/arrow_forward:",
+                    width="stretch",
+                    on_click=ask,
+                    args=(example,),
+                )
     question = question or state.pop("example_question", None)
     if question:
         intro.empty()

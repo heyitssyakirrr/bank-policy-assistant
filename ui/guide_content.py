@@ -17,10 +17,21 @@ class GuideQuestion(NamedTuple):
     check: str  # the paragraphs to read
 
 
+class Tint(NamedTuple):
+    """A topic's colour: a soft fill and the ink on it, for each theme (ramp stops 50/600 and 800/100)."""
+
+    light_fill: str
+    light_ink: str
+    dark_fill: str
+    dark_ink: str
+
+
 class Topic(NamedTuple):
+    label: str  # the tile on the Ask page: short enough not to wrap
     icon: str
-    short: str  # one line on the Ask page
+    tint: Tint
     scope: str  # the full list on the Guide page
+    questions: list[str]  # the Ask page's examples, in a customer's words
 
 
 class QuestionSet(NamedTuple):
@@ -32,41 +43,76 @@ class QuestionSet(NamedTuple):
 # documents only loosely (complaints are in FTFC, Complaints Handling and Credit
 # Card 33), so they are written here rather than taken from the manifest's summaries.
 TOPICS = {
-    "Credit cards": Topic(
-        ":material/credit_card:",
-        "Fees, limits, unwanted cards",
-        "Who can get a card, the minimum payment, late charges, the interest-free period, cards and limit "
-        "increases you never asked for, telemarketing, disputed charges, closing a card. Islamic cards too.",
-    ),
-    "Personal loans and BNPL": Topic(
-        ":material/payments:",
-        "Tenure, offers, late fees",
-        "Maximum tenure, 'pre-approved' offers, Buy Now Pay Later checks, late fees and reminders, and the "
-        "flat-rate ban and other rules that start on 1 January 2027.",
-    ),
-    "Floating loan rates": Topic(
-        ":material/trending_up:",
-        "When your instalment changes",
-        "How your floating rate follows the Standardised Base Rate (SBR) and BNM's OPR, how fast your "
-        "instalment changes, the notice you get, older BR/BLR loans, children's savings rates.",
-    ),
     "Scams and fraud": Topic(
+        "Scams",
         ":material/gpp_maybe:",
-        "Money taken from your account",
+        Tint("#FAECE7", "#993C1D", "#712B13", "#F5C4B3"),
         "What to do when money leaves your account, when the bank can't make you pay, how the investigation "
         "works, and provisional credit while you wait.",
+        [
+            "Money left my account after I clicked a link in an SMS. Will my bank refund me?",
+            "It's been three weeks since I reported a fraudulent transfer. Do I get anything while I wait?",
+            "Someone got into my online banking last night. What do I do, and what must the bank do?",
+        ],
+    ),
+    "Credit cards": Topic(
+        "Credit cards",
+        ":material/credit_card:",
+        Tint("#E6F1FB", "#185FA5", "#0C447C", "#B5D4F4"),
+        "Who can get a card, the minimum payment, late charges, the interest-free period, cards and limit "
+        "increases you never asked for, telemarketing, disputed charges, closing a card. Islamic cards too.",
+        [
+            "A credit card I never applied for arrived. Will I be charged a fee if I ignore it?",
+            "I earn RM2,500 a month. Can I get a credit card, and is there a limit on how many?",
+            "How much late payment charge can my credit card issuer charge me?",
+        ],
+    ),
+    "Personal loans and BNPL": Topic(
+        "Loans, BNPL",
+        ":material/payments:",
+        Tint("#E1F5EE", "#0F6E56", "#085041", "#9FE1CB"),
+        "Maximum tenure, 'pre-approved' offers, Buy Now Pay Later checks, late fees and reminders, and the "
+        "flat-rate ban and other rules that start on 1 January 2027.",
+        [
+            "My personal loan charges interest on a flat rate. I heard that's being banned. Is it true?",
+            "My BNPL payment was one day late and they charged me a fee. Can they?",
+            "I got an SMS saying my personal loan is pre-approved. Is that allowed?",
+        ],
+    ),
+    "Floating loan rates": Topic(
+        "Loan rates",
+        ":material/trending_up:",
+        Tint("#FAEEDA", "#854F0B", "#633806", "#FAC775"),
+        "How your floating rate follows the Standardised Base Rate (SBR) and BNM's OPR, how fast your "
+        "instalment changes, the notice you get, older BR/BLR loans, children's savings rates.",
+        [
+            "My home loan instalment went up after the OPR rose. How fast can the bank do that, and must it tell me?",
+            "My bank raised the rate on my home loan though the OPR didn't change. Can it do that?",
+            "My housing loan from 2018 is priced on BLR. Does the new SBR apply to me?",
+        ],
     ),
     "Complaints": Topic(
+        "Complaints",
         ":material/forum:",
-        "Reply times, where to go next",
+        Tint("#EEEDFE", "#534AB7", "#3C3489", "#CECBF6"),
         "How to complain, the bank's reply times (next working day, 5 or 20 working days), updates, the "
         "written decision, and the Financial Markets Ombudsman Service (FMOS).",
+        [
+            "I complained to my bank two weeks ago and heard nothing. What should happen, and where can I go next?",
+            "My bank rejected my complaint. Can I take it further?",
+        ],
     ),
     "Fair treatment": Topic(
+        "Fair treatment",
         ":material/balance:",
-        "Unfair terms, pressure selling",
+        Tint("#FBEAF0", "#993556", "#72243E", "#F4C0D1"),
         "Unfair contract terms, pressure selling, suitable advice, insurance claim rejections, and extra care "
         "for vulnerable customers such as the elderly.",
+        [
+            "My loan agreement says the bank can change any term at its own discretion. Is that fair?",
+            "A bank officer persuaded my 75-year-old father to buy a complicated product. Doesn't the bank have "
+            "to take extra care?",
+        ],
     ),
 }
 
