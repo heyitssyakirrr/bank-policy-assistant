@@ -58,9 +58,9 @@ heard flat-rate loans are being banned. Is that true?"*
 
 The date isn't the model's memory: ingestion stored it on paragraph 10.11 from
 the document's own effective-date clause (para 5.1), the passage reached the
-model with the note "Not yet in force: takes effect on 1 January 2027", and the
-verifier rejects any statement on that passage that leaves the date out. In the
-first smoke run it did: the answer was regenerated with the date.
+model with the note "Not yet in force: takes effect on 1 January 2027". Each
+statement citing it gets a "From 1 January 2027" badge, and if the summary
+leaves the date out, the verifier adds "This applies from 1 January 2027."
 
 ## Results
 

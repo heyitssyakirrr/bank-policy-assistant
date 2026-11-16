@@ -21,6 +21,8 @@
 #                    "18" = section 18 and everything under it; "10.3-10.13" a range.
 #   effective_notes: a date detail that applies to only part of a paragraph.
 #   applies_to:      paragraphs the document says apply to one product only.
+#   about_complaints: true for a document about complaints itself: any of its
+#                    passages can back a "you can complain" step (verifier check 10).
 #
 # v1 (e-KYC and AML/CFT, for compliance staff) is frozen in the git tag
 # v1-submitted; this is v2, the customer edition (PROJECT_PLAN.md §14).
@@ -114,6 +116,7 @@ documents:
     file: PD_Complaints_Handling.pdf
     title: Complaints Handling Policy Document
     short_title: Complaints Handling PD
+    about_complaints: true
     name_pattern: 'complaints? handling'
     summary: >-
       How financial service providers must handle complaints: where to complain, written

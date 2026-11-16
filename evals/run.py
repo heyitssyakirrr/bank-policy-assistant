@@ -124,7 +124,9 @@ def judge_turns(turns: list[TurnResult], llm: ChatModelClient, cross: ChatModelC
 
 def _commit() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+        # "-dirty": the run used uncommitted code, so the commit alone doesn't say what ran.
+        command = ["git", "describe", "--always", "--dirty"]
+        return subprocess.run(command, capture_output=True, text=True).stdout.strip()
     except OSError:
         return "unknown"
 

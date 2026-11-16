@@ -148,6 +148,8 @@ packaging.
 | 27 Oct ~23:30 | v2 smoke after the code review: future-2 twice (check 8 redesigned between the runs), + 1 embedding batch for 11 re-indexed chunks. 7 `deepseek-flash` calls. **Milestone total: 26 DeepSeek calls** | 0 | 0 | ~4 |
 | 28 Oct 00:13 | **v2 full evaluation** (Syakir), `evals/results/20261028-0013-full`: 200 `deepseek-flash`, 141 embeddings. The judge's 20 s deadline timed out ~50 calls (7 answers judged by the 3.5 fallback); the cross-check got 3 `gemini-3.8-flash` calls, all timeouts, so 0 answers cross-checked | 141 | 7 | 141 |
 | 28 Oct ~01:00 | Judge probe (Claude Code): 4 judge calls at 20 s and 90 s, 6 `gemini-3.8-flash` (3 timeouts at 20 s; 503, disconnect, 504 at 90 s: the model was overloaded) | 4 | 0 | 0 |
+| 16 Nov 09:58 | Smoke after the evaluation fixes (check 10, complaint and coverage rules, CCRIS in scope): `--only` scam-4 scope-1 scope-4 card-3 card-2 rate-2 loan-3 two-1, both modes, `20261116-0958-only`. 28 `deepseek-flash`, 14 embeddings. Faithfulness 98% / 100%, no judge timeouts | 13 | 0 | 16 |
+| 16 Nov ~10:10 | UI review, local Streamlit: the scam example question (agentic). 3 `deepseek-flash` calls | 0 | 0 | ~3 |
 
 ---
 
@@ -269,6 +271,11 @@ bank-policy-assistant/
   documents don't repeat rules per sector); conventional vs Islamic and
   effective dates become manifest facts stored on each chunk. Plan:
   PROJECT_PLAN.md §14.
+
+**After the first v2 evaluation (2026-11-16)**
+- Syakir chose: next steps in every problem answer; 8 passages per search;
+  a compact Ask page; Claude Code may run full evaluations during the
+  pre-deploy review. Details and reasons: PROJECT_PLAN.md §14.7.
 
 **v2 build decisions (2026-10-27)**
 - *Ingestion, checked one document at a time.* Every S/G marker was compared

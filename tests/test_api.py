@@ -25,7 +25,7 @@ from app.api.routes.health import readiness
 from app.api.runner import TurnRunner, index_version, quota_day_start
 from app.api.views import source_view
 from app.core.config import settings
-from app.core.documents import policy_documents
+from app.core.documents import COMPLAINT_DOCUMENTS, policy_documents
 from app.core.logging import RequestIdFilter
 from app.db.audit_repository import AuditRepository
 from app.db.models import Base
@@ -349,3 +349,7 @@ def test_the_real_manifest_lists_six_documents_the_app_can_serve():
     for d in documents:
         re.compile(d.name_pattern)
         assert (settings.raw_pdf_dir / d.file).exists() and d.short_title and d.summary
+
+
+def test_only_the_complaints_document_backs_any_complaint_step():
+    assert COMPLAINT_DOCUMENTS == {"complaints"}

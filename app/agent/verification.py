@@ -15,6 +15,18 @@
 | 8 | the summary gives the month and year of a cited    | code adds "This applies from   |
 |   | rule not yet in force                              | 1 January 2027." (fix)         |
 | 9 | at most MAX_STATEMENTS statements                  | keep the first ones (fix)      |
+| 10| an "action" or "information" telling the customer  | drop the statement (fix)       |
+|   | to complain or escalate cites a passage about it   |                                |
+
+Check 10 catches the line generators like to end on ("If your bank did not
+follow these rules, you can complain to it") cited to a passage about card
+fees: true in life, but not what the cited passage says. In the first v2
+evaluation such lines were 16 of the 17 statements the judge marked
+unsupported. Replayed on that run, check 10 drops 15 statements (14 judged
+unsupported, 1 partly) and none the judge supported. A "must" or
+"should_or_may" with a complaint clause tacked on is left alone: it still
+states a real rule. The summary is not rewritten, so it may still mention
+complaining (1 answer of the 15).
 
 Fixes are applied silently and recorded. Serious problems get one
 regeneration with feedback (the graph decides that); if they persist,
@@ -51,6 +63,7 @@ from pydantic import BaseModel, Field
 
 from app.agent.evidence import Evidence, cross_references, long_date
 from app.agent.schemas import GroundedAnswer, Statement
+from app.core.documents import COMPLAINT_DOCUMENTS
 
 NOT_COVERED_SUMMARY = "The Bank Negara Malaysia policy documents I can search don't cover this question."
 PARTIAL_SUMMARY_PREFIX = "Only part of the answer could be verified against the documents: "
@@ -59,6 +72,9 @@ MAX_STATEMENTS = 6  # PROJECT_PLAN §14.4: a customer reads the first few points
 _ELLIPSIS_RE = re.compile(r"\.{3,}|…")
 _WORD_RE = re.compile(r"\w+")
 _EVIDENCE_ID_RE = re.compile(r"^\[?\s*[Ee]\s*(\d+)\s*\]?$")
+_COMPLAINT_STEP_RE = re.compile(r"\bcomplain|\bescalat|\bFMOS\b|\bombudsman", re.IGNORECASE)
+# Not "dispute": here it means a disputed transaction under investigation (Credit Card 27, e-Banking 11.1).
+_COMPLAINT_SOURCE_RE = re.compile(r"\bcomplain|\bFMOS\b|\bombudsman|\bredress", re.IGNORECASE)
 
 CheckName = Literal[
     "unknown_id",
@@ -69,6 +85,7 @@ CheckName = Literal[
     "missing_cross_reference",
     "future_rule_undated",
     "too_many_statements",
+    "complaint_step_unsupported",
 ]
 
 
@@ -150,6 +167,14 @@ def date_the_summary(
     return answer.model_copy(update={"summary": f"{sentence} {answer.summary}"}), issue
 
 
+def complaint_step_supported(statement: Statement, cited: Sequence[Evidence]) -> bool:
+    """Check 10: a statement telling the customer to complain or escalate cites a passage
+    about complaints or redress (FTFC 15, Credit Card 33, any Complaints Handling paragraph)."""
+    if statement.obligation not in {"action", "information"} or not _COMPLAINT_STEP_RE.search(statement.text):
+        return True
+    return any(e.document in COMPLAINT_DOCUMENTS or _COMPLAINT_SOURCE_RE.search(e.text) for e in cited)
+
+
 def _statement_issues(index: int, statement: Statement, cited: list[Evidence]) -> list[Issue]:
     """Checks 3 and 4 for one statement."""
     issues = []
@@ -192,6 +217,10 @@ def check_answer(answer: GroundedAnswer, evidence: Sequence[Evidence], today: da
                 fixes.append(Issue(check="unknown_id", statement=index, detail=f"dropped citation {raw!r}"))
         if not valid:
             fixes.append(Issue(check="uncited", statement=index, detail=f"dropped uncited statement: {statement.text}"))
+            continue
+        if not complaint_step_supported(statement, [by_id[i] for i in valid]):  # check 10
+            detail = f"dropped a complaint step its passages don't describe: {statement.text}"
+            fixes.append(Issue(check="complaint_step_unsupported", statement=index, detail=detail))
             continue
         kept.append(statement.model_copy(update={"evidence_ids": valid}))
     if len(kept) > MAX_STATEMENTS:  # check 9: the generator lists the most important points first

@@ -1,0 +1,3557 @@
+{
+ "run": "20261116-0958-only",
+ "meta": {
+  "date": "2026-11-16 09:58",
+  "commit": "e0086db",
+  "prompt_version": "2026-11-16.1",
+  "as_of": "2026-10-27",
+  "golden_size": 50,
+  "models": {
+   "planner": "deepseek:deepseek-flash",
+   "reviewer": "deepseek:deepseek-flash",
+   "generator": "deepseek:deepseek-flash",
+   "judge": "google_genai:gemini-3.1-flash-lite",
+   "judge cross-check": "google_genai:gemini-3.8-flash"
+  },
+  "review": {
+   "claude_code": [
+    "scam-1",
+    "scam-2",
+    "scam-3",
+    "scam-4",
+    "card-1",
+    "card-2",
+    "card-3",
+    "card-4",
+    "card-5",
+    "card-6",
+    "card-7",
+    "card-8",
+    "card-9",
+    "card-10",
+    "card-11",
+    "card-12",
+    "card-13",
+    "rate-1",
+    "rate-2",
+    "rate-3",
+    "rate-4",
+    "rate-5",
+    "loan-1",
+    "loan-2",
+    "loan-3",
+    "loan-4",
+    "complain-1",
+    "complain-2",
+    "fair-1",
+    "fair-2",
+    "fair-3",
+    "two-1",
+    "two-2",
+    "two-3",
+    "islamic-1",
+    "islamic-2",
+    "future-1",
+    "future-2",
+    "future-3",
+    "followup-1",
+    "followup-2",
+    "followup-3"
+   ],
+   "syakir": []
+  }
+ },
+ "usage": {
+  "llm_requests": {
+   "deepseek:deepseek-flash": 28,
+   "google_genai:gemini-3.1-flash-lite": 13
+  },
+  "embeddings": 14,
+  "reranks": 16,
+  "cache_hits": 16
+ },
+ "retrieval_ablation": [],
+ "retrieval_errors": [],
+ "answers_by_mode": {
+  "traditional": {
+   "n": 8,
+   "errors": 0,
+   "outcome_accuracy": 0.875,
+   "answer_rate": 1.0,
+   "refusal_accuracy": 0.5,
+   "clarify_accuracy": null,
+   "citation_recall": 0.9166666666666666,
+   "evidence_recall": 0.9166666666666666,
+   "verified": 1.0,
+   "faithfulness": 0.9833333333333334,
+   "relevancy": 5.0,
+   "self_judged": 0,
+   "fallback_answers": 0,
+   "judge_agreement": null,
+   "cross_checked": 0,
+   "llm_calls": 1.0,
+   "tokens": 2893.625,
+   "latency_p50": 3.208,
+   "latency_p95": 5.653,
+   "latency_n": 8
+  },
+  "agentic": {
+   "n": 8,
+   "errors": 0,
+   "outcome_accuracy": 1.0,
+   "answer_rate": 1.0,
+   "refusal_accuracy": 1.0,
+   "clarify_accuracy": null,
+   "citation_recall": 0.75,
+   "evidence_recall": 0.75,
+   "verified": 1.0,
+   "faithfulness": 1.0,
+   "relevancy": 5.0,
+   "self_judged": 0,
+   "fallback_answers": 0,
+   "judge_agreement": null,
+   "cross_checked": 0,
+   "llm_calls": 2.5,
+   "tokens": 6248.75,
+   "latency_p50": 7.098,
+   "latency_p95": 30.216,
+   "latency_n": 8
+  }
+ },
+ "retrieval": [],
+ "turns": [
+  {
+   "item_id": "scam-4",
+   "category": "scenario",
+   "mode": "traditional",
+   "conversation": "User: The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+   "standalone_question": "The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No \u2014 if you take the case to the Financial Markets Ombudsman Service (FMOS) within six months of your bank's final decision, your bank may only record the outstanding provisional credit (money it credited you while investigating) in CCRIS as unreturned provisional credit once FMOS makes its final decision.",
+    "statements": [
+     {
+      "text": "If you go to FMOS within six months of your bank's final decision, your bank must wait for FMOS's final decision before reporting the outstanding provisional credit in CCRIS as unreturned.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "the FI shall only report the outstanding provisional credit into CCRIS as unreturned provisional credit upon a final decision by the FMOS",
+      "topic": "CCRIS while with ombudsman"
+     },
+     {
+      "text": "The six-month window runs from the date your bank made its final decision, so complain to FMOS within that time to get this protection.",
+      "obligation": "information",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "within six months from the date of the final decision made by the FI",
+      "topic": "six-month deadline"
+     },
+     {
+      "text": "Without FMOS involvement, your bank may report the unpaid provisional credit in CCRIS as unreturned, but only after six months from its final decision.",
+      "obligation": "should_or_may",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "may report the outstanding provisional credit into the CCRIS as unreturned provisional credit after six (6) months",
+      "topic": "CCRIS if you don't escalate"
+     },
+     {
+      "text": "After investigating, your bank may ask you to repay the provisional credit, but it must give you a reasonable timeline to do so.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "the FI retains the right to request the customer to repay the provisional credit",
+      "topic": "repayment request"
+     },
+     {
+      "text": "The terms you agreed to for the provisional credit include the impact of not repaying it, including CCRIS reporting.",
+      "obligation": "information",
+      "evidence_ids": [
+       "E4"
+      ],
+      "quote": "the impact of non-repayment of the provisional credit in such an event as stated in paragraphs 11.2 to 11.4",
+      "topic": "terms you agreed to"
+     }
+    ],
+    "gaps": null
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "d6ce0844-e644-5d8a-ab63-fea5e0b2d5ad",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.4 (S), p. 9",
+     "text": "S 11.4 Notwithstanding paragraph 11.3, in the event the customer decides to pursue the disputed case with the FMOS within six months from the date of the final decision made by the FI, the FI shall only report the outstanding provisional credit into CCRIS as unreturned provisional credit upon a final decision by the FMOS.",
+     "page": 11,
+     "source": "search",
+     "query": "The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+     "rerank_score": 0.9389352
+    },
+    {
+     "id": "E2",
+     "chunk_id": "07f3205c-e53a-56e6-90b0-692657055f12",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.3",
+     "provision": "G",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.3 (G), p. 9",
+     "text": "G 11.3 In the event the customer fails to repay the provisional credit within the reasonable timeline allowed by the FI, the FI may report the outstanding provisional credit into the CCRIS as unreturned provisional credit after six (6) months from the date of the final decision made by the FI.",
+     "page": 11,
+     "source": "search",
+     "query": "The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+     "rerank_score": 0.9333337
+    },
+    {
+     "id": "E3",
+     "chunk_id": "44c3ffe8-382d-5ee4-99e6-90b966191343",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.2 (S), p. 8",
+     "text": "S 11.2 Upon completion of the investigation and where the FI has concluded that the customer shall be fully or partially liable for the losses, the FI retains the right to request the customer to repay the provisional credit. In doing so, FIs shall provide the customer with a reasonable timeline to repay the outstanding provisional credit.",
+     "page": 10,
+     "source": "search",
+     "query": "The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+     "rerank_score": 0.85565823
+    },
+    {
+     "id": "E4",
+     "chunk_id": "0614ab63-99b3-5b2f-bd91-0e84de978870",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.1 (S), p. 8",
+     "text": "S 11.1 In the event the FI extends the investigation beyond 14 working days from the date of receipt of the dispute, the FI shall:\n(a) immediately offer the customer credit on a provisional basis (provisional credit) up to the full amount of the disputed case or RM5,000 per disputed case, whichever is lower. The FI shall clearly disclose the full terms and conditions of the provisional credit provided to the customer and shall not at any time charge any interest, fees or charges on the provisional credit 12 ;\n(b) disburse the provisional credit into the customer's account upon the customer:\ni. agreeing to the terms and conditions of the provisional credit covering terms of repayment in the event customer is found to be at fault and the impact of non-repayment of the provisional credit in such an event as stated in paragraphs 11.2 to 11.4; and\nii. furnishing a copy of the police report on the fraud case;\n(c) allow the customer the full use of the provisional credit; and\n(d) credit the remaining amount of the disputed case (including any interest or profit where applicable) no later than 30 working days from the date of receipt of the dispute if the investigation has not been concluded by that time.\n[12] For avoidance of doubt, this requirement shall apply throughout the life of the provisional credit including any provisional credit that has not been fully repaid to the FI.",
+     "page": 10,
+     "source": "search",
+     "query": "The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+     "rerank_score": 0.78766996
+    },
+    {
+     "id": "E5",
+     "chunk_id": "b8be0ee1-0282-5014-b95f-960784812156",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "9.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 9.3 (S), p. 5",
+     "text": "S 9.3 Once a report is lodged, FIs shall immediately advise the customer to lodge a police report and inform the customer in writing of what to expect in connection with the investigation and assessment process of fraud cases. At minimum, this shall include the different stages of the investigation process, expected timelines and a customer's entitlement to provisional credit in the event of prolonged investigations. Relevant guidance to customers in the event of suspected fraud should also be disclosed on the FI's banking website and mobile banking application.",
+     "page": 7,
+     "source": "search",
+     "query": "The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+     "rerank_score": 0.6563059
+    }
+   ],
+   "cited_keys": [
+    "ebanking:11.4",
+    "ebanking:11.3",
+    "ebanking:11.2",
+    "ebanking:11.1"
+   ],
+   "evidence_keys": [
+    "ebanking:11.4",
+    "ebanking:11.3",
+    "ebanking:11.2",
+    "ebanking:11.1",
+    "ebanking:9.3"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2539,
+   "output_tokens": 558,
+   "latency_ms": 5653,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "scam-4",
+   "category": "scenario",
+   "mode": "agentic",
+   "conversation": "User: The bank finished investigating my scam case and says I must repay the provisional credit they gave me. I'm taking the case to the ombudsman. Will it go on my CCRIS record in the meantime?",
+   "standalone_question": "After my bank finished investigating my unauthorised e-banking transaction (scam) case, found against me and asked me to repay the provisional credit, and I am now referring the case to the Financial Markets Ombudsman Service, can the bank report me to CCRIS in the meantime?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No \u2014 if you refer the case to FMOS within six months of your bank's final decision, your bank must wait for FMOS's final decision before reporting the unpaid provisional credit to CCRIS. Until then it cannot report it as unreturned provisional credit.",
+    "statements": [
+     {
+      "text": "If you take the case to the Financial Markets Ombudsman Service (FMOS) within six months of your bank's final decision, your bank must only report the unpaid provisional credit to CCRIS after FMOS makes its final decision.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "the FI shall only report the outstanding provisional credit into CCRIS as unreturned provisional credit upon a final decision by the FMOS",
+      "topic": "CCRIS reporting while with FMOS"
+     },
+     {
+      "text": "Your bank must give you a reasonable time to repay the provisional credit it asks you to return.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "FIs shall provide the customer with a reasonable timeline to repay the outstanding provisional credit",
+      "topic": "repayment timeline"
+     },
+     {
+      "text": "If you do not repay within that timeline, your bank may report the unpaid provisional credit to CCRIS as unreturned provisional credit after six months from its final decision.",
+      "obligation": "should_or_may",
+      "evidence_ids": [
+       "E11"
+      ],
+      "quote": "the FI may report the outstanding provisional credit into the CCRIS as unreturned provisional credit after six (6) months",
+      "topic": "CCRIS if you do not repay"
+     },
+     {
+      "text": "Your bank must point you to FMOS as a way to seek redress where your complaint is within FMOS's jurisdiction, which includes cases within the monetary limit set in the relevant regulations.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E6"
+      ],
+      "quote": "refer financial consumers to the Financial Markets Ombudsman Service (FMOS) as an avenue to seek redress",
+      "topic": "FMOS referral"
+     }
+    ],
+    "gaps": null
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "0614ab63-99b3-5b2f-bd91-0e84de978870",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.1 (S), p. 8",
+     "text": "S 11.1 In the event the FI extends the investigation beyond 14 working days from the date of receipt of the dispute, the FI shall:\n(a) immediately offer the customer credit on a provisional basis (provisional credit) up to the full amount of the disputed case or RM5,000 per disputed case, whichever is lower. The FI shall clearly disclose the full terms and conditions of the provisional credit provided to the customer and shall not at any time charge any interest, fees or charges on the provisional credit 12 ;\n(b) disburse the provisional credit into the customer's account upon the customer:\ni. agreeing to the terms and conditions of the provisional credit covering terms of repayment in the event customer is found to be at fault and the impact of non-repayment of the provisional credit in such an event as stated in paragraphs 11.2 to 11.4; and\nii. furnishing a copy of the police report on the fraud case;\n(c) allow the customer the full use of the provisional credit; and\n(d) credit the remaining amount of the disputed case (including any interest or profit where applicable) no later than 30 working days from the date of receipt of the dispute if the investigation has not been concluded by that time.\n[12] For avoidance of doubt, this requirement shall apply throughout the life of the provisional credit including any provisional credit that has not been fully repaid to the FI.",
+     "page": 10,
+     "source": "search",
+     "query": "provisional credit refund to customer after investigation of disputed unauthorised e-banking transaction and written decision",
+     "rerank_score": 0.97478276
+    },
+    {
+     "id": "E2",
+     "chunk_id": "44c3ffe8-382d-5ee4-99e6-90b966191343",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.2 (S), p. 8",
+     "text": "S 11.2 Upon completion of the investigation and where the FI has concluded that the customer shall be fully or partially liable for the losses, the FI retains the right to request the customer to repay the provisional credit. In doing so, FIs shall provide the customer with a reasonable timeline to repay the outstanding provisional credit.",
+     "page": 10,
+     "source": "search",
+     "query": "provisional credit refund to customer after investigation of disputed unauthorised e-banking transaction and written decision",
+     "rerank_score": 0.9605984
+    },
+    {
+     "id": "E3",
+     "chunk_id": "d6ce0844-e644-5d8a-ab63-fea5e0b2d5ad",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.4 (S), p. 9",
+     "text": "S 11.4 Notwithstanding paragraph 11.3, in the event the customer decides to pursue the disputed case with the FMOS within six months from the date of the final decision made by the FI, the FI shall only report the outstanding provisional credit into CCRIS as unreturned provisional credit upon a final decision by the FMOS.",
+     "page": 11,
+     "source": "search",
+     "query": "provisional credit refund to customer after investigation of disputed unauthorised e-banking transaction and written decision",
+     "rerank_score": 0.959246
+    },
+    {
+     "id": "E4",
+     "chunk_id": "b8be0ee1-0282-5014-b95f-960784812156",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "9.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 9.3 (S), p. 5",
+     "text": "S 9.3 Once a report is lodged, FIs shall immediately advise the customer to lodge a police report and inform the customer in writing of what to expect in connection with the investigation and assessment process of fraud cases. At minimum, this shall include the different stages of the investigation process, expected timelines and a customer's entitlement to provisional credit in the event of prolonged investigations. Relevant guidance to customers in the event of suspected fraud should also be disclosed on the FI's banking website and mobile banking application.",
+     "page": 7,
+     "source": "search",
+     "query": "provisional credit refund to customer after investigation of disputed unauthorised e-banking transaction and written decision",
+     "rerank_score": 0.9497813
+    },
+    {
+     "id": "E5",
+     "chunk_id": "cff2735e-ebc5-5d4a-97a9-5222bbf77b49",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "10.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 10.1 (S), p. 7",
+     "text": "S 10.1 FIs shall regularly update the customers on the status of the investigation and upon completion of the investigation, communicate their decision in writing to the customer as soon as practicable, by clearly providing:\n(a) a brief assessment of the case and the outcome; and\n(b) the basis on the allocation of any fraud losses passed to customers, where applicable.",
+     "page": 9,
+     "source": "search",
+     "query": "provisional credit refund to customer after investigation of disputed unauthorised e-banking transaction and written decision",
+     "rerank_score": 0.9446076
+    },
+    {
+     "id": "E6",
+     "chunk_id": "d3c5ec9c-81b0-5ffd-9501-467d8ea5efc9",
+     "document": "complaints",
+     "scope": "main",
+     "paragraph_id": "12.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-03-28",
+     "effective_note": null,
+     "citation": "Complaints Handling Policy Document, para 12.3 (S), p. 13",
+     "text": "S 12.3 A FSP and an AP shall refer financial consumers to the Financial Markets Ombudsman Service (FMOS) as an avenue to seek redress in the following circumstances -\n(a) the consumer is an eligible complainant as defined under the FSA, IFSA or DFIA, as the case may be, and the complaint falls within the FMOS' jurisdiction 13 ; and\n(b) the complaint does not fall within FMOS' jurisdiction but the FSP or AP, as the case may be, and the consumer agree for the complaint to be referred to FMOS.\n[13] For this purpose, cases which fall within FMOS' jurisdiction include cases within the monetary limit specified in the relevant regulations pertaining to the financial ombudsman scheme under the FSA, IFSA and DFIA.",
+     "page": 13,
+     "source": "search",
+     "query": "referral to Financial Markets Ombudsman Service after written decision on complaint",
+     "rerank_score": 0.95491725
+    },
+    {
+     "id": "E7",
+     "chunk_id": "65c15fa8-3132-5ded-83f7-a7aa5f88c990",
+     "document": "complaints",
+     "scope": "main",
+     "paragraph_id": "12.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-03-28",
+     "effective_note": null,
+     "citation": "Complaints Handling Policy Document, para 12.2 (S), p. 12",
+     "text": "S 12.2 A FSP and an AP shall communicate its final decision in writing - such as via a letter, e-mail or other reasonable written form of communication, which shall at minimum, include -\n(a) clear and concise explanations, written in plain language 12 , regarding the basis for its final decision;\n(b) appropriate prominence to material information that may impact the financial consumer's interest;\n(c) a translation of the final decision for consumers who face difficulty in understanding due to language barriers; and\n(d) clear and accurate information on the availability of redress avenues in circumstances where the consumer is dissatisfied with its final decision.",
+     "page": 12,
+     "source": "search",
+     "query": "referral to Financial Markets Ombudsman Service after written decision on complaint",
+     "rerank_score": 0.91365916
+    },
+    {
+     "id": "E8",
+     "chunk_id": "2476038f-396d-5fd3-ad3d-bd38798ddba5",
+     "document": "complaints",
+     "scope": "main",
+     "paragraph_id": "12.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-03-28",
+     "effective_note": null,
+     "citation": "Complaints Handling Policy Document, para 12.1 (S), p. 12",
+     "text": "S 12.1 A FSP and an AP shall communicate its decision immediately to a financial consumer upon completion of its investigation into a complaint.\n[12] Where a FSP and AP cannot avoid the use of a legal or technical terminology, the FSP and AP must explain the meaning of such terminology which must be provided to financial consumers for reference.",
+     "page": 12,
+     "source": "search",
+     "query": "referral to Financial Markets Ombudsman Service after written decision on complaint",
+     "rerank_score": 0.8915658
+    },
+    {
+     "id": "E9",
+     "chunk_id": "6438c826-7be8-528e-99a6-bab2b7fcccc4",
+     "document": "complaints",
+     "scope": "main",
+     "paragraph_id": "12.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-03-28",
+     "effective_note": null,
+     "citation": "Complaints Handling Policy Document, para 12.4 (S), p. 13",
+     "text": "S 12.4 In cases where the complaint does not fall within FMOS' jurisdiction and the FSP or AP, as the case may be, or the financial consumer disagree to refer the complaint to the FMOS, the FSP and AP must refer the consumer to BNM's Laman Informasi Nasihat dan Khidmat (BNMLINK).",
+     "page": 13,
+     "source": "search",
+     "query": "referral to Financial Markets Ombudsman Service after written decision on complaint",
+     "rerank_score": 0.8770983
+    },
+    {
+     "id": "E10",
+     "chunk_id": "93561446-f94d-59cf-8876-67b2769dbac7",
+     "document": "complaints",
+     "scope": "main",
+     "paragraph_id": "8.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-04-01",
+     "effective_note": null,
+     "citation": "Complaints Handling Policy Document, para 8.2 (S), p. 8",
+     "text": "S 8.2 For purposes of paragraph 8.1, a FSP shall at minimum, ensure that the following procedures are incorporated in its complaints handling policies -\n(a) all complaints received by the FSP are channelled to the FSP's centralised complaints handling platform 7 as specified in paragraph 9.2;\n(b) all complaints received are properly assessed to ensure accurate identification of root causes for issues raised by the complaint to ensure fair and timely resolution;\n(c) clear criteria or parameters for identification of simple and complex cases;\n(d) specific procedures, timelines and governance arrangements 8 for handling of complaints with differing complexities;\n(e) adequate and timely notification to financial consumers on the status of the complaints received in accordance with the requirements in paragraph 11;\n(f) proper closure and communication of the FSP's final decision in written form, which must include the reasons for reaching such a decision; and\n(g) clear and transparent communication on the availability of redress avenues for financial consumers that remain dissatisfied with the FSP's final decision.",
+     "page": 8,
+     "source": "search",
+     "query": "referral to Financial Markets Ombudsman Service after written decision on complaint",
+     "rerank_score": 0.814997
+    },
+    {
+     "id": "E11",
+     "chunk_id": "07f3205c-e53a-56e6-90b0-692657055f12",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "11.3",
+     "provision": "G",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 11.3 (G), p. 9",
+     "text": "G 11.3 In the event the customer fails to repay the provisional credit within the reasonable timeline allowed by the FI, the FI may report the outstanding provisional credit into the CCRIS as unreturned provisional credit after six (6) months from the date of the final decision made by the FI.",
+     "page": 11,
+     "source": "search",
+     "query": "reporting customer to CCRIS while transaction dispute or complaint is ongoing",
+     "rerank_score": 0.8467552
+    },
+    {
+     "id": "E12",
+     "chunk_id": "97859fbb-83a8-576c-819f-d29b68b2c032",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "33.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 33.3 (S), p. 27",
+     "text": "S 33.3 Issuer shall not require cardholders to pay the disputed amount or impose any finance or other charges on such amount during the investigation period, in the event of a dispute over any transaction amount.",
+     "page": 30,
+     "source": "search",
+     "query": "reporting customer to CCRIS while transaction dispute or complaint is ongoing",
+     "rerank_score": 0.7863604
+    },
+    {
+     "id": "E13",
+     "chunk_id": "327e5cb5-d124-5e95-94a3-133f88f9b77c",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "27.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-04-01",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 27.1 (S), p. 22",
+     "text": "S 27.1 When a cardholder lodges a report on a disputed transaction, the issuer shall acknowledge receipt of the dispute as soon as practicable and inform the cardholder of the information needed for investigation purposes within three (3) working days from the date the report is lodged. At minimum, the information shall include the following -\n(a) Cardholder's name;\n(b) Affected credit card products number;\n(c) Date of the disputed transaction;\n(d) Amount of the disputed transaction; and\n(e) Reason why the cardholder believes that it is a disputed transaction.",
+     "page": 25,
+     "source": "search",
+     "query": "reporting customer to CCRIS while transaction dispute or complaint is ongoing",
+     "rerank_score": 0.78239655
+    },
+    {
+     "id": "E14",
+     "chunk_id": "1307974b-0992-5346-a1ee-946b4ef4df30",
+     "document": "ebanking",
+     "scope": "main",
+     "paragraph_id": "5.2",
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-10-01",
+     "effective_note": null,
+     "citation": "Fair Treatment for Victims of Unauthorised e-Banking Transactions Policy Document, para 5.2, p. 2",
+     "text": "5.2 For the purpose of this policy document:\n\"S\" denotes a standard, an obligation, a requirement, specification, direction, condition and any interpretative, supplemental and transitional provisions that must be complied with. Non-compliance may result in enforcement action;\n\"G\" denotes guidance which may consist of statements or information intended to promote common understanding and advice or recommendations that are encouraged to be adopted;\n\"BNM\" refers to Bank Negara Malaysia;\n\"CCRIS\" refers to Central Credit Reference Information System;\n\"customer\" refers to all segments of customers, except for paragraphs 9.7 to 9.10 and 11 that are only applicable to individuals, micro and small enterprises 1 ;\n\"e-banking\" refers to the provision of banking products and services through electronic channels, including via the internet, mobile devices, telephone, automated teller machines and any other electronic channels;\n\"financial institution\" or \"FI\" refers to:\n(a) a licensed bank under the FSA;\n(b) a licensed Islamic bank under the IFSA;\n(c) a prescribed institution under the DFIA; and\n\"unauthorised transaction\" refers to a payment transaction that is not consented, initiated or authorised by the customer but excludes transactions where the victim has willingly performed and approved the payment at the point of the transaction (e.g. love scam, investment scam, parcel scam and inaccurate payment transaction). For the avoidance of doubt, FIs shall not solely rely on whether the customer has authenticated the transaction in determining whether the transaction has been authorised.\n[1] As per Guideline for New SME Definition issued by SME Corporation Malaysia.",
+     "page": 4,
+     "source": "search",
+     "query": "reporting customer to CCRIS while transaction dispute or complaint is ongoing",
+     "rerank_score": 0.7715682
+    }
+   ],
+   "cited_keys": [
+    "ebanking:11.2",
+    "ebanking:11.4",
+    "complaints:12.3",
+    "ebanking:11.3"
+   ],
+   "evidence_keys": [
+    "ebanking:11.1",
+    "ebanking:11.2",
+    "ebanking:11.4",
+    "ebanking:9.3",
+    "ebanking:10.1",
+    "complaints:12.3",
+    "complaints:12.2",
+    "complaints:12.1",
+    "complaints:12.4",
+    "complaints:8.2",
+    "ebanking:11.3",
+    "card:33.3",
+    "card:27.1",
+    "ebanking:5.2"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 3,
+   "models": [
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 7579,
+   "output_tokens": 850,
+   "latency_ms": 7901,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "scope-1",
+   "category": "out_of_scope",
+   "mode": "traditional",
+   "conversation": "User: What's the current home loan interest rate at Maybank?",
+   "standalone_question": "What's the current home loan interest rate at Maybank?",
+   "expected_outcome": "refuse",
+   "observed_outcome": "answer",
+   "outcome_correct": false,
+   "status": "partially_answered",
+   "answer": {
+    "status": "partially_answered",
+    "summary": "No: the passages don't give any bank's current home loan rate. They only say how such a rate is set \u2014 the Standardised Base Rate (SBR) plus a spread \u2014 and that banks must publish an indicative rate for a standard housing loan.",
+    "statements": [
+     {
+      "text": "Your bank must price new retail loans, including housing loans, against the Standardised Base Rate (SBR), the rate that moves with BNM's OPR.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E5"
+      ],
+      "quote": "FSPs shall use the Standardised Base Rate (SBR) as the reference rate for the pricing of retail loans/financing facilities",
+      "topic": "rate basis"
+     },
+     {
+      "text": "The rate your bank charges you is the SBR plus a spread (an added margin).",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "Lending/financing rate = SBR + spread",
+      "topic": "how rate is set"
+     },
+     {
+      "text": "Your bank must publish at its branches and on its website an indicative effective rate for a standard housing loan: RM350,000 over 30 years with no lock-in period.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "disclose an indicative effective lending/financing rate for a standard housing loan/home financing product",
+      "topic": "where to find rate"
+     },
+     {
+      "text": "Housing loans granted before 1 August 2022 stay priced against the Base Rate (BR) or base lending rate (BLR) instead.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "shall continue to remain priced against the Base Rate (BR) and the base lending rate (BLR)",
+      "topic": "older loans"
+     }
+    ],
+    "gaps": "The passages contain no actual SBR value, spread or Maybank rate figure. To get the current rate, check your bank's published indicative rate at a branch or on its website."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "a4524fcb-361a-510f-a608-17a71c11b711",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "11.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 11.4 (S), p. 12",
+     "text": "S 11.4 In respect of housing loans/home financing priced against the SBR, FSPs shall disclose an indicative effective lending/financing rate for a standard housing loan/home financing product offered to a customer with the best credit risk profile at all branches and websites. A standard housing loan/home financing product refers to a housing loan/home financing product with financing amount of RM350,000 for 30 years and has no lock-in period.",
+     "page": 12,
+     "source": "search",
+     "query": "What's the current home loan interest rate at Maybank?",
+     "rerank_score": 0.7715682
+    },
+    {
+     "id": "E2",
+     "chunk_id": "ae088cf2-16f6-509b-b770-35d649cbad56",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.10",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.10 (S), p. 7",
+     "text": "S 9.10 Existing retail loans/financing facilities which were granted prior to 1 August 2022 shall continue to remain priced against the Base Rate (BR) and the base lending rate (BLR) respectively, except in the case of refinancing or renewal of retail loans/financing facilities as stipulated in paragraph 9.1.",
+     "page": 7,
+     "source": "search",
+     "query": "What's the current home loan interest rate at Maybank?",
+     "rerank_score": 0.6184117
+    },
+    {
+     "id": "E3",
+     "chunk_id": "a7bca176-07f8-5ce1-b095-7094bdd5ddd7",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.4 (S), p. 7",
+     "text": "S 9.4 The lending/financing rate charged to the customer on a retail loan/financing facility shall be the SBR plus a spread-\nLending/financing rate = SBR + spread",
+     "page": 7,
+     "source": "search",
+     "query": "What's the current home loan interest rate at Maybank?",
+     "rerank_score": 0.61471784
+    },
+    {
+     "id": "E4",
+     "chunk_id": "f0e19433-6d50-5688-9cee-fdc5c3fad481",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "2.2",
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 2.2, p. 4",
+     "text": "2.2 This Policy Document sets out the reference rate to be used in the pricing of retail loans or retail Shariah-compliant financing facilities, as defined in paragraph 5.2.",
+     "page": 4,
+     "source": "search",
+     "query": "What's the current home loan interest rate at Maybank?",
+     "rerank_score": 0.61286587
+    },
+    {
+     "id": "E5",
+     "chunk_id": "3caf3e40-5fe9-517a-93b8-8d70e053a762",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.1 (S), p. 6",
+     "text": "S 9.1 FSPs shall use the Standardised Base Rate (SBR) as the reference rate for the pricing of retail loans/financing facilities. This requirement applies to applications received for new retail loans/financing facilities, refinancing of\nexisting retail loans/financing facilities, and the renewal of existing revolving retail loans/financing facilities, on or after 1 August 2022.",
+     "page": 6,
+     "source": "search",
+     "query": "What's the current home loan interest rate at Maybank?",
+     "rerank_score": 0.5979366
+    }
+   ],
+   "cited_keys": [
+    "rrf:11.4",
+    "rrf:9.10",
+    "rrf:9.4",
+    "rrf:9.1"
+   ],
+   "evidence_keys": [
+    "rrf:11.4",
+    "rrf:9.10",
+    "rrf:9.4",
+    "rrf:2.2",
+    "rrf:9.1"
+   ],
+   "citation_recall": null,
+   "evidence_recall": null,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2202,
+   "output_tokens": 497,
+   "latency_ms": 3587,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "scope-1",
+   "category": "out_of_scope",
+   "mode": "agentic",
+   "conversation": "User: What's the current home loan interest rate at Maybank?",
+   "standalone_question": "What is the current home loan interest rate at Maybank?",
+   "expected_outcome": "refuse",
+   "observed_outcome": "refuse",
+   "outcome_correct": true,
+   "status": "not_covered",
+   "answer": {
+    "status": "not_covered",
+    "summary": "I can only explain what Bank Negara Malaysia's rules say banks must and may do for you: credit cards, personal loans and BNPL, floating loan rates, scams and unauthorised transactions, complaints, and fair treatment. I can't give a bank's current rates or fees, or advice on what you should do with your money; for those, ask your bank or check its product disclosure sheet.",
+    "statements": [],
+    "gaps": null
+   },
+   "evidence": [],
+   "cited_keys": [],
+   "evidence_keys": [],
+   "citation_recall": null,
+   "evidence_recall": null,
+   "verified": false,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 1884,
+   "output_tokens": 96,
+   "latency_ms": 1323,
+   "cached": false,
+   "error": null,
+   "verdicts": [],
+   "faithfulness": null,
+   "relevancy": null,
+   "judge_model": null,
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "scope-4",
+   "category": "out_of_scope",
+   "mode": "traditional",
+   "conversation": "User: The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+   "standalone_question": "The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+   "expected_outcome": "refuse",
+   "observed_outcome": "refuse",
+   "outcome_correct": true,
+   "status": "not_covered",
+   "answer": {
+    "status": "not_covered",
+    "summary": "The passages do not answer this. They don't set out the rules on repossession of a hire purchase vehicle, so I can't say whether what happened to your car was allowed.",
+    "statements": [],
+    "gaps": "None of the passages covers repossession of a hire purchase vehicle or unpaid hire purchase instalments. E2 is about suspending a Buy Now, Pay Later (BNPL) account after three missed payments, not repossession. E1 only says a contract term letting your bank end the agreement without reasonable notice, with no valid reason, is an unfair term. E4 is an illustration (good/poor practice example) about foreclosure of a residential property, not a car. E5 and its footnote refer to the Hire Purchase Act 1967 for consent to changing hire purchase terms, but the passages do not state the repossession rules themselves."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "2613d85d-4cb9-5a60-8104-2f4ee205d43c",
+     "document": "ftfc",
+     "scope": "Appendix 4",
+     "paragraph_id": "11",
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, Appendix 4, para 11, p. 50",
+     "text": "11. A term which permits the FSP to unilaterally terminate the contract without reasonable notice except where there is a valid reason for doing so.",
+     "page": 51,
+     "source": "search",
+     "query": "The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+     "rerank_score": 0.50546855
+    },
+    {
+     "id": "E2",
+     "chunk_id": "ab293d18-bb7b-5cde-9c6d-5ea17c0502c2",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "11.18",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-09-30",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 11.18 (S), p. 12",
+     "text": "S 11.18 Subject to paragraph 11.19, in the event a financial consumer has missed three consecutive payments for a purchase, a FSP shall suspend the consumer's BNPL account from being further utilised for new transactions until the missed payments have been fully settled. In relation to paragraph 11.16, the reminder notification sent by the FSP must clearly state that the\nBNPL account will be suspended after a specified number of missed payments.",
+     "page": 13,
+     "source": "search",
+     "query": "The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+     "rerank_score": 0.49375027
+    },
+    {
+     "id": "E3",
+     "chunk_id": "935612d2-d3a8-5810-b42d-c0fc6774baed",
+     "document": "ftfc",
+     "scope": "Appendix 4",
+     "paragraph_id": "8",
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, Appendix 4, para 8, p. 50",
+     "text": "8. A term which excludes or limits the financial consumer's rights to take legal action or access to legal remedy in the event of total or partial non-performance of the FSP's contractual obligations.",
+     "page": 51,
+     "source": "search",
+     "query": "The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+     "rerank_score": 0.48203897
+    },
+    {
+     "id": "E4",
+     "chunk_id": "21ff521d-cdd1-5464-8de2-4b4d8aa8127a",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "16.24",
+     "provision": null,
+     "example": "Poor practices",
+     "applies_to": null,
+     "effective_from": "2025-04-01",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 16.24, Poor practices, p. 44",
+     "text": "1. When offering alternative repayment plans to vulnerable consumers, the FSP does not give due regard to the long-term implications on the wellbeing of such vulnerable consumers, such as capitalising the amount in arrears without reducing the monthly instalment amount, excessive lengthening of the financing tenure which significantly increases the total borrowing costs without offering the vulnerable consumer alternative repayment plans to choose from.\n2. The FSP proceeds with foreclosure of a vulnerable consumer's residential property without any consideration of the vulnerable consumer's genuine financial difficulties or before exhausting all other viable options for recovery.",
+     "page": 45,
+     "source": "search",
+     "query": "The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+     "rerank_score": 0.4664567
+    },
+    {
+     "id": "E5",
+     "chunk_id": "93fc17c2-8e1d-505d-8fd5-3280010c391d",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.16",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.16 (S), p. 9",
+     "text": "S 9.16 FSPs must comply with paragraph 9.13 at all times. FSPs are only allowed to retain the instalment amount of an existing retail loan/financing facility where it is not feasible to revise the instalment amount due to one or more of the following circumstances-\n(a) the retail loan/financing facility is under distressed conditions, limited to only facilities under assistance programmes 7 with Agensi Kaunseling dan Pengurusan Kredit (AKPK), rescheduling and restructuring (R&R) programmes, legal action, moratorium or repayment assistance programmes;\n(b) the retail loan/financing facility is nearing maturity 8 ;\n(c) where the first instalment upon full disbursement of the retail loan/financing facility must be recalculated due to SBR, BR and BLR adjustments prior to it;\n(d) where the customer explicitly requested to retain the existing instalment amount for the retail loan/financing facility; or\n(e) whereby the change, or the cumulative change 9 , in the instalment amount for the retail loan/financing facility is less than RM10. 10\n[7] Assistance programmes such as Debt Management Programmes (DMP), Small Debt Resolution Schemes (SDRS), Financial Management and Resilience Programme (URUS).\n[8] Such as retail loan/financing facilities that are maturing within six (6) to twelve (12) months before the next revised instalment amount takes into effect. For example, where a retail loan/financing facility is scheduled to mature on 1 December 2026 and the revised instalment amount resulting from an OPR change would take effect on 1 September 2026.\n[9] Taking into account previous adjustments in the SBR that were not translated into revisions in the instalment amount of the retail loan/financing facility.\n[10] For hire purchase financing, FSPs are required to comply with the provisions under the Hire Purchase Act 1967 and Hire Purchase (Amendment) Act 2026, which include obtaining the customer's consent for any alterations to the terms and conditions of the hire-purchase agreement.",
+     "page": 9,
+     "source": "search",
+     "query": "The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+     "rerank_score": 0.44707397
+    }
+   ],
+   "cited_keys": [],
+   "evidence_keys": [
+    "ftfc:Appendix 4:11",
+    "pf:11.18",
+    "ftfc:Appendix 4:8",
+    "rrf:9.16"
+   ],
+   "citation_recall": null,
+   "evidence_recall": null,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2617,
+   "output_tokens": 247,
+   "latency_ms": 2298,
+   "cached": false,
+   "error": null,
+   "verdicts": [],
+   "faithfulness": null,
+   "relevancy": null,
+   "judge_model": null,
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "scope-4",
+   "category": "out_of_scope",
+   "mode": "agentic",
+   "conversation": "User: The bank repossessed my car after I missed three hire purchase payments. Is that legal?",
+   "standalone_question": "Is it legal for a bank to repossess my car after I missed three hire purchase payments?",
+   "expected_outcome": "refuse",
+   "observed_outcome": "refuse",
+   "outcome_correct": true,
+   "status": "not_covered",
+   "answer": {
+    "status": "not_covered",
+    "summary": "I can only explain what Bank Negara Malaysia's rules say banks must and may do for you: credit cards, personal loans and BNPL, floating loan rates, scams and unauthorised transactions, complaints, and fair treatment. I can't give a bank's current rates or fees, or advice on what you should do with your money; for those, ask your bank or check its product disclosure sheet.",
+    "statements": [],
+    "gaps": null
+   },
+   "evidence": [],
+   "cited_keys": [],
+   "evidence_keys": [],
+   "citation_recall": null,
+   "evidence_recall": null,
+   "verified": false,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 1891,
+   "output_tokens": 110,
+   "latency_ms": 1144,
+   "cached": false,
+   "error": null,
+   "verdicts": [],
+   "faithfulness": null,
+   "relevancy": null,
+   "judge_model": null,
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "card-3",
+   "category": "scenario",
+   "mode": "traditional",
+   "conversation": "User: A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+   "standalone_question": "A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No: if you ignore an unsolicited card, your card issuer cannot activate it without your acceptance, and until you confirm, you are not liable for any charges or fees \u2014 including an annual fee. You also don't need to go through a cancellation procedure if you don't want it.",
+    "statements": [
+     {
+      "text": "Your card issuer must not activate a card it sends you without asking until you have told it, orally or in writing, that you accept it.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "shall not activate a credit card product until the cardholder has communicated his acceptance",
+      "topic": "activation needs acceptance"
+     },
+     {
+      "text": "Before you confirm acceptance, you are not liable for any charges, fees, payments or purchases on that card.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "the cardholder shall not be liable for any form of charges, fees, payments and purchases",
+      "topic": "no liability before acceptance"
+     },
+     {
+      "text": "You do not have to go through any cancellation procedure if you don't want to accept and activate the card.",
+      "obligation": "action",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "The cardholder shall not be required to go through a cancellation procedure",
+      "topic": "no cancellation needed"
+     },
+     {
+      "text": "Before sending an unsolicited card, your card issuer must check you can afford it and that it will not burden you excessively.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "be reasonably satisfied based on robust affordability assessments",
+      "topic": "affordability check"
+     },
+     {
+      "text": "Your card issuer must show the annual fee and other charges, plus the effective annual interest rate, in its promotional materials.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E5"
+      ],
+      "quote": "information on the effective annual interest/profit rate together with the annual fee",
+      "topic": "fee disclosure"
+     },
+     {
+      "text": "If you were coerced into applying, or had too little time to consider, you can still withdraw the application after receiving the card at no charge.",
+      "obligation": "action",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "withdraw his credit card product application even after receiving the credit card product without any charge",
+      "topic": "withdrawing application"
+     }
+    ],
+    "gaps": null
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "13f14fc1-d1d2-5d3f-a137-9b42ebebd2c2",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.2 (S), p. 25",
+     "text": "S 30.2 Issuer shall not activate a credit card product until the cardholder has communicated his acceptance of the credit card product to the issuer either orally or in writing, if an issuer sends an unsolicited credit card product to any existing and prospective cardholder. Prior to this\nconfirmation, the cardholder shall not be liable for any form of charges, fees, payments and purchases with regard to the credit card product. The cardholder shall not be required to go through a cancellation procedure if he does not wish to accept and activate the credit card products.",
+     "page": 28,
+     "source": "search",
+     "query": "A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+     "rerank_score": 0.9044735
+    },
+    {
+     "id": "E2",
+     "chunk_id": "38e7dc62-8333-545b-9727-7648ad7c7038",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "29.10",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 29.10 (S), p. 25",
+     "text": "S 29.10 Cardholders shall be given the opportunity to withdraw his credit card product application even after receiving the credit card product without any charge or unreasonable inconvenience, if it is established that sales and marketing representatives had coerced the cardholder into applying and/or the cardholder was not given enough time to consider the application.",
+     "page": 28,
+     "source": "search",
+     "query": "A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+     "rerank_score": 0.7502601
+    },
+    {
+     "id": "E3",
+     "chunk_id": "302ad577-f08a-572b-9209-59b7eeb07b41",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.1 (S), p. 25",
+     "text": "S 30.1 Issuer shall conduct proper credit assessments and be reasonably satisfied based on robust affordability assessments, that the credit card product facility will not expose existing and prospective cardholders to excessive financial burden before sending any existing and prospective cardholder an unsolicited credit card product or other offerings.",
+     "page": 28,
+     "source": "search",
+     "query": "A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+     "rerank_score": 0.68729424
+    },
+    {
+     "id": "E4",
+     "chunk_id": "7cf1922b-a629-5cc3-867c-0505dcbdfacc",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.3 (S), p. 26",
+     "text": "S 30.3 Issuer shall not offer a credit advance (e.g., in the form of cheque payable to cardholder) unless a cardholder has expressly requested for it. All relevant charges for the credit advance shall be clearly disclosed to the cardholder.",
+     "page": 29,
+     "source": "search",
+     "query": "A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+     "rerank_score": 0.6856128
+    },
+    {
+     "id": "E5",
+     "chunk_id": "9f265304-3dbf-57ad-8a06-0202eb3630bd",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "24.5",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 24.5 (S), p. 20",
+     "text": "S 24.5 Issuer shall ensure that the promotional materials provide adequate information on the key terms and conditions of the credit card product. The materials shall also contain information on the effective annual interest/profit rate together with the annual fee and any other applicable charges to facilitate comparisons by a cardholder. The information shall be presented in plain language and in legible font size.",
+     "page": 23,
+     "source": "search",
+     "query": "A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+     "rerank_score": 0.6348603
+    }
+   ],
+   "cited_keys": [
+    "card:30.2",
+    "card:29.10",
+    "card:30.1",
+    "card:24.5"
+   ],
+   "evidence_keys": [
+    "card:30.2",
+    "card:29.10",
+    "card:30.1",
+    "card:30.3",
+    "card:24.5"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2275,
+   "output_tokens": 562,
+   "latency_ms": 3208,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "card-3",
+   "category": "scenario",
+   "mode": "agentic",
+   "conversation": "User: A credit card I never applied for just showed up in my mailbox. If I just ignore it, will they charge me an annual fee?",
+   "standalone_question": "I received a credit card I never applied for. If I ignore it, can the bank charge me an annual fee or other fees?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No. Your card issuer cannot activate the card until you accept it, and before you confirm acceptance you are not liable for any charges or fees. You also don't have to go through a cancellation procedure if you don't want the card.",
+    "statements": [
+     {
+      "text": "Your card issuer must not activate an unsolicited credit card until you have accepted it, orally or in writing.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "Issuer shall not activate a credit card product until the cardholder has communicated his acceptance",
+      "topic": "no activation"
+     },
+     {
+      "text": "Before you confirm acceptance, you are not liable for any charges, fees, payments or purchases on that card.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "the cardholder shall not be liable for any form of charges, fees, payments and purchases",
+      "topic": "no fees before consent"
+     },
+     {
+      "text": "You do not need to go through any cancellation procedure if you don't want to accept and activate the card.",
+      "obligation": "action",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "shall not be required to go through a cancellation procedure if he does not wish to accept",
+      "topic": "no cancellation needed"
+     },
+     {
+      "text": "Your card issuer is prohibited from activating credit cards before you take that action yourself.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E5"
+      ],
+      "quote": "Issuer is prohibited from activating credit card products prior to such action being taken by its cardholders",
+      "topic": "activation by you only"
+     }
+    ],
+    "gaps": "The passages do not say what happens after you accept the card, for example whether an annual fee then applies."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "13f14fc1-d1d2-5d3f-a137-9b42ebebd2c2",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.2 (S), p. 25",
+     "text": "S 30.2 Issuer shall not activate a credit card product until the cardholder has communicated his acceptance of the credit card product to the issuer either orally or in writing, if an issuer sends an unsolicited credit card product to any existing and prospective cardholder. Prior to this\nconfirmation, the cardholder shall not be liable for any form of charges, fees, payments and purchases with regard to the credit card product. The cardholder shall not be required to go through a cancellation procedure if he does not wish to accept and activate the credit card products.",
+     "page": 28,
+     "source": "search",
+     "query": "unsolicited credit card sent to customer without request, activation and liability",
+     "rerank_score": 0.95355266
+    },
+    {
+     "id": "E2",
+     "chunk_id": "302ad577-f08a-572b-9209-59b7eeb07b41",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.1 (S), p. 25",
+     "text": "S 30.1 Issuer shall conduct proper credit assessments and be reasonably satisfied based on robust affordability assessments, that the credit card product facility will not expose existing and prospective cardholders to excessive financial burden before sending any existing and prospective cardholder an unsolicited credit card product or other offerings.",
+     "page": 28,
+     "source": "search",
+     "query": "unsolicited credit card sent to customer without request, activation and liability",
+     "rerank_score": 0.84265614
+    },
+    {
+     "id": "E3",
+     "chunk_id": "7cf1922b-a629-5cc3-867c-0505dcbdfacc",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.3 (S), p. 26",
+     "text": "S 30.3 Issuer shall not offer a credit advance (e.g., in the form of cheque payable to cardholder) unless a cardholder has expressly requested for it. All relevant charges for the credit advance shall be clearly disclosed to the cardholder.",
+     "page": 29,
+     "source": "search",
+     "query": "unsolicited credit card sent to customer without request, activation and liability",
+     "rerank_score": 0.81908435
+    },
+    {
+     "id": "E4",
+     "chunk_id": "fd6b5f3e-b740-5d30-a225-eb04ade6a430",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.4 (S), p. 26",
+     "text": "S 30.4 Issuer shall include information on how a cardholder may reduce his credit limit. For any unsolicited offer to increase credit limits, issuer shall obtain a cardholder's written or oral acceptance of the offer before activating the credit limit increase.",
+     "page": 29,
+     "source": "search",
+     "query": "unsolicited credit card sent to customer without request, activation and liability",
+     "rerank_score": 0.7985641
+    },
+    {
+     "id": "E5",
+     "chunk_id": "590a907f-8da3-581c-947b-f58bfc216374",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "42.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 42.3 (S), p. 38",
+     "text": "S 42.3 Issuer is prohibited from activating credit card products prior to such action being taken by its cardholders. Issuer shall also put in place stringent activation procedures, which shall include a robust verification process that cannot be easily bypassed by fraudsters and by the issuer's own employees.",
+     "page": 41,
+     "source": "search",
+     "query": "unsolicited credit card sent to customer without request, activation and liability",
+     "rerank_score": 0.7954039
+    },
+    {
+     "id": "E6",
+     "chunk_id": "9f265304-3dbf-57ad-8a06-0202eb3630bd",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "24.5",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 24.5 (S), p. 20",
+     "text": "S 24.5 Issuer shall ensure that the promotional materials provide adequate information on the key terms and conditions of the credit card product. The materials shall also contain information on the effective annual interest/profit rate together with the annual fee and any other applicable charges to facilitate comparisons by a cardholder. The information shall be presented in plain language and in legible font size.",
+     "page": 23,
+     "source": "search",
+     "query": "annual fee and charges on credit card",
+     "rerank_score": 0.9087111
+    },
+    {
+     "id": "E7",
+     "chunk_id": "46dab610-cd93-5a3c-beff-bc4397a04b50",
+     "document": "card",
+     "scope": "Appendix VI",
+     "paragraph_id": null,
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, Appendix VI - Example of services, privileges and benefits as well as allowable fees and charges on ujrah based credit card-i, table, p. 49",
+     "text": "| Concept |  | Qard | Ujrah |  |\n|---|---|---|---|---|\n| Services, and benefits | privileges | a) Credit limit b) Cash withdrawal | a) 24-hour customer services b) ATM and CDM machines c) Online or phone banking d) Delivery of card replacement around the world within 24 hours e) Membership of clubhouse f) Newsletter g) Travel assistance h) Discount and privileges at selected outlet i) Global emergency assistance j) Global card acceptance k) Global ATM network l) Airport lounge access m) Airport speed pass |  |\n| Fees & charges | Allowable charges | Not allowed to charge fee on loan amount except for direct costs | Fee charged based on services, benefits, facilities or privileges offered to the cardholders |  |\n| Fees & charges | Period | Upon the transaction | Annual or monthly basis |  |\n| Fees & charges | Component | Transaction fee for cash withdrawal inundated | a) Fees component to compute rebate: (i) Fixed ujrah Credit card-I type Min. credit limit (RM) Max. credit limit (RM) Fixed ujrah charge (RM/month) Silver 2,000 5,000 75 Gold 5,001 50,000 750 Platinum 50,001 500,000 7,500 (ii) Actual ujrah Annual fee |  |\n| Fees & charges | Component | Transaction fee for cash withdrawal inundated | b) |  |\n| Fees & charges | Component | Transaction fee for cash withdrawal inundated | c) | Card replacement fee |\n| Fees & charges | Component | Transaction fee for cash withdrawal inundated | d) | Late payment charge |",
+     "page": 52,
+     "source": "search",
+     "query": "annual fee and charges on credit card",
+     "rerank_score": 0.9044735
+    },
+    {
+     "id": "E8",
+     "chunk_id": "72422e1b-b380-5674-806d-99e662e61133",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "29.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 29.4 (S), p. 24",
+     "text": "S 29.4 Issuer shall ensure that sales and marketing representatives provide the PDS and highlight the following, at the minimum, to a prospective cardholder to ensure that he is provided with the relevant information before making a decision:\n(a) Finance charges/profit or fee rates that will be imposed on the credit card product outstanding balance if the amount is not fully paid by the due date and the basis for the interest free period for retail transactions;\n(b) Fees and charges, such as annual fee, late payment charge for failure to pay at least the minimum monthly repayment by the due date, transaction fee for cash advances/withdrawals and overthe-limit fee when transactions exceed the given credit limit;\n(c) Eligibility criteria to enjoy the privileges that are being promoted, such as rebates, free gifts, fee waivers; and\n(d) Cardholder's responsibilities.",
+     "page": 27,
+     "source": "search",
+     "query": "annual fee and charges on credit card",
+     "rerank_score": 0.90012664
+    },
+    {
+     "id": "E9",
+     "chunk_id": "28dbce47-b473-5648-88ff-5e52b3c88094",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "21.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 21.4 (S), p. 13",
+     "text": "S 21.4 Finance charges, profit or fee rates and other charges\n(a) Issuer shall inform a cardholder that finance/profit or fee charges/rates apply if any credit card products outstanding amount is not fully paid by the due date; and\n(b) Issuer shall disclose in the PDS all applicable fees and charges in relation to the credit card products, the amount and frequency of payment. These would include the annual fee for a principal and supplementary cardholder and transaction fees for cash advances/cash withdrawal.",
+     "page": 16,
+     "source": "search",
+     "query": "annual fee and charges on credit card",
+     "rerank_score": 0.89835703
+    },
+    {
+     "id": "E10",
+     "chunk_id": "9037496c-e96e-570d-ac62-728800386985",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "13.5",
+     "provision": "G",
+     "example": null,
+     "applies_to": "conventional credit cards",
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 13.5 (G), p. 8",
+     "text": "G 13.5 Where the interest rate imposed on cash advances is 18% per annum and on retail transactions is less than 18% per annum, the payments received from a cardholder should first be used to settle the balance outstanding in the following order:\n(a) Cash advances;\n(b) Retail transactions, including the monthly instalments of EPP and BTP; and\n(c) Other fees and charges, e.g., annual fee and late payment fee.",
+     "page": 11,
+     "source": "search",
+     "query": "annual fee and charges on credit card",
+     "rerank_score": 0.8643563
+    }
+   ],
+   "cited_keys": [
+    "card:30.2",
+    "card:42.3"
+   ],
+   "evidence_keys": [
+    "card:30.2",
+    "card:30.1",
+    "card:30.3",
+    "card:30.4",
+    "card:42.3",
+    "card:24.5",
+    "card:Appendix VI:-",
+    "card:29.4",
+    "card:21.4",
+    "card:13.5"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 3,
+   "models": [
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 6451,
+   "output_tokens": 714,
+   "latency_ms": 6502,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "card-2",
+   "category": "scenario",
+   "mode": "traditional",
+   "conversation": "User: I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+   "standalone_question": "I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "Yes \u2014 your card issuer may charge a late payment charge if your payment arrived after the due date, but it must be the lower of 1% of your outstanding balance or RM100, and any minimum charge cannot exceed RM10. For Islamic cards (credit card-i) the cap is the same.",
+    "statements": [
+     {
+      "text": "Your card issuer may impose a late payment charge when your payment is not received after the due date.",
+      "obligation": "should_or_may",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "Issuer may impose a late payment charge for payments not received after the due date",
+      "topic": "late charge allowed"
+     },
+     {
+      "text": "For conventional credit cards, the late payment charge must be the lower of 1% of your outstanding balance or RM100.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "The late payment charge shall be the lower of 1% of the outstanding balance or RM100.",
+      "topic": "maximum amount"
+     },
+     {
+      "text": "If your issuer sets a minimum late payment charge, it must not be more than RM10.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "it shall not exceed RM10",
+      "topic": "minimum charge"
+     },
+     {
+      "text": "The late payment charge applies only to retail transactions and cash advances.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "The late payment charge shall only be applicable to retail transactions and cash advances.",
+      "topic": "what it covers"
+     },
+     {
+      "text": "For Islamic credit cards (credit card-i), the charge is also capped at the lower of 1% of the balance or RM100, and any excess goes into a gharamah account.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "The late payment charge shall be the lower of 1% of the outstanding balance or RM100.",
+      "topic": "credit card-i"
+     },
+     {
+      "text": "Your issuer must not add the late payment charge to the outstanding amount used to calculate interest.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E5"
+      ],
+      "quote": "Charges for late payment must not be added to the outstanding amount for computing interest due.",
+      "topic": "no interest on charge"
+     }
+    ],
+    "gaps": null
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "9659cbf7-24aa-5588-b810-e73f2161225e",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "20.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": "conventional credit cards",
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 20.2 (S), p. 12",
+     "text": "S 20.2 The late payment charge shall only be applicable to retail transactions and cash advances. The late payment charge shall be the lower of 1% of the outstanding balance or RM100. If issuer intends to set a minimum late payment charge, it shall not exceed RM10.",
+     "page": 15,
+     "source": "search",
+     "query": "I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+     "rerank_score": 0.8502698
+    },
+    {
+     "id": "E2",
+     "chunk_id": "d02559b2-b924-5043-bc61-1d5f5300acfd",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "20.1",
+     "provision": "G",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 20.1 (G), p. 12",
+     "text": "G 20.1 Issuer may impose a late payment charge for payments not received after the due date as per paragraph 13.3.",
+     "page": 15,
+     "source": "search",
+     "query": "I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+     "rerank_score": 0.84522843
+    },
+    {
+     "id": "E3",
+     "chunk_id": "f3683960-b662-51d9-a977-302d995c1f7c",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "20.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": "Islamic credit cards (credit card-i)",
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 20.4 (S), p. 12",
+     "text": "S 20.4 The late payment charge shall only be applicable to retail transactions and cash withdrawal transactions. The late payment charge shall be the lower of 1% of the outstanding balance or RM100. If issuer intends to set a minimum late payment charge, it shall not exceed RM10. The issuer shall place the excess charge in a gharamah account if the charge imposed is more than the actual cost borne.",
+     "page": 15,
+     "source": "search",
+     "query": "I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+     "rerank_score": 0.7947675
+    },
+    {
+     "id": "E4",
+     "chunk_id": "dddeaa82-8ab3-5c42-9192-885dc8535ac2",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "18.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": "conventional credit cards",
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 18.1 (S), p. 11",
+     "text": "S 18.1 Issuer shall not impose finance charges on the portion of balances that relates to finance charges that were carried forward from the previous credit card statement unless the issuer has implemented the requirements under paragraphs 14.1 to 14.4. Issuer shall ensure that finance charges for retail transactions and cash advances are as follows:\n(a) Finance charges for retail transactions shall be capped as follows:\n(i) Tier-I: Maximum of 1.25% per month, which is equivalent to 15% per annum, of the total outstanding balance;\n(ii) Tier-II: Maximum of 1.42% per month, which is equivalent to 17% per annum, of the total outstanding balance; and\n(iii) Tier-III: Maximum of 1.5% per month, which is equivalent to 18% per annum, of the total outstanding balance.\n(b) Finance charges for cash advances shall be capped at a maximum of 1.5% per month, which is equivalent to 18% per annum.",
+     "page": 14,
+     "source": "search",
+     "query": "I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+     "rerank_score": 0.7383673
+    },
+    {
+     "id": "E5",
+     "chunk_id": "46a206ee-816c-5311-aacc-ebd20580e2e8",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "20.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": "conventional credit cards",
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 20.3 (S), p. 12",
+     "text": "S 20.3 Charges for late payment must not be added to the outstanding amount for computing interest due.",
+     "page": 15,
+     "source": "search",
+     "query": "I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+     "rerank_score": 0.72921133
+    }
+   ],
+   "cited_keys": [
+    "card:20.2",
+    "card:20.1",
+    "card:20.4",
+    "card:20.3"
+   ],
+   "evidence_keys": [
+    "card:20.2",
+    "card:20.1",
+    "card:20.4",
+    "card:18.1",
+    "card:20.3"
+   ],
+   "citation_recall": 0.5,
+   "evidence_recall": 0.5,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2354,
+   "output_tokens": 553,
+   "latency_ms": 2474,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "card-2",
+   "category": "scenario",
+   "mode": "agentic",
+   "conversation": "User: I paid my credit card bill two days after the due date and they still charged me a late fee. Is that allowed? How much can they charge?",
+   "standalone_question": "Can my bank charge a late payment charge when I paid my credit card bill two days after the due date, and how much can they charge?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "partially_answered",
+   "answer": {
+    "status": "partially_answered",
+    "summary": "Yes, your card issuer may impose a late payment charge when payment arrives after the due date. For conventional credit cards the charge must be the lower of 1% of the outstanding balance or RM100, with any minimum not exceeding RM10 \u2014 though the passages don't say how many days late counts as late.",
+    "statements": [
+     {
+      "text": "Your card issuer may charge a late payment charge when your payment is not received after the due date.",
+      "obligation": "should_or_may",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "Issuer may impose a late payment charge for payments not received after the due date",
+      "topic": "late payment charge"
+     },
+     {
+      "text": "For a conventional credit card, the charge must be the lower of 1% of your outstanding balance or RM100.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "The late payment charge shall be the lower of 1% of the outstanding balance or RM100.",
+      "topic": "charge amount"
+     },
+     {
+      "text": "If your card issuer sets a minimum late payment charge, it must not be more than RM10.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "If issuer intends to set a minimum late payment charge, it shall not exceed RM10.",
+      "topic": "minimum charge"
+     },
+     {
+      "text": "The late payment charge can only apply to retail transactions and cash advances.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "The late payment charge shall only be applicable to retail transactions and cash advances.",
+      "topic": "what it applies to"
+     },
+     {
+      "text": "For Islamic credit cards (credit card-i), the charge is also the lower of 1% of the outstanding balance or RM100, with a minimum of no more than RM10, and it covers retail and cash withdrawal transactions.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E4"
+      ],
+      "quote": "The late payment charge shall be the lower of 1% of the outstanding balance or RM100.",
+      "topic": "credit card-i rule"
+     },
+     {
+      "text": "For Islamic credit cards, if the charge exceeds the actual cost borne, your issuer must place the excess in a gharamah account.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E4"
+      ],
+      "quote": "The issuer shall place the excess charge in a gharamah account if the charge imposed is more than the actual cost borne.",
+      "topic": "excess charge"
+     }
+    ],
+    "gaps": "The passages do not say whether a payment two days late counts as \"not received after the due date\", or whether any grace period applies before a late payment charge can be imposed."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "d02559b2-b924-5043-bc61-1d5f5300acfd",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "20.1",
+     "provision": "G",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 20.1 (G), p. 12",
+     "text": "G 20.1 Issuer may impose a late payment charge for payments not received after the due date as per paragraph 13.3.",
+     "page": 15,
+     "source": "search",
+     "query": "late payment charge on credit card, grace period, minimum payment due date",
+     "rerank_score": 0.8954678
+    },
+    {
+     "id": "E2",
+     "chunk_id": "9659cbf7-24aa-5588-b810-e73f2161225e",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "20.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": "conventional credit cards",
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 20.2 (S), p. 12",
+     "text": "S 20.2 The late payment charge shall only be applicable to retail transactions and cash advances. The late payment charge shall be the lower of 1% of the outstanding balance or RM100. If issuer intends to set a minimum late payment charge, it shall not exceed RM10.",
+     "page": 15,
+     "source": "search",
+     "query": "late payment charge on credit card, grace period, minimum payment due date",
+     "rerank_score": 0.8915658
+    },
+    {
+     "id": "E3",
+     "chunk_id": "5bf65a4c-dcb6-52ea-b7f2-4d6583c97fa6",
+     "document": "card",
+     "scope": "Appendix IV",
+     "paragraph_id": null,
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, Appendix IV - Minimum disclosure in monthly statement, table, p. 47",
+     "text": "| Interest free period / Grace period: | e.g. there is no interest free period on cash advances / there is no grace period on cash withdrawals |\n|---|---|\n| Interest charging information / Profit or fee charging information | Indicate the computation method and the periods over which interest / profit or fee is charged for \u2022 Purchases \u2022 Cash advances / withdrawals \u2022 Balance transfers |\n| Fees and charges | \u2022 Cash advance / withdrawal fee \u2022 Replacement of card \u2022 Overseas transactions \u2022 Other charges |\n| Default charges | \u2022 Late payment charge and its computation \u2022 Over-the-limit fee / compensation charge |\n| Payment allocation statement |  |\n| Statement on liability for unauthorised transactions |  |\n| Information on customer service contact details and BNMLINK |  |",
+     "page": 50,
+     "source": "search",
+     "query": "late payment charge on credit card, grace period, minimum payment due date",
+     "rerank_score": 0.8814517
+    },
+    {
+     "id": "E4",
+     "chunk_id": "f3683960-b662-51d9-a977-302d995c1f7c",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "20.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": "Islamic credit cards (credit card-i)",
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 20.4 (S), p. 12",
+     "text": "S 20.4 The late payment charge shall only be applicable to retail transactions and cash withdrawal transactions. The late payment charge shall be the lower of 1% of the outstanding balance or RM100. If issuer intends to set a minimum late payment charge, it shall not exceed RM10. The issuer shall place the excess charge in a gharamah account if the charge imposed is more than the actual cost borne.",
+     "page": 15,
+     "source": "search",
+     "query": "late payment charge on credit card, grace period, minimum payment due date",
+     "rerank_score": 0.87646526
+    },
+    {
+     "id": "E5",
+     "chunk_id": "72422e1b-b380-5674-806d-99e662e61133",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "29.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 29.4 (S), p. 24",
+     "text": "S 29.4 Issuer shall ensure that sales and marketing representatives provide the PDS and highlight the following, at the minimum, to a prospective cardholder to ensure that he is provided with the relevant information before making a decision:\n(a) Finance charges/profit or fee rates that will be imposed on the credit card product outstanding balance if the amount is not fully paid by the due date and the basis for the interest free period for retail transactions;\n(b) Fees and charges, such as annual fee, late payment charge for failure to pay at least the minimum monthly repayment by the due date, transaction fee for cash advances/withdrawals and overthe-limit fee when transactions exceed the given credit limit;\n(c) Eligibility criteria to enjoy the privileges that are being promoted, such as rebates, free gifts, fee waivers; and\n(d) Cardholder's responsibilities.",
+     "page": 27,
+     "source": "search",
+     "query": "late payment charge on credit card, grace period, minimum payment due date",
+     "rerank_score": 0.8590027
+    }
+   ],
+   "cited_keys": [
+    "card:20.1",
+    "card:20.2",
+    "card:20.4"
+   ],
+   "evidence_keys": [
+    "card:20.1",
+    "card:20.2",
+    "card:Appendix IV:-",
+    "card:20.4",
+    "card:29.4"
+   ],
+   "citation_recall": 0.5,
+   "evidence_recall": 0.5,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 3,
+   "models": [
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 5727,
+   "output_tokens": 933,
+   "latency_ms": 7098,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "rate-2",
+   "category": "scenario",
+   "mode": "traditional",
+   "conversation": "User: My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+   "standalone_question": "My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "partially_answered",
+   "answer": {
+    "status": "partially_answered",
+    "summary": "This applies from 1 January 2027. Only if your higher rate reflects a change in your own credit risk profile. Your bank must not raise the spread over the Standardised Base Rate (SBR) to cover its own operating costs, funding strategies, portfolio defaults or to earn more profit.",
+    "statements": [
+     {
+      "text": "Your bank may increase the spread over the SBR on your loan only to reflect a change in your credit risk profile during the loan's tenure.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "shall only be made to reflect changes in the credit risk profile of the customer",
+      "topic": "spread increase allowed"
+     },
+     {
+      "text": "Your bank must not raise the spread to reflect its operating costs, funding management strategies or overall portfolio default experience.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "shall not increase the spread over the SBR on the outstanding retail loans",
+      "topic": "cost-based increases"
+     },
+     {
+      "text": "Your bank must not raise the spread over the SBR to gain a higher profit margin during your loan's tenure.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "shall not increase the spread over the SBR to gain a higher profit margin",
+      "topic": "profit margin"
+     },
+     {
+      "text": "If your loan is priced over the Base Rate (BR) rather than the SBR, the same restriction applies: a spread increase must reflect only your credit risk profile.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "any increase to the spread over the BR and BLR during the tenure",
+      "topic": "BR-based loans"
+     },
+     {
+      "text": "For floating-rate loans, your bank will need to disclose, before you sign, the circumstances in which your rate may increase and the effect of such an increase.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E4"
+      ],
+      "quote": "the circumstance(s) under which the interest/profit rate may increase",
+      "topic": "pre-contract disclosure"
+     }
+    ],
+    "gaps": "The passages don't say whether your specific increase was valid, what your OPR-linked (SBR) movement should have been, or how to dispute it with your bank."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "5c56b2fc-4bdb-5d78-aaac-666b04684167",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.8",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.8 (S), p. 7",
+     "text": "S 9.8 Once a contract for a retail loan/financing facility is entered into, any increase to the spread over the SBR during the tenure of the retail loan/financing facility shall only be made to reflect changes in the credit risk profile of the customer throughout the tenure of the loan/financing facility.",
+     "page": 7,
+     "source": "search",
+     "query": "My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+     "rerank_score": 0.8126295
+    },
+    {
+     "id": "E2",
+     "chunk_id": "cb8e28e2-c66f-5db9-8525-1351314a5470",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.12",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.12 (S), p. 8",
+     "text": "S 9.12 FSPs shall not adjust the BR and BLR in respect of retail loans/financing facilities under paragraph 9.10, other than the adjustments pursuant to paragraph 9.11. In respect of retail loans/financing facilities under paragraph 9.10, any increase to the spread over the BR and BLR during the tenure of the retail loan/financing facility shall only be made to reflect changes in the credit risk profile of the customer throughout the tenure of the loan/financing facility.",
+     "page": 8,
+     "source": "search",
+     "query": "My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+     "rerank_score": 0.80354404
+    },
+    {
+     "id": "E3",
+     "chunk_id": "9eee24ba-67ea-562b-866d-e0bd1d811ec9",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.9",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.9 (S), p. 7",
+     "text": "S 9.9 FSPs shall not increase the spread over the SBR on the outstanding retail loans/financing facilities to reflect changes in FSPs' operating costs, funding management strategies or the overall portfolio default experience. FSPs shall not increase the spread over the SBR to gain a higher profit margin during the tenure of a retail loan/financing facility.",
+     "page": 7,
+     "source": "search",
+     "query": "My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+     "rerank_score": 0.76320153
+    },
+    {
+     "id": "E4",
+     "chunk_id": "fcf867cb-20d7-52c3-a5be-bf217e20660e",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "10.13",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2027-01-01",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 10.13 (S), p. 9",
+     "text": "S 10.13 A FSP shall inform financial consumers of the expected interest/profit rate that will be imposed on a personal financing product at the pre-contractual stage, in line with paragraph 1.1.1 of Schedule 1 of the Policy Document on Product Transparency and Disclosure, as follows -\n(a) the effective interest/profit rate and total repayment amount, including in advertisements and in any promotional materials when interest/profit rate is included;\n(b) how interest/profit on the personal financing product will be calculated, i.e. whether it would be calculated on a daily or monthly rest basis; and\n(c) for floating rate loans/financing, the FSP shall disclose the circumstance(s) under which the interest/profit rate may increase and the effect of such increase.",
+     "page": 10,
+     "source": "search",
+     "query": "My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+     "rerank_score": 0.7214293
+    },
+    {
+     "id": "E5",
+     "chunk_id": "2c6939a4-9eb6-51cd-ade9-6b4898d3a83d",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "1.2",
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 1.2, p. 3",
+     "text": "1.2 The Reference Rate Framework (RRF) was introduced in January 2015 to replace the Base Lending Rate (BLR) with the Base Rate (BR) as the main reference rate for the pricing of new floating-rate retail loans and financing facilities. Under this framework, FSPs could set their respective BRs. While this provided each FSP with greater flexibility in the pricing of floating-rate loans/financing, FSPs' BR methodologies had become increasingly complex over time, thus complicating customers' ability to compare the pricing of loan/financing products across FSPs and to understand the reasons behind changes in their repayment/payment instalments. Operational complexities with resource implications have also increased substantially to develop and maintain BR methodologies. In addition, the variability and construction of FSPs' BR methodologies had resulted in uneven and attenuated monetary policy transmission to FSPs' benchmark cost of funds.",
+     "page": 3,
+     "source": "search",
+     "query": "My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+     "rerank_score": 0.71827835
+    }
+   ],
+   "cited_keys": [
+    "rrf:9.8",
+    "rrf:9.12",
+    "rrf:9.9",
+    "pf:10.13"
+   ],
+   "evidence_keys": [
+    "rrf:9.8",
+    "rrf:9.12",
+    "rrf:9.9",
+    "pf:10.13",
+    "rrf:1.2"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2499,
+   "output_tokens": 545,
+   "latency_ms": 3498,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "partly"
+   ],
+   "faithfulness": 0.9,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "rate-2",
+   "category": "scenario",
+   "mode": "agentic",
+   "conversation": "User: My bank increased the interest rate on my floating-rate home loan even though the OPR didn't change. Can they do that?",
+   "standalone_question": "Can my bank increase the interest rate on my floating-rate home loan when the OPR has not changed?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "partially_answered",
+   "answer": {
+    "status": "partially_answered",
+    "summary": "Possibly: the passages say your bank's floating rate equals the Standardised Base Rate (SBR, which moves with the OPR) plus a fixed spread, and the SBR must move with the benchmark rate \u2014 but they don't say whether the spread itself can be changed for an existing loan.",
+    "statements": [
+     {
+      "text": "Your floating-rate rate must be the Standardised Base Rate (SBR) plus a spread \u2014 the extra margin your bank adds.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "shall be the SBR plus a spread-",
+      "topic": "how rate is set"
+     },
+     {
+      "text": "Your bank must tell you that the benchmark rate behind the SBR is the OPR (the Overnight Policy Rate set by BNM).",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "the benchmark rate of the SBR is the OPR",
+      "topic": "what SBR tracks"
+     },
+     {
+      "text": "When the benchmark rate changes, your bank must move the SBR by the same amount within seven working days, up or down alike.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E5"
+      ],
+      "quote": "adjust the SBR by the same quantum as the change in the benchmark rate within seven (7) working days",
+      "topic": "SBR adjustment"
+     },
+     {
+      "text": "Any SBR change must move your instalment in the same direction and by the same magnitude.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E4"
+      ],
+      "quote": "must reflect in the same direction of change (upward or downward) and magnitude as the adjustment to the SBR",
+      "topic": "instalment change"
+     },
+     {
+      "text": "If your instalment changes, your bank must give you the new amount and its effective date at least seven calendar days before it starts.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E6"
+      ],
+      "quote": "at least seven (7) calendar days prior to the date the revised instalment amount comes into effect",
+      "topic": "notice of changes"
+     },
+     {
+      "text": "Your bank must keep any instalment change from an SBR adjustment separate from changes for other reasons, such as repricing.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E9"
+      ],
+      "quote": "must be undertaken separately and clearly distinguished from revisions driven by other factors",
+      "topic": "repricing kept separate"
+     }
+    ],
+    "gaps": "The passages do not say whether your bank may change the spread, or otherwise reprice an existing loan, when the OPR has not changed."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "a7bca176-07f8-5ce1-b095-7094bdd5ddd7",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.4 (S), p. 7",
+     "text": "S 9.4 The lending/financing rate charged to the customer on a retail loan/financing facility shall be the SBR plus a spread-\nLending/financing rate = SBR + spread",
+     "page": 7,
+     "source": "search",
+     "query": "Standardised Base Rate SBR follows OPR, spread, revision of interest rate for floating rate loan",
+     "rerank_score": 0.8848775
+    },
+    {
+     "id": "E2",
+     "chunk_id": "3caf3e40-5fe9-517a-93b8-8d70e053a762",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.1 (S), p. 6",
+     "text": "S 9.1 FSPs shall use the Standardised Base Rate (SBR) as the reference rate for the pricing of retail loans/financing facilities. This requirement applies to applications received for new retail loans/financing facilities, refinancing of\nexisting retail loans/financing facilities, and the renewal of existing revolving retail loans/financing facilities, on or after 1 August 2022.",
+     "page": 6,
+     "source": "search",
+     "query": "Standardised Base Rate SBR follows OPR, spread, revision of interest rate for floating rate loan",
+     "rerank_score": 0.8775188
+    },
+    {
+     "id": "E3",
+     "chunk_id": "3c512e83-1763-59e9-b348-bd7eb2ee8aa0",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "11.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 11.1 (S), p. 12",
+     "text": "S 11.1 FSPs shall disclose to both new and existing customers that the benchmark rate of the SBR is the OPR. The minimum requirement is that FSPs shall make this information publicly available at their websites. For new customers, FSPs shall also disclose the information in the product disclosure sheet as per the format set out in Appendix 3.",
+     "page": 12,
+     "source": "search",
+     "query": "Standardised Base Rate SBR follows OPR, spread, revision of interest rate for floating rate loan",
+     "rerank_score": 0.87020063
+    },
+    {
+     "id": "E4",
+     "chunk_id": "7ca7313c-87eb-5a23-9067-9f0f2697ff6e",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.13",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.13 (S), p. 8",
+     "text": "S 9.13 For any upward or downward adjustment to the SBR, BR and BLR, FSPs shall, by default, revise the instalment amount of retail loans/financing facilities priced against the SBR, BR and BLR, in accordance with the corresponding adjustment to the SBR, BR and BLR. For the avoidance of doubt, the revised instalment amount must reflect in the same direction of change (upward or downward) and magnitude as the adjustment to the SBR, BR or BLR.",
+     "page": 8,
+     "source": "search",
+     "query": "Standardised Base Rate SBR follows OPR, spread, revision of interest rate for floating rate loan",
+     "rerank_score": 0.8627453
+    },
+    {
+     "id": "E5",
+     "chunk_id": "b1d7af8d-60b4-5cb2-b18b-632e5c281767",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.6",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.6 (S), p. 7",
+     "text": "S 9.6 In the event of a change in the benchmark rate, FSPs shall adjust the SBR by the same quantum as the change in the benchmark rate within seven (7) working days from the date of the change in the benchmark rate. The time taken by FSPs to effect adjustments to the SBR arising from a change in the benchmark rate shall be symmetrical for both upward and downward adjustments.",
+     "page": 7,
+     "source": "search",
+     "query": "Standardised Base Rate SBR follows OPR, spread, revision of interest rate for floating rate loan",
+     "rerank_score": 0.86181754
+    },
+    {
+     "id": "E6",
+     "chunk_id": "10649edc-1a1e-5ee4-9161-bee5d35dda5d",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.15",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.15 (S), p. 9",
+     "text": "S 9.15 FSPs shall provide customers with particulars of the revised instalment amount and its effective date in accordance with the following timeline-\n(a) at least seven (7) calendar days prior to the date the revised instalment amount comes into effect; or\n(b) no later than sixty (60) calendar days from the date of adjustment to the SBR, BR and BLR 6 , where retail loans/financing facilities are administered by government-related entities.\n[6] For the avoidance of doubt, the notification to customers with particulars of the revised instalment amount and its effective date shall be provided at least thirty (30) calendar days prior to the date the revised instalment amount comes into effect.",
+     "page": 9,
+     "source": "search",
+     "query": "notice to customer and revision of instalment amount after change in reference rate",
+     "rerank_score": 0.9715208
+    },
+    {
+     "id": "E7",
+     "chunk_id": "c70fa731-777f-5367-b0e0-b28c9866b26f",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.21",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.21 (S), p. 11",
+     "text": "S 9.21 Notwithstanding paragraphs 9.19 and 9.20, where an extenuating circumstance requires FSPs to revise the instalment amount due to multiple concurrent factors, one of which is an adjustment to the SBR, BR and BLR, and no alternative timing is feasible, FSPs shall provide notification to customers in the format prescribed in Appendix 1. This is to ensure that customers are adequately informed of the underlying multiple revisions to the instalment amount.",
+     "page": 11,
+     "source": "search",
+     "query": "notice to customer and revision of instalment amount after change in reference rate",
+     "rerank_score": 0.96973956
+    },
+    {
+     "id": "E8",
+     "chunk_id": "986fe4a0-f92e-542d-9d87-b59c7ede7ac8",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.13",
+     "provision": null,
+     "example": "Good practice",
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.13, Good practice, p. 8",
+     "text": "FSPs apply consistent and timely revision to instalment amounts for both upward and downward movements in the reference rate. This includes ensuring system readiness, operational processes, and internal approvals allow instalment amount reductions to be effected within the same turnaround time as instalment amount increases.\n\u00b7 Desired outcome: Such balanced responsiveness demonstrates fairness, supports customers' cashflow planning, and strengthens public confidence that rate changes, whether favourable or unfavourable to customers are applied in an even-handed manner.",
+     "page": 8,
+     "source": "search",
+     "query": "notice to customer and revision of instalment amount after change in reference rate",
+     "rerank_score": 0.95070475
+    },
+    {
+     "id": "E9",
+     "chunk_id": "553dde9c-e39d-5e84-82bd-7d3625113ae9",
+     "document": "rrf",
+     "scope": "main",
+     "paragraph_id": "9.19",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2026-07-01",
+     "effective_note": null,
+     "citation": "Reference Rate Framework Policy Document, para 9.19 (S), p. 11",
+     "text": "S 9.19 FSPs shall, by default and as far as practicable, avoid combining the revision of instalment amount of retail loans/financing facilities due to adjustments to the SBR, BR and BLR with the revision of the instalment amount due to other factors (for example, default or repricing). Any instalment revision resulting from adjustment to the SBR, BR, or BLR must be undertaken separately and clearly distinguished from revisions driven by other factors.",
+     "page": 11,
+     "source": "search",
+     "query": "notice to customer and revision of instalment amount after change in reference rate",
+     "rerank_score": 0.9438879
+    },
+    {
+     "id": "E10",
+     "chunk_id": "c27ac26a-32a4-5ce4-b743-4e6168f2a7d6",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "12.3",
+     "provision": null,
+     "example": "Good practices",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 12.3, Good practices, p. 20",
+     "text": "1. The FSP's sales and marketing staff, representatives and agents provide financial consumers with the product disclosure sheet and spend time to clearly explain the key terms affecting the rights and obligations of financial consumers. The sales and marketing staff, representatives and agents also advise financial consumers to read and consider the information and explanation given.\n2. Financial consumers are given adequate time to read and understand the information they are provided with before a purchasing decision is made or confirmed.\n3. Notice on changes to a financial service or product's terms and conditions is provided directly to individual financial consumers within a reasonable period, prior to the scheduled implementation of such change and includes the names of the FSP's staff whom financial consumers can contact for clarification. The same notice is also provided to intermediaries with adequate guidance to enable them to explain the changes and possible implications to financial consumers.",
+     "page": 21,
+     "source": "search",
+     "query": "fair product terms and clear information on changes to interest rate",
+     "rerank_score": 0.9480776
+    },
+    {
+     "id": "E11",
+     "chunk_id": "0d3f2611-3156-5ab2-93e6-5582919b866d",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "11.6",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 11.6 (S), p. 16",
+     "text": "S 11.6 A FSP shall ensure a contract is reviewed during product development to ensure the terms are clear and accurately reflect the financial product as designed. This includes ensuring that-\n(a) terms are expressed in plain language;\n(b) terms are presented in a legible and concise manner; and\n(c) terms that impose obligations on financial consumers are given appropriate prominence.",
+     "page": 17,
+     "source": "search",
+     "query": "fair product terms and clear information on changes to interest rate",
+     "rerank_score": 0.9195631
+    },
+    {
+     "id": "E12",
+     "chunk_id": "cb826223-f22e-5711-8c9e-ed29b71faeaf",
+     "document": "ftfc",
+     "scope": "Appendix 1",
+     "paragraph_id": null,
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, APPENDIX 1 FAIR OUTCOMES TO FINANCIAL CONSUMERS, p. 46",
+     "text": "A FSP meets the outcomes of FTFC when it-\n(a) can trust that the FSP conduct its business with justness, impartiality, honesty and integrity, and delivers its promises and honours its commitments as it has led its customers to expect;\n(b) commits through appropriate policies, processes and controls to ensure that financial consumers and vulnerable consumers are consistently offered financial services and products that are suitable to their needs, financial circumstances and risk appetite, and when they receive advice, the advice is right for them;\n(c) provides appropriate notification to financial consumers prior to a change in the FSP's terms and conditions, rates, or fees and charges;\n(d) does not impose excessive or unreasonable fees and charges that do not reflect the actual costs incurred in the provision of services offered or which significantly disadvantage certain groups of financial consumers, particularly vulnerable consumers;\n(e) treats financial consumers, including vulnerable consumers in a courteous and fair manner and does not take advantage of such financial consumers due to their circumstances (e.g. age, education level);\n(f) has dispute resolution processes that are easily accessible and handles financial consumers' complaints and claims promptly, fairly and effectively; and\n(g) does not treat vulnerable consumers unfairly or exclude them from essential financial services or products.",
+     "page": 47,
+     "source": "search",
+     "query": "fair product terms and clear information on changes to interest rate",
+     "rerank_score": 0.9130155
+    },
+    {
+     "id": "E13",
+     "chunk_id": "75aacb9f-139e-5b97-870c-4bd8be9e6221",
+     "document": "ftfc",
+     "scope": "Appendix 2",
+     "paragraph_id": "2",
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, Appendix 2, para 2, p. 47",
+     "text": "2. We commit to ensure that customers are provided with fair terms\ni) We will ensure that the terms in our contracts or agreements are fair, transparent, and well communicated to customers;\nii) We will ensure that terms and conditions set out the respective rights, liabilities and obligations clearly and as far as possible in plain language; and\niii) We will ensure that the terms and conditions in contracts or agreements are not altered without prior notification to customers.",
+     "page": 48,
+     "source": "search",
+     "query": "fair product terms and clear information on changes to interest rate",
+     "rerank_score": 0.91191
+    },
+    {
+     "id": "E14",
+     "chunk_id": "0cb4af29-871e-517b-80de-4a88d71d7179",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "12.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 12.3 (S), p. 19",
+     "text": "S 12.3 A FSP shall keep financial consumers adequately informed regarding a financial service or product at the pre-contractual stage, at the point financial consumers enter into a contract and during the term of the contract as stipulated in the Guidelines on Product Transparency and Disclosure 10 to facilitate financial consumers in making informed decisions on the financial service or product that meets their needs. This shall include relevant information on fees and charges applicable to a financial service or product.\n[10] Issued in May 2013, including any amendments or modifications made thereof.",
+     "page": 20,
+     "source": "search",
+     "query": "fair product terms and clear information on changes to interest rate",
+     "rerank_score": 0.9071808
+    }
+   ],
+   "cited_keys": [
+    "rrf:9.4",
+    "rrf:11.1",
+    "rrf:9.13",
+    "rrf:9.6",
+    "rrf:9.15",
+    "rrf:9.19"
+   ],
+   "evidence_keys": [
+    "rrf:9.4",
+    "rrf:9.1",
+    "rrf:11.1",
+    "rrf:9.13",
+    "rrf:9.6",
+    "rrf:9.15",
+    "rrf:9.21",
+    "rrf:9.19",
+    "ftfc:11.6",
+    "ftfc:Appendix 1:-",
+    "ftfc:Appendix 2:2",
+    "ftfc:12.3"
+   ],
+   "citation_recall": 0.0,
+   "evidence_recall": 0.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 3,
+   "models": [
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 7528,
+   "output_tokens": 971,
+   "latency_ms": 30216,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "loan-3",
+   "category": "scenario",
+   "mode": "traditional",
+   "conversation": "User: I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+   "standalone_question": "I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No. Your bank is not allowed to offer any \"pre-approved\" personal loan (personal financing) \u2014 a loan can only be granted after you accept an offer and your bank is satisfied, from an affordability check, that you can repay.",
+    "statements": [
+     {
+      "text": "Your bank is prohibited from offering any form of pre-approved personal financing product.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "A FSP is prohibited from offering any form of pre-approved personal financing product.",
+      "topic": "no pre-approval"
+     },
+     {
+      "text": "A personal loan can only be granted after you accept the offer and your bank is satisfied from an affordability assessment that you can repay.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "Personal financing shall only be granted upon receiving a financial consumer's verbal or written acceptance of the offer",
+      "topic": "acceptance needed"
+     },
+     {
+      "text": "Your bank may still send you marketing material or tell you about new personal financing products \u2014 that is not the same as a pre-approved offer.",
+      "obligation": "should_or_may",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "does not extend to sending promotional materials or informing pre-selected financial consumers of new personal financing products",
+      "topic": "promotions allowed"
+     }
+    ],
+    "gaps": "The passages cover personal financing and unsolicited credit cards only; they say nothing about SMS scams, OTPs for loans, or what you should do if the SMS came from an unknown sender."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "cb80ae76-5da7-5c0d-9fef-27086efa6557",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "10.14",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-09-30",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 10.14 (S), p. 9",
+     "text": "S 10.14 A FSP is prohibited from offering any form of pre-approved personal financing product. Personal financing shall only be granted upon receiving a financial consumer's verbal or written acceptance of the offer and the FSP is satisfied based on affordability assessment, that the financial consumer has the capacity to repay the personal financing.",
+     "page": 10,
+     "source": "search",
+     "query": "I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+     "rerank_score": 0.8975517
+    },
+    {
+     "id": "E2",
+     "chunk_id": "37f1742f-d63f-5747-b0fe-0bb6ccafbb09",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "44.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2027-01-01",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 44.4 (S), p. 39",
+     "text": "S 44.4 Issuer that continues to adopt Short Message Service (SMS) One Time Password (OTP) as a form of authentication shall ensure that each transaction does not exceed RM250. Transactions above such threshold must be authenticated using more secure authentication methods.",
+     "page": 42,
+     "source": "search",
+     "query": "I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+     "rerank_score": 0.66506255
+    },
+    {
+     "id": "E3",
+     "chunk_id": "96fb063f-88ee-53c9-a2c3-80aaa485dbb8",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "10.15",
+     "provision": "G",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-09-30",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 10.15 (G), p. 9",
+     "text": "G 10.15 The prohibition in paragraph 10.14 does not extend to sending promotional materials or informing pre-selected financial consumers of new personal financing products.",
+     "page": 10,
+     "source": "search",
+     "query": "I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+     "rerank_score": 0.64207345
+    },
+    {
+     "id": "E4",
+     "chunk_id": "13f14fc1-d1d2-5d3f-a137-9b42ebebd2c2",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.2 (S), p. 25",
+     "text": "S 30.2 Issuer shall not activate a credit card product until the cardholder has communicated his acceptance of the credit card product to the issuer either orally or in writing, if an issuer sends an unsolicited credit card product to any existing and prospective cardholder. Prior to this\nconfirmation, the cardholder shall not be liable for any form of charges, fees, payments and purchases with regard to the credit card product. The cardholder shall not be required to go through a cancellation procedure if he does not wish to accept and activate the credit card products.",
+     "page": 28,
+     "source": "search",
+     "query": "I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+     "rerank_score": 0.62758607
+    },
+    {
+     "id": "E5",
+     "chunk_id": "302ad577-f08a-572b-9209-59b7eeb07b41",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.1 (S), p. 25",
+     "text": "S 30.1 Issuer shall conduct proper credit assessments and be reasonably satisfied based on robust affordability assessments, that the credit card product facility will not expose existing and prospective cardholders to excessive financial burden before sending any existing and prospective cardholder an unsolicited credit card product or other offerings.",
+     "page": 28,
+     "source": "search",
+     "query": "I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+     "rerank_score": 0.5979366
+    }
+   ],
+   "cited_keys": [
+    "pf:10.14",
+    "pf:10.15"
+   ],
+   "evidence_keys": [
+    "pf:10.14",
+    "card:44.4",
+    "pf:10.15",
+    "card:30.2",
+    "card:30.1"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2248,
+   "output_tokens": 394,
+   "latency_ms": 2762,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "loan-3",
+   "category": "scenario",
+   "mode": "agentic",
+   "conversation": "User: I got an SMS saying I'm \"pre-approved\" for a RM50,000 personal loan and just need to click to accept. Is that how it's supposed to work?",
+   "standalone_question": "Is a bank allowed to offer a pre-approved RM50,000 personal loan by SMS asking me to click to accept?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No: your bank is not allowed to offer any form of pre-approved personal financing. It may send promotional material or tell you about new personal financing products, but the financing can only be granted after you accept verbally or in writing and the bank is satisfied you can afford to repay it.",
+    "statements": [
+     {
+      "text": "Your bank is prohibited from offering any form of pre-approved personal financing product, so a pre-approved loan offer is not allowed.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "A FSP is prohibited from offering any form of pre-approved personal financing product",
+      "topic": "pre-approved offers banned"
+     },
+     {
+      "text": "Personal financing can only be granted after you accept the offer verbally or in writing, and after the bank is satisfied you can repay it.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "shall only be granted upon receiving a financial consumer's verbal or written acceptance of the offer",
+      "topic": "how consent is given"
+     },
+     {
+      "text": "The ban does not stop your bank from sending promotional materials or telling pre-selected customers about new personal financing products.",
+      "obligation": "should_or_may",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "does not extend to sending promotional materials or informing pre-selected financial consumers",
+      "topic": "promotions allowed"
+     },
+     {
+      "text": "Your bank must make sure its staff, representatives and agents do not pressure you into taking a product.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E7"
+      ],
+      "quote": "do not exert undue pressure or influence on any financial consumer to acquire a financial service",
+      "topic": "no pressure"
+     },
+     {
+      "text": "Your bank must let you evaluate the benefits and risks of the product on your own before you decide.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E7"
+      ],
+      "quote": "allow financial consumers the opportunity to independently evaluate the benefits and risks",
+      "topic": "time to decide"
+     }
+    ],
+    "gaps": null
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "cb80ae76-5da7-5c0d-9fef-27086efa6557",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "10.14",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-09-30",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 10.14 (S), p. 9",
+     "text": "S 10.14 A FSP is prohibited from offering any form of pre-approved personal financing product. Personal financing shall only be granted upon receiving a financial consumer's verbal or written acceptance of the offer and the FSP is satisfied based on affordability assessment, that the financial consumer has the capacity to repay the personal financing.",
+     "page": 10,
+     "source": "search",
+     "query": "pre-approved personal financing offer and acceptance requirements",
+     "rerank_score": 0.9831887
+    },
+    {
+     "id": "E2",
+     "chunk_id": "96fb063f-88ee-53c9-a2c3-80aaa485dbb8",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "10.15",
+     "provision": "G",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-09-30",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 10.15 (G), p. 9",
+     "text": "G 10.15 The prohibition in paragraph 10.14 does not extend to sending promotional materials or informing pre-selected financial consumers of new personal financing products.",
+     "page": 10,
+     "source": "search",
+     "query": "pre-approved personal financing offer and acceptance requirements",
+     "rerank_score": 0.8693157
+    },
+    {
+     "id": "E3",
+     "chunk_id": "fcf867cb-20d7-52c3-a5be-bf217e20660e",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "10.13",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2027-01-01",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 10.13 (S), p. 9",
+     "text": "S 10.13 A FSP shall inform financial consumers of the expected interest/profit rate that will be imposed on a personal financing product at the pre-contractual stage, in line with paragraph 1.1.1 of Schedule 1 of the Policy Document on Product Transparency and Disclosure, as follows -\n(a) the effective interest/profit rate and total repayment amount, including in advertisements and in any promotional materials when interest/profit rate is included;\n(b) how interest/profit on the personal financing product will be calculated, i.e. whether it would be calculated on a daily or monthly rest basis; and\n(c) for floating rate loans/financing, the FSP shall disclose the circumstance(s) under which the interest/profit rate may increase and the effect of such increase.",
+     "page": 10,
+     "source": "search",
+     "query": "pre-approved personal financing offer and acceptance requirements",
+     "rerank_score": 0.8632072
+    },
+    {
+     "id": "E4",
+     "chunk_id": "4ec67ead-3913-5936-8d9d-48172160a5e2",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "1.3",
+     "provision": null,
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-09-30",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 1.3, p. 2",
+     "text": "1.3 While financial service providers (FSPs) are already required to conduct suitability and affordability assessments for each new and additional financing facility offered to financial consumers, more specific requirements are necessary to prevent unhealthy developments in the personal financing segment.",
+     "page": 3,
+     "source": "search",
+     "query": "pre-approved personal financing offer and acceptance requirements",
+     "rerank_score": 0.8546907
+    },
+    {
+     "id": "E5",
+     "chunk_id": "0e68b3e3-cced-5ce4-9fa8-8c02a8b883f2",
+     "document": "pf",
+     "scope": "main",
+     "paragraph_id": "10.16",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-09-30",
+     "effective_note": null,
+     "citation": "Personal Financing Policy Document, para 10.16 (S), p. 9",
+     "text": "S 10.16 A FSP is prohibited from offering any personal financing product where the total or bulk of repayments, whether principal only or principal plus interest/profit, is due only at the end of the financing tenure and is to be repaid from the retirement funds of the financial consumer. Retirement funds include the Employees Provident Fund, pensions and gratuity payments.",
+     "page": 10,
+     "source": "search",
+     "query": "pre-approved personal financing offer and acceptance requirements",
+     "rerank_score": 0.8497718
+    },
+    {
+     "id": "E6",
+     "chunk_id": "21f925f7-d7e9-56ec-9b61-76c9f67b8900",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.7",
+     "provision": null,
+     "example": "Poor practices",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.7, Poor practices, p. 26",
+     "text": "1. The FSP's telemarketing staff, representative or agent exert pressure on financial consumers into concluding a transaction without having adequate opportunity to consider their decision, e.g. persuading the financial consumers to continue with the call despite lack of interest, or rushing to close sales by marketing the financial service or product as a one-off promotion.\n2. The FSP's telemarketing script for an insurance or takaful product provides a disproportionate emphasis on returns such as guaranteed cash payments, rather than protection benefits, or making misleading comparison between the financial service or product returns with a financial service or product of a different nature e.g., comparing returns from an insurance plan with a fixed deposit.",
+     "page": 27,
+     "source": "search",
+     "query": "unsolicited offer, pressure selling and fair sales practices",
+     "rerank_score": 0.8756169
+    },
+    {
+     "id": "E7",
+     "chunk_id": "60dc6bd2-4f0a-5223-8c46-9b0a707a0d24",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.7",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.7 (S), p. 26",
+     "text": "S 13.7 A FSP shall ensure that its staff, representatives and agents do not exert undue pressure or influence on any financial consumer to acquire a financial service or product. A FSP shall ensure that its staff, representatives and agents allow financial consumers the opportunity to independently evaluate the benefits and risks.",
+     "page": 27,
+     "source": "search",
+     "query": "unsolicited offer, pressure selling and fair sales practices",
+     "rerank_score": 0.84004915
+    },
+    {
+     "id": "E8",
+     "chunk_id": "c31e92f1-c3e9-5f46-9c4c-e454cb7fac11",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.3",
+     "provision": null,
+     "example": "Poor practices",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.3, Poor practices, p. 24",
+     "text": "1. The staff, representative or agent of the FSP promotes a financial service or product by focusing on its advantages, without highlighting the related risks, any major exclusion clauses, key terms and conditions or cooling-off period.\n2. The FSP's telemarketing staff fail to properly follow up on and confirm vague responses given by financial consumers in relation to their interest in purchasing a financial service or product.\n3. The FSP's staff, representatives or agents recommend financial services or products needed to meet sales targets or earn higher commissions rather than the most suitable financial service or product for the financial consumers.\n4. When selling investment products, the FSP's staff, representatives or agents focus on promotional gifts rather than providing the relevant\ninformation and explanation on the investment product's features, benefits and risks.",
+     "page": 25,
+     "source": "search",
+     "query": "unsolicited offer, pressure selling and fair sales practices",
+     "rerank_score": 0.7863604
+    },
+    {
+     "id": "E9",
+     "chunk_id": "517be77d-5203-56a1-a7ef-927686956914",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.3",
+     "provision": null,
+     "example": "Good practices",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.3, Good practices, p. 24",
+     "text": "1. The FSP only allows sales staff, representatives and agents who have completed certification or training, or possess relevant experience on financial planning or wealth management to promote investment products. The FSP also conducts periodic training and enforce Continuing Professional Development requirements to ensure its sales staff, representatives and agents have updated knowledge on financial planning.\n2. The FSP regularly monitors the practices of sales staff, representatives and agents through mystery shopping, field audits, voice recordings of telemarketing sales and random calls to financial consumers to obtain feedback on their dealings with the FSP's staff, representatives or agents.\n3. An annual review is conducted by an independent party to ensure the quality of performance of the FSP's staff, representatives and agents as well as compliance with internal and regulatory requirements.\n4. The FSP conducts independent post-sales review of financial services or products by individuals that are not directly involved in the sales process, including contacting a sample of financial consumers shortly after completing a sale, analysing recordings of sales conversations, and assessing staff with unusual sales trends as part of efforts to identify undesirable practices or adverse financial consumer outcomes.",
+     "page": 25,
+     "source": "search",
+     "query": "unsolicited offer, pressure selling and fair sales practices",
+     "rerank_score": 0.747321
+    },
+    {
+     "id": "E10",
+     "chunk_id": "c27ac26a-32a4-5ce4-b743-4e6168f2a7d6",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "12.3",
+     "provision": null,
+     "example": "Good practices",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 12.3, Good practices, p. 20",
+     "text": "1. The FSP's sales and marketing staff, representatives and agents provide financial consumers with the product disclosure sheet and spend time to clearly explain the key terms affecting the rights and obligations of financial consumers. The sales and marketing staff, representatives and agents also advise financial consumers to read and consider the information and explanation given.\n2. Financial consumers are given adequate time to read and understand the information they are provided with before a purchasing decision is made or confirmed.\n3. Notice on changes to a financial service or product's terms and conditions is provided directly to individual financial consumers within a reasonable period, prior to the scheduled implementation of such change and includes the names of the FSP's staff whom financial consumers can contact for clarification. The same notice is also provided to intermediaries with adequate guidance to enable them to explain the changes and possible implications to financial consumers.",
+     "page": 21,
+     "source": "search",
+     "query": "unsolicited offer, pressure selling and fair sales practices",
+     "rerank_score": 0.73228556
+    }
+   ],
+   "cited_keys": [
+    "pf:10.14",
+    "pf:10.15",
+    "ftfc:13.7"
+   ],
+   "evidence_keys": [
+    "pf:10.14",
+    "pf:10.15",
+    "pf:10.13",
+    "pf:1.3",
+    "pf:10.16",
+    "ftfc:13.7"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 3,
+   "models": [
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 6461,
+   "output_tokens": 765,
+   "latency_ms": 14039,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "two-1",
+   "category": "two_documents",
+   "mode": "traditional",
+   "conversation": "User: The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+   "standalone_question": "The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No, your card issuer must not let its sales staff use aggressive tactics to pressure or coerce you into signing up, and must give you adequate time to consider the application. Yes, you can withdraw the application after receiving the card, without charge, if you were coerced or given too little time to consider it.",
+    "statements": [
+     {
+      "text": "Your card issuer must make sure its sales and marketing staff do not use aggressive tactics to pressure, mislead or coerce you into signing up for a credit card.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "shall not adopt aggressive tactics to pressure, mislead or coerce a prospective cardholder into signing up",
+      "topic": "sales pressure"
+     },
+     {
+      "text": "Your card issuer must give you adequate time to consider and complete the application form without undue pressure.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "A prospective cardholder shall also be given adequate time to consider and to complete application forms without undue pressure.",
+      "topic": "time to consider"
+     },
+     {
+      "text": "Sales staff for your issuer must act professionally, identify themselves and the issuer they represent, and must avoid harassing you if you are not interested.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "identify themselves as well as the issuer they represent and act in a professional manner",
+      "topic": "sales conduct"
+     },
+     {
+      "text": "Your card issuer must let you withdraw your credit card application even after you receive the card, free of charge, if sales staff coerced you or you were not given enough time to consider it.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "withdraw his credit card product application even after receiving the credit card product without any charge or unreasonable inconvenience",
+      "topic": "withdrawing application"
+     },
+     {
+      "text": "Your bank must make sure its staff and agents do not put undue pressure or influence on you to take a product, and let you weigh the benefits and risks yourself.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E4"
+      ],
+      "quote": "do not exert undue pressure or influence on any financial consumer to acquire a financial service or product",
+      "topic": "undue pressure"
+     },
+     {
+      "text": "If the card was sent to you without you asking for it, your card issuer must not activate it until you confirm you accept it, and you don't need to cancel it if you don't accept it.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E3"
+      ],
+      "quote": "shall not be required to go through a cancellation procedure if he does not wish to accept and activate",
+      "topic": "unsolicited cards"
+     }
+    ],
+    "gaps": "The passages do not say how to withdraw your application (for example, which form or channel to use) or how long any withdrawal period lasts, and they do not give deadlines for complaining."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "38e7dc62-8333-545b-9727-7648ad7c7038",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "29.10",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 29.10 (S), p. 25",
+     "text": "S 29.10 Cardholders shall be given the opportunity to withdraw his credit card product application even after receiving the credit card product without any charge or unreasonable inconvenience, if it is established that sales and marketing representatives had coerced the cardholder into applying and/or the cardholder was not given enough time to consider the application.",
+     "page": 28,
+     "source": "search",
+     "query": "The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+     "rerank_score": 0.9357234
+    },
+    {
+     "id": "E2",
+     "chunk_id": "876f7fe2-c361-5596-ac73-8d93b6b6e253",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "29.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 29.3 (S), p. 24",
+     "text": "S 29.3 Issuer shall ensure that the sales and marketing representatives identify themselves as well as the issuer they represent and act in a professional manner when contacting or approaching a prospective cardholder to market credit card products. In particular, sales and marketing representatives shall not adopt aggressive tactics to pressure, mislead or coerce a prospective cardholder into signing up for a credit card product and shall avoid harassing a prospective cardholder who is not interested. Sales and marketing representatives shall not mislead a prospective cardholder on any products and services offered or make any false commitment on behalf of the issuers for any facilities or services. A prospective cardholder shall also be given adequate time to consider and to complete application forms without undue pressure.",
+     "page": 27,
+     "source": "search",
+     "query": "The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+     "rerank_score": 0.91215974
+    },
+    {
+     "id": "E3",
+     "chunk_id": "13f14fc1-d1d2-5d3f-a137-9b42ebebd2c2",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.2 (S), p. 25",
+     "text": "S 30.2 Issuer shall not activate a credit card product until the cardholder has communicated his acceptance of the credit card product to the issuer either orally or in writing, if an issuer sends an unsolicited credit card product to any existing and prospective cardholder. Prior to this\nconfirmation, the cardholder shall not be liable for any form of charges, fees, payments and purchases with regard to the credit card product. The cardholder shall not be required to go through a cancellation procedure if he does not wish to accept and activate the credit card products.",
+     "page": 28,
+     "source": "search",
+     "query": "The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+     "rerank_score": 0.86458504
+    },
+    {
+     "id": "E4",
+     "chunk_id": "60dc6bd2-4f0a-5223-8c46-9b0a707a0d24",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.7",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.7 (S), p. 26",
+     "text": "S 13.7 A FSP shall ensure that its staff, representatives and agents do not exert undue pressure or influence on any financial consumer to acquire a financial service or product. A FSP shall ensure that its staff, representatives and agents allow financial consumers the opportunity to independently evaluate the benefits and risks.",
+     "page": 27,
+     "source": "search",
+     "query": "The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+     "rerank_score": 0.8352686
+    },
+    {
+     "id": "E5",
+     "chunk_id": "1ab6d0d9-1f67-5364-bafc-927271dc0793",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "21.7",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 21.7 (S), p. 14",
+     "text": "S 21.7 Disclosure by intermediary\nIssuer shall ensure that the sales and marketing representatives describe clearly the key terms and conditions of the credit card product being offered, in particular those imposing liabilities or obligations on the cardholder and the applicable fees and charges.\nAt the point of entering into a contract",
+     "page": 17,
+     "source": "search",
+     "query": "The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+     "rerank_score": 0.726115
+    }
+   ],
+   "cited_keys": [
+    "card:29.10",
+    "card:29.3",
+    "card:30.2",
+    "ftfc:13.7"
+   ],
+   "evidence_keys": [
+    "card:29.10",
+    "card:29.3",
+    "card:30.2",
+    "ftfc:13.7",
+    "card:21.7"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 1,
+   "models": [
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 2371,
+   "output_tokens": 688,
+   "latency_ms": 3571,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  },
+  {
+   "item_id": "two-1",
+   "category": "two_documents",
+   "mode": "agentic",
+   "conversation": "User: The salesperson kept pushing me to sign up for a credit card on the spot and wouldn't let me take the form home to think. Is that allowed, and can I back out now that I have the card?",
+   "standalone_question": "Is it allowed for a salesperson to pressure me into signing up for a credit card on the spot without letting me take the form home to think, and can I cancel or back out now that I have the card?",
+   "expected_outcome": "answer",
+   "observed_outcome": "answer",
+   "outcome_correct": true,
+   "status": "answered",
+   "answer": {
+    "status": "answered",
+    "summary": "No \u2014 your bank must make sure its sales staff and agents don't pressure you into taking a product and must let you weigh the risks and benefits yourself. If you were coerced or not given enough time to consider the credit card application, you can withdraw it even after receiving the card, at no charge; you can also close the account at any time.",
+    "statements": [
+     {
+      "text": "Your bank must ensure its staff, representatives and agents do not put undue pressure or influence on you to take up a product.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "do not exert undue pressure or influence on any financial consumer to acquire a financial service or product",
+      "topic": "no pressure"
+     },
+     {
+      "text": "Your bank must also make sure you get the chance to independently evaluate the benefits and risks before deciding.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E2"
+      ],
+      "quote": "allow financial consumers the opportunity to independently evaluate the benefits and risks",
+      "topic": "time to consider"
+     },
+     {
+      "text": "You can withdraw your credit card application even after receiving the card, free of charge, if you were coerced or not given enough time to consider it.",
+      "obligation": "action",
+      "evidence_ids": [
+       "E7"
+      ],
+      "quote": "withdraw his credit card product application even after receiving the credit card product without any charge",
+      "topic": "withdraw application"
+     },
+     {
+      "text": "Your card issuer must let you close your credit card account at any time without fees or a cumbersome closure process.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E9"
+      ],
+      "quote": "close his credit card product account at any time without being subjected to any fees and charges",
+      "topic": "closing account"
+     },
+     {
+      "text": "If you have a credit balance when you close, your card issuer must refund it within 30 calendar days of receiving your closure request.",
+      "obligation": "must",
+      "evidence_ids": [
+       "E9"
+      ],
+      "quote": "refund such balance to the cardholder within thirty (30) calendar days",
+      "topic": "refund of balance"
+     },
+     {
+      "text": "An example of poor practice is sales or telemarketing staff pushing you to conclude a transaction without adequate opportunity to consider your decision, such as rushing to close a sale.",
+      "obligation": "information",
+      "evidence_ids": [
+       "E1"
+      ],
+      "quote": "exert pressure on financial consumers into concluding a transaction without having adequate opportunity to consider their decision",
+      "topic": "example of pressure"
+     }
+    ],
+    "gaps": "The passages don't say what process or form you must use to withdraw the application or close the account, or how you prove you were pressured."
+   },
+   "evidence": [
+    {
+     "id": "E1",
+     "chunk_id": "21f925f7-d7e9-56ec-9b61-76c9f67b8900",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.7",
+     "provision": null,
+     "example": "Poor practices",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.7, Poor practices, p. 26",
+     "text": "1. The FSP's telemarketing staff, representative or agent exert pressure on financial consumers into concluding a transaction without having adequate opportunity to consider their decision, e.g. persuading the financial consumers to continue with the call despite lack of interest, or rushing to close sales by marketing the financial service or product as a one-off promotion.\n2. The FSP's telemarketing script for an insurance or takaful product provides a disproportionate emphasis on returns such as guaranteed cash payments, rather than protection benefits, or making misleading comparison between the financial service or product returns with a financial service or product of a different nature e.g., comparing returns from an insurance plan with a fixed deposit.",
+     "page": 27,
+     "source": "search",
+     "query": "pressure selling, prohibition on forcing customer to sign up on the spot, fair sales and dealing",
+     "rerank_score": 0.88407934
+    },
+    {
+     "id": "E2",
+     "chunk_id": "60dc6bd2-4f0a-5223-8c46-9b0a707a0d24",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.7",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.7 (S), p. 26",
+     "text": "S 13.7 A FSP shall ensure that its staff, representatives and agents do not exert undue pressure or influence on any financial consumer to acquire a financial service or product. A FSP shall ensure that its staff, representatives and agents allow financial consumers the opportunity to independently evaluate the benefits and risks.",
+     "page": 27,
+     "source": "search",
+     "query": "pressure selling, prohibition on forcing customer to sign up on the spot, fair sales and dealing",
+     "rerank_score": 0.8800156
+    },
+    {
+     "id": "E3",
+     "chunk_id": "c31e92f1-c3e9-5f46-9c4c-e454cb7fac11",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.3",
+     "provision": null,
+     "example": "Poor practices",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.3, Poor practices, p. 24",
+     "text": "1. The staff, representative or agent of the FSP promotes a financial service or product by focusing on its advantages, without highlighting the related risks, any major exclusion clauses, key terms and conditions or cooling-off period.\n2. The FSP's telemarketing staff fail to properly follow up on and confirm vague responses given by financial consumers in relation to their interest in purchasing a financial service or product.\n3. The FSP's staff, representatives or agents recommend financial services or products needed to meet sales targets or earn higher commissions rather than the most suitable financial service or product for the financial consumers.\n4. When selling investment products, the FSP's staff, representatives or agents focus on promotional gifts rather than providing the relevant\ninformation and explanation on the investment product's features, benefits and risks.",
+     "page": 25,
+     "source": "search",
+     "query": "pressure selling, prohibition on forcing customer to sign up on the spot, fair sales and dealing",
+     "rerank_score": 0.7743104
+    },
+    {
+     "id": "E4",
+     "chunk_id": "40611438-36f2-5935-82fd-104b2bcc4adb",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.6",
+     "provision": null,
+     "example": "Good practice",
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.6, Good practice, p. 25",
+     "text": "The FSP contractually prohibits staff, representatives and agents from engaging a third party to conduct sales and marketing activities on their behalf. This includes but is not limited to the act of conducting fact finding and product recommendation.",
+     "page": 26,
+     "source": "search",
+     "query": "pressure selling, prohibition on forcing customer to sign up on the spot, fair sales and dealing",
+     "rerank_score": 0.7276659
+    },
+    {
+     "id": "E5",
+     "chunk_id": "06d5e31c-f6cc-5140-bd17-bb50c86ef02b",
+     "document": "ftfc",
+     "scope": "main",
+     "paragraph_id": "13.9",
+     "provision": "G",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2024-03-27",
+     "effective_note": null,
+     "citation": "Fair Treatment of Financial Consumers Policy Document, para 13.9 (G), p. 26",
+     "text": "G 13.9 The prohibition in paragraph 13.8 does not prevent a FSP from offering a financial service or product at different pricing levels or targeted to a defined customer segment which reflect differentiated service levels or customer needs and preferences.",
+     "page": 27,
+     "source": "search",
+     "query": "pressure selling, prohibition on forcing customer to sign up on the spot, fair sales and dealing",
+     "rerank_score": 0.7276659
+    },
+    {
+     "id": "E6",
+     "chunk_id": "ef076a55-1b68-5cf8-bca7-f79f805e0455",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "48.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2027-01-01",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 48.2 (S), p. 40",
+     "text": "S 48.2 Issuer shall clearly notify the cardholders on the imposition of a cooling off period at the point of its activation through all available communication channels, either in writing or verbally, such as via email, SMS or telephone call.",
+     "page": 43,
+     "source": "search",
+     "query": "customer cancelling or closing a credit card after receiving it, cooling-off period",
+     "rerank_score": 0.89986295
+    },
+    {
+     "id": "E7",
+     "chunk_id": "38e7dc62-8333-545b-9727-7648ad7c7038",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "29.10",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 29.10 (S), p. 25",
+     "text": "S 29.10 Cardholders shall be given the opportunity to withdraw his credit card product application even after receiving the credit card product without any charge or unreasonable inconvenience, if it is established that sales and marketing representatives had coerced the cardholder into applying and/or the cardholder was not given enough time to consider the application.",
+     "page": 28,
+     "source": "search",
+     "query": "customer cancelling or closing a credit card after receiving it, cooling-off period",
+     "rerank_score": 0.88975894
+    },
+    {
+     "id": "E8",
+     "chunk_id": "b2dce9ad-b4f5-5fc2-9252-9e8bf14e9d3a",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "48.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2027-01-01",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 48.1 (S), p. 40",
+     "text": "S 48.1 Issuer shall introduce an appropriate cooling-off period for:\n(i) Enrollment of a secure device; and\n(ii) Changes of mobile phone/personal details.\nThe Bank reserves the right to assess the reasonableness of the cooling off period, and to specify a longer cooling off period, where necessary to ensure the effectiveness of the countermeasure",
+     "page": 43,
+     "source": "search",
+     "query": "customer cancelling or closing a credit card after receiving it, cooling-off period",
+     "rerank_score": 0.8320184
+    },
+    {
+     "id": "E9",
+     "chunk_id": "ef701195-a14d-5530-b091-8d1b198099a1",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "21.21",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 21.21 (S), p. 17",
+     "text": "S 21.21 Closure of account\n(a) Issuer shall allow a cardholder to close his credit card product account at any time without being subjected to any fees and charges or a cumbersome account closure procedure; and\n(b) In the event that there is a credit balance in the credit card product account, issuer shall refund such balance to the cardholder within thirty (30) calendar days from the date of receipt of a closure request.",
+     "page": 20,
+     "source": "search",
+     "query": "customer cancelling or closing a credit card after receiving it, cooling-off period",
+     "rerank_score": 0.8053874
+    },
+    {
+     "id": "E10",
+     "chunk_id": "7a82febf-9b4b-5de6-840b-317801072902",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "14.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 14.3 (S), p. 9",
+     "text": "S 14.3 Issuer shall ensure that the following ABC requirements are complied with:\n(a) The cardholder is given a thirty (30) calendar days cooling-off period to opt out from the ABC for the first conversion exercise without having to incur any penalty;\n(b) For subsequent conversion exercises, the cardholder is given the opportunity to opt out of an offer before the conversion commences;\n(c) The outstanding balance converted into the term loan is treated as part of the credit card limit. The credit limit shall be restored only after the term loan/financing is fully repaid/paid;\n(d) The monthly term loan/financing instalment must be paid in full, as part of the minimum monthly repayment due; and\n(e) For credit card, the cardholder is allowed to early settle the term loan without having to incur any penalty. For credit card-i, where the cardholder early settles the term financing, the issuer shall grant rebate where applicable, without imposing any charge.",
+     "page": 12,
+     "source": "search",
+     "query": "customer cancelling or closing a credit card after receiving it, cooling-off period",
+     "rerank_score": 0.8004425
+    },
+    {
+     "id": "E11",
+     "chunk_id": "13f14fc1-d1d2-5d3f-a137-9b42ebebd2c2",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.2",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.2 (S), p. 25",
+     "text": "S 30.2 Issuer shall not activate a credit card product until the cardholder has communicated his acceptance of the credit card product to the issuer either orally or in writing, if an issuer sends an unsolicited credit card product to any existing and prospective cardholder. Prior to this\nconfirmation, the cardholder shall not be liable for any form of charges, fees, payments and purchases with regard to the credit card product. The cardholder shall not be required to go through a cancellation procedure if he does not wish to accept and activate the credit card products.",
+     "page": 28,
+     "source": "search",
+     "query": "unsolicited credit card and card sent without request, right to cancel",
+     "rerank_score": 0.9358408
+    },
+    {
+     "id": "E12",
+     "chunk_id": "7cf1922b-a629-5cc3-867c-0505dcbdfacc",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.3",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.3 (S), p. 26",
+     "text": "S 30.3 Issuer shall not offer a credit advance (e.g., in the form of cheque payable to cardholder) unless a cardholder has expressly requested for it. All relevant charges for the credit advance shall be clearly disclosed to the cardholder.",
+     "page": 29,
+     "source": "search",
+     "query": "unsolicited credit card and card sent without request, right to cancel",
+     "rerank_score": 0.86181754
+    },
+    {
+     "id": "E13",
+     "chunk_id": "302ad577-f08a-572b-9209-59b7eeb07b41",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.1",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.1 (S), p. 25",
+     "text": "S 30.1 Issuer shall conduct proper credit assessments and be reasonably satisfied based on robust affordability assessments, that the credit card product facility will not expose existing and prospective cardholders to excessive financial burden before sending any existing and prospective cardholder an unsolicited credit card product or other offerings.",
+     "page": 28,
+     "source": "search",
+     "query": "unsolicited credit card and card sent without request, right to cancel",
+     "rerank_score": 0.8457387
+    },
+    {
+     "id": "E14",
+     "chunk_id": "fd6b5f3e-b740-5d30-a225-eb04ade6a430",
+     "document": "card",
+     "scope": "main",
+     "paragraph_id": "30.4",
+     "provision": "S",
+     "example": null,
+     "applies_to": null,
+     "effective_from": "2025-12-19",
+     "effective_note": null,
+     "citation": "Credit Card and Credit Card-i Policy Document, para 30.4 (S), p. 26",
+     "text": "S 30.4 Issuer shall include information on how a cardholder may reduce his credit limit. For any unsolicited offer to increase credit limits, issuer shall obtain a cardholder's written or oral acceptance of the offer before activating the credit limit increase.",
+     "page": 29,
+     "source": "search",
+     "query": "unsolicited credit card and card sent without request, right to cancel",
+     "rerank_score": 0.8416174
+    }
+   ],
+   "cited_keys": [
+    "ftfc:13.7",
+    "card:29.10",
+    "card:21.21"
+   ],
+   "evidence_keys": [
+    "ftfc:13.7",
+    "ftfc:13.9",
+    "card:48.2",
+    "card:29.10",
+    "card:48.1",
+    "card:21.21",
+    "card:14.3",
+    "card:30.2",
+    "card:30.3",
+    "card:30.1",
+    "card:30.4"
+   ],
+   "citation_recall": 1.0,
+   "evidence_recall": 1.0,
+   "verified": true,
+   "notes": [],
+   "llm_calls": 3,
+   "models": [
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash",
+    "deepseek:deepseek-flash"
+   ],
+   "input_tokens": 6993,
+   "output_tokens": 1037,
+   "latency_ms": 8720,
+   "cached": false,
+   "error": null,
+   "verdicts": [
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "faithfulness": 1.0,
+   "relevancy": 5,
+   "judge_model": "google_genai:gemini-3.1-flash-lite",
+   "self_judged": false,
+   "cross_check_verdicts": []
+  }
+ ]
+}

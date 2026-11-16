@@ -341,6 +341,12 @@ def test_a_chat_model_takes_the_agent_timeout_unless_given_another(monkeypatch):
     assert build_chat_model("deepseek:deepseek-flash", "disabled", timeout_s=90).request_timeout == 90
 
 
+def test_the_judges_gemini_model_gets_the_longer_timeout(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "g-key")
+    built = build_chat_model("google_genai:gemini-3.1-flash-lite", "low", timeout_s=90)
+    assert built.timeout == 90
+
+
 def test_gemini_keeps_its_own_key_and_thinking_level(monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "g-key")
     thinking = thinking_for_model("google_genai:gemini-3.1-flash-lite", "low")

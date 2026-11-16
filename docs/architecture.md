@@ -113,7 +113,7 @@ tagged `callout` no S/G marker and records its box title, so the generator sees
 ## 3. The search engine
 
 `SearchService.search(question, documents, paragraph_refs)` →
-`SearchResult.final` (5 passages):
+`SearchResult.final` (8 passages, `rerank_top_n`):
 
 1. **Exact-lookup stage.** Paragraph numbers in the question are fetched by
    their `paragraph_id`; if the question names one document, its matches come
@@ -126,7 +126,7 @@ tagged `callout` no S/G marker and records its box title, so the generator sees
    (~2–30) are on different scales.
 4. **Rerank.** Cohere scores all 30 candidates by reading question and passage
    together. If Cohere fails, the fused order is kept (`reranked=False`).
-5. **Selection** (pure code): the top 5, with named paragraphs never dropped.
+5. **Selection** (pure code): the top 8, with named paragraphs never dropped.
    (v1 also collapsed the AML rules repeated per sector; the v2 documents
    don't repeat rules, so that step was removed.)
 
@@ -217,9 +217,11 @@ Islamic credit cards (credit card-i) only", "Not yet in force: takes effect on
 The **verifier** (`app/agent/verification.py`) is code. Every cited ID must be
 evidence the generator was given; the quote must appear in a cited passage
 (fragments of at least 3 words, in order); a "must" may not cite only guidance
-or example boxes; a statement resting on a rule not yet in force must give its
-date (check 8: the year must appear in the statement);
-the status must match the content; a cited passage that depends on another
+or example boxes; the summary must give the date of a cited rule not yet in
+force (check 8: if it doesn't, code adds "This applies from 1 January 2027.",
+and each such statement gets a date badge); at most 6 statements are kept
+(check 9); a "you can complain" step must cite a passage about complaints or
+redress, or it is dropped (check 10); the status must match the content; a cited passage that depends on another
 given passage ("as required under paragraph 11.4") must not be answered without
 it. A serious problem gets one regeneration with the problems listed; whatever
 still fails is removed. An answer that leaves out a cross-referenced passage

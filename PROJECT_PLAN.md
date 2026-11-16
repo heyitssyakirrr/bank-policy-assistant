@@ -341,6 +341,9 @@ class GroundedAnswer(BaseModel):
 | 5 | Status agrees with content (`answered` needs statements; `not_covered` has none) | Fixable: correct the status |
 | 6 | Something valid is left | No: becomes `not_covered` (refusal) |
 | 7 | No cross-reference left out: a cited passage that depends on another given passage ("as required under paragraph 8.4") is answered with it (added 24 Oct) | Incomplete: one regeneration; if still incomplete, kept as is (nothing in it is wrong) |
+| 8 | v2: the summary gives the month and year of a cited rule not yet in force (§14.3) | Fixable: code adds "This applies from <date>." |
+| 9 | v2: at most 6 statements (§14.4) | Fixable: keep the first six |
+| 10 | v2: an "action" or "information" statement telling the customer to complain or escalate cites a passage about complaints or redress (§14.7) | Fixable: drop the statement |
 
 - Fixable problems are corrected silently and recorded in the audit log.
 - Serious problems mean one regeneration, with feedback listing the problems.
@@ -477,7 +480,8 @@ Recorded here so the plan stays the source of truth:
   `low` (default thinking made the planner take ~11 s; low takes ~3 s), the
   generator `medium` (at low it ignored a fetched cross-reference: e-KYC
   8.10 answered without 8.4). A 20 s timeout, which Gemini uses as the
-  server deadline, so a stalled call (504) fails fast and is retried.
+  server deadline, so a stalled call (504) fails fast and is retried. The
+  judge, which runs only in evaluations, gets 90 s (`judge_timeout_s`, §14.7).
 - **Cross-references are marked by code (M4):** when a passage depends on
   another given passage of the same document ("as required under / in
   relation to / subject to paragraph X", lists and ranges included,
@@ -970,6 +974,7 @@ verifies, shown only when opened.
 - Statements grouped as **Your bank must** (S, or binding unmarked text),
   **Your bank should / may** (G), **What you can do** (a step the documents
   give the customer: report, complain, refer to FMOS), **Good to know**.
+- Unsupported complaint steps are dropped by code (verifier check 10, §14.7).
 - Limits: at most 6 statements, enforced by code (verifier check 9 keeps the
   first six; the generator lists the most important first); the summary (at
   most 50 words) and each statement (at most 30) are limited by the prompt
@@ -996,3 +1001,34 @@ cards, rules not yet in force, and a follow-up. Syakir runs the evaluation.
 - **N5** golden set; Syakir runs the evaluation; fix failures.
 - **N6** docs, merge into `feat/agentic-rag`; Syakir pushes and updates the
   Streamlit secrets and Qdrant Cloud.
+
+### 14.7 After the first evaluation (16 Nov)
+The first full run (`evals/results/20261028-0013-full`) and a review in the
+app changed these, each with Syakir's OK:
+- **Verifier check 10.** An "action" or "information" statement telling the
+  customer to complain or escalate must cite a passage about complaints or
+  redress (or any Complaints Handling passage: `about_complaints` in the
+  manifest); otherwise code drops it (a recorded fix). A "must" or
+  "should_or_may" with a complaint clause tacked on is kept: it still states
+  a real rule. "Dispute" doesn't count: in these documents it means a
+  disputed transaction. The generator liked to
+  end answers with "you can complain to your bank" cited to a card-fee rule:
+  16 of the 17 statements the judge marked unsupported.
+- **Next steps in every problem answer.** When the customer describes a
+  problem, 1 or 2 statements are the next steps a passage gives (report at
+  once, police report, provisional credit, FMOS). The first answer to the
+  scam example said only what the bank must not do.
+- **Nearby passages are not an answer.** The generator returns not_covered
+  when no passage answers what was asked (traditional mode had refused 0 of
+  6 out-of-scope questions; v1 refused all). CCRIS reporting is in scope
+  for the planner (a scam question about CCRIS had been refused).
+- **8 passages per search, not 5** (`rerank_top_n`). Most retrieval misses
+  were a sibling paragraph ranked 6th to 8th (RRF 9.6 beside 9.13). The
+  retrieval ablation keeps its @5 metrics, comparable with v1; the gain is
+  measured by evidence and citation recall in the full run.
+- **The judge has its own 90 s deadline** (`judge_timeout_s`); 20 s timed
+  out about 50 judge calls and every cross-check call.
+- **Claude Code runs the full evaluations** during the pre-deploy review
+  (Syakir, 16 Nov), logging every call in the quota ledger.
+- **Ask page: compact.** Short topic cards and the example questions first;
+  the full topic text stays on the Guide page.

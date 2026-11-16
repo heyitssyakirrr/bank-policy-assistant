@@ -17,11 +17,11 @@ from app.agent.verification import (
 )
 
 
-def ev(eid: str, text: str, provision: str | None = "S") -> Evidence:
+def ev(eid: str, text: str, provision: str | None = "S", document: str = "card") -> Evidence:
     return Evidence(
         id=eid,
         chunk_id=f"c{eid}",
-        document="card",
+        document=document,
         paragraph_id=eid,
         provision=provision,
         citation=f"e-KYC para {eid}",
@@ -254,3 +254,75 @@ def test_more_than_six_statements_keeps_the_first_six():
     report = check(answer(*statements), EVIDENCE)
     assert [s.text for s in report.answer.statements] == [f"point {n}" for n in range(6)]
     assert [i.check for i in report.fixes] == ["too_many_statements"] and report.passed
+
+
+# Real wording: FTFC 15.10 names the ombudsman; Credit Card 33.3's "dispute" is a disputed
+# transaction, not a complaint route; Complaints Handling 11.11 has none of the words.
+FTFC_15_10 = ev(
+    "E4",
+    "S 15.10 A FSP shall inform financial consumers of the availability of alternative dispute resolution "
+    "avenues such as the Ombudsman for Financial Services",
+    document="ftfc",
+)
+CARD_33_3 = ev(
+    "E5",
+    "S 33.3 Issuer shall not require cardholders to pay the disputed amount or impose any finance or other "
+    "charges on such amount during the investigation period, in the event of a dispute over any transaction amount.",
+)
+COMPLAINTS_11_11 = ev(
+    "E6",
+    "S 11.11 A FSP shall follow up with the relevant third party on the information or document required at "
+    "least once in every 5 working days.",
+    document="complaints",
+)
+ALL = [*EVIDENCE, FTFC_15_10, CARD_33_3, COMPLAINTS_11_11]
+COMPLAIN = "If your bank did not follow this rule, you can complain to it."
+
+
+def test_a_complaint_step_cited_to_an_unrelated_rule_is_dropped():
+    report = check(answer(stmt(obligation="must"), stmt(COMPLAIN, "action")), EVIDENCE)
+    assert [s.obligation for s in report.answer.statements] == ["must"]
+    assert [(i.check, i.statement) for i in report.fixes] == [("complaint_step_unsupported", 1)] and report.passed
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "You can ESCALATE the matter if your issuer ignores this.",
+        "If unresolved, you can take it to FMOS.",
+        "You can go to the Ombudsman for Financial Services.",
+    ],
+)
+def test_every_way_of_saying_complain_is_checked(text):
+    assert check(answer(stmt(text, "action")), EVIDENCE).answer.statements == []
+
+
+def test_a_disputed_transaction_is_not_a_complaint_route():
+    step = stmt(COMPLAIN, "action", ids=["E5"], quote="in the event of a dispute over any transaction amount")
+    report = check(answer(step), ALL)
+    assert report.answer.status == "not_covered" and not report.answer.statements
+
+
+@pytest.mark.parametrize(
+    ("ids", "quote"),
+    [
+        (["E4"], "alternative dispute resolution avenues such as the Ombudsman"),
+        (["E1", "E4"], "alternative dispute resolution avenues such as the Ombudsman"),
+        (["E6"], "follow up with the relevant third party"),  # any Complaints Handling passage
+    ],
+)
+def test_a_complaint_step_cited_to_a_complaints_passage_is_kept(ids, quote):
+    step = stmt(COMPLAIN, "action", ids=ids, quote=quote)
+    report = check(answer(step), ALL)
+    assert report.answer.statements == [step] and not report.fixes
+
+
+def test_a_complaint_step_labelled_information_is_checked_too():
+    assert check(answer(stmt(COMPLAIN, "information")), EVIDENCE).answer.statements == []
+
+
+@pytest.mark.parametrize("obligation", ["must", "should_or_may"])
+def test_a_rule_with_a_complaint_clause_is_left_to_the_judge(obligation):
+    rule = stmt("Your bank must get Board approval, and you can complain if it didn't.", obligation)
+    report = check(answer(rule), EVIDENCE)
+    assert report.answer.statements == [rule] and not report.fixes

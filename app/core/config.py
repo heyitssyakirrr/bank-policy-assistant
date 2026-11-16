@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     # --- reranking (Cohere)
     rerank_model: str = "rerank-v4.0-pro"  # "rerank-v4.0-fast" trades some quality for latency
-    rerank_top_n: int = 5  # chunks kept after reranking = what the LLM will read
+    rerank_top_n: int = 8  # chunks kept after reranking = what the LLM reads (5 cut off sibling paragraphs: §14)
     rerank_calls_per_minute: int = 10  # Cohere trial key limit
 
     # --- LLM roles: "<provider>:<model>", built with LangChain's init_chat_model.

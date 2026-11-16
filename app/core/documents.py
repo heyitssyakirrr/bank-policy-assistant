@@ -25,6 +25,7 @@ class PolicyDocument(BaseModel):
     file: str  # the PDF in app/data/raw_pdfs, opened at the cited page
     name_pattern: str  # how users name it, e.g. "\\bcredit[- ]cards?\\b"
     summary: str  # what customers can ask it about: the planner's catalogue
+    about_complaints: bool = False  # any passage of it can back a "you can complain" step (verifier check 10)
 
     def is_named_in(self, text: str) -> bool:
         return re.search(self.name_pattern, text, re.IGNORECASE) is not None
@@ -33,7 +34,9 @@ class PolicyDocument(BaseModel):
 @cache
 def policy_documents(path: Path = MANIFEST_PATH) -> tuple[PolicyDocument, ...]:
     entries = yaml.safe_load(path.read_text(encoding="utf-8"))["documents"]
-    return tuple(PolicyDocument.model_validate({k: e.get(k) for k in PolicyDocument.model_fields}) for e in entries)
+    return tuple(
+        PolicyDocument.model_validate({k: e[k] for k in PolicyDocument.model_fields if k in e}) for e in entries
+    )
 
 
 def document(code: str) -> PolicyDocument | None:
@@ -41,6 +44,7 @@ def document(code: str) -> PolicyDocument | None:
 
 
 DOCUMENT_CODES: tuple[str, ...] = tuple(d.code for d in policy_documents())
+COMPLAINT_DOCUMENTS: frozenset[str] = frozenset(d.code for d in policy_documents() if d.about_complaints)
 
 
 def short_title(code: str) -> str:
