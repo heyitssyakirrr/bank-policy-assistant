@@ -53,8 +53,8 @@ st.markdown(
     "- The model never types a citation: it refers to passages by label (E1, E2…) and code turns each "
     "label into the paragraph and page.\n"
     "- Code checks every statement: the label exists, the quote really is in that passage, a MUST is not "
-    "backed only by guidance (G), a rule not yet in force says from when, and a passage the answer depends "
-    "on is not left out. One failed check means one rewrite with the problems listed; whatever still fails "
+    'backed only by guidance (G), a rule not yet in force says from when, a "you can complain" step '
+    "cites a passage about complaints, and a passage the answer depends on is not left out. One failed check means one rewrite with the problems listed; whatever still fails "
     "is removed.\n"
     "- MyKad (NRIC) numbers are masked before anything reaches the model, the logs or the database, and "
     "every answer is stored in an append-only audit log."

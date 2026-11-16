@@ -249,7 +249,7 @@ def render_turn(turn: dict[str, Any], backend: Backend, show_steps: bool = True)
             lines.append(f"- {statement['text']} {badges} :gray[{links}]")
         st.markdown(f"**:{title_color}[{title_icon} {title}]**\n\n" + "\n".join(lines))
     if turn.get("gaps"):
-        st.caption(f"Not covered by the documents: {turn['gaps']}")
+        st.caption(f":material/info: {turn['gaps']}")
     for note in turn["notes"]:
         st.caption(f":material/info: {note}")
 
