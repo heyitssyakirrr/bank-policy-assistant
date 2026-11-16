@@ -66,7 +66,7 @@ st.markdown(
     "broke a rule: only that the rule exists and how to complain.\n"
     "- Not covered yet: debt collection practices and the fees-and-charges guidelines (BNM documents the "
     "credit card rules refer to), investments, hire purchase.\n"
-    "- English only for now. Agentic answers take a few seconds longer than traditional ones.\n"
+    "- English only for now. An agentic answer takes about 8 s (up to about 20 s), a traditional one about 3 s.\n"
     "- This is a demo on free tiers, so the number of questions per day is limited."
 )
 st.caption("Based on BNM policy documents. Not legal or financial advice.")

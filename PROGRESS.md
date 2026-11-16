@@ -151,6 +151,9 @@ packaging.
 | 16 Nov 09:58 | Smoke after the evaluation fixes (check 10, complaint and coverage rules, CCRIS in scope): `--only` scam-4 scope-1 scope-4 card-3 card-2 rate-2 loan-3 two-1, both modes, `20261116-0958-only`. 28 `deepseek-flash`, 14 embeddings. Faithfulness 98% / 100%, no judge timeouts | 13 | 0 | 16 |
 | 16 Nov ~10:10 | UI review, local Streamlit: the scam example question (agentic). 3 `deepseek-flash` calls | 0 | 0 | ~3 |
 | 16 Nov 10:14 | **v2 full evaluation** (Claude Code, Syakir's OK), `20261116-1014-full`, commit 7f6d47c: 205 `deepseek-flash`, 93 embeddings. Agentic: outcome 100%, faithfulness 99%, evidence recall 94%; traditional: faithfulness 99%, refusals 50%. Cross-check: 6 `gemini-3.8-flash` calls, 2 answers checked (100% agreement), then the model was unavailable again | 89 | 0 | 99 |
+| 16 Nov 10:42 | Smoke after the wording fix (no 'passages', short gaps): 8 items, both modes, `20261116-1042-only`. 14 `deepseek-flash`. 'passage' in 1 of 16 answers (was 78 of 100) | 12 | 0 | 0 |
+| 16 Nov 10:46 | Smoke after next steps got their own slots: 6 problem questions, both modes, `20261116-1046-only`. 15 `deepseek-flash`. Next steps in 9 of 12 answers; faithfulness 97% / 100% | 12 | 0 | 0 |
+| 16 Nov 10:48 | **Second v2 full evaluation** (final prompts 2026-11-16.3), `20261116-1048-full`: 95 `deepseek-flash` (planner and reviewer cached). Agentic: outcome 100%, faithfulness 100%, citation recall 93%. Traditional: faithfulness 98%, refused 0 of 6 out-of-scope (answers 'BNM's rules don't say X' plus related rules). Cross-check: 3 `gemini-3.8-flash` calls, model overloaded, 0 checked | 81 | 0 | 5 |
 
 ---
 
