@@ -125,7 +125,7 @@ def judge_turns(turns: list[TurnResult], llm: ChatModelClient, cross: ChatModelC
 def _commit() -> str:
     try:
         # "-dirty": the run used uncommitted code, so the commit alone doesn't say what ran.
-        command = ["git", "describe", "--always", "--dirty"]
+        command = ["git", "describe", "--always", "--dirty", "--exclude=*"]  # the hash, never a tag name
         return subprocess.run(command, capture_output=True, text=True).stdout.strip()
     except OSError:
         return "unknown"

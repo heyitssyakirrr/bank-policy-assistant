@@ -57,7 +57,9 @@ headline = {  # tile label (short enough not to be cut) -> metric
     "Faithful": "faithfulness",
     "LLM calls": "llm_calls",
 }
-for column, (tile, metric) in zip(st.columns(len(headline)), headline.items(), strict=True):
+tiles = list(headline.items())
+columns = [column for _ in range(0, len(tiles), 2) for column in st.columns(2)]  # 2 x 2: 4 across cut the text
+for column, (tile, metric) in zip(columns, tiles, strict=True):
     label, share = MODE_METRICS[metric]
     agentic, traditional = by_mode["agentic"].get(metric), by_mode["traditional"].get(metric)
     column.metric(

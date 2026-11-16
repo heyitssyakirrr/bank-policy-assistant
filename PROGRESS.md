@@ -150,6 +150,7 @@ packaging.
 | 28 Oct ~01:00 | Judge probe (Claude Code): 4 judge calls at 20 s and 90 s, 6 `gemini-3.8-flash` (3 timeouts at 20 s; 503, disconnect, 504 at 90 s: the model was overloaded) | 4 | 0 | 0 |
 | 16 Nov 09:58 | Smoke after the evaluation fixes (check 10, complaint and coverage rules, CCRIS in scope): `--only` scam-4 scope-1 scope-4 card-3 card-2 rate-2 loan-3 two-1, both modes, `20261116-0958-only`. 28 `deepseek-flash`, 14 embeddings. Faithfulness 98% / 100%, no judge timeouts | 13 | 0 | 16 |
 | 16 Nov ~10:10 | UI review, local Streamlit: the scam example question (agentic). 3 `deepseek-flash` calls | 0 | 0 | ~3 |
+| 16 Nov 10:14 | **v2 full evaluation** (Claude Code, Syakir's OK), `20261116-1014-full`, commit 7f6d47c: 205 `deepseek-flash`, 93 embeddings. Agentic: outcome 100%, faithfulness 99%, evidence recall 94%; traditional: faithfulness 99%, refusals 50%. Cross-check: 6 `gemini-3.8-flash` calls, 2 answers checked (100% agreement), then the model was unavailable again | 89 | 0 | 99 |
 
 ---
 
