@@ -1031,6 +1031,13 @@ app changed these, each with Syakir's OK:
   measured by evidence and citation recall in the full run.
 - **The judge has its own 90 s deadline** (`judge_timeout_s`); 20 s timed
   out about 50 judge calls and every cross-check call.
+- **Answers talk to the customer.** No passage IDs and no "the passages
+  don't say" (78 of 100 answers in run 20261116-1014); the gaps line is one
+  short sentence or nothing.
+- **Don't assume facts.** When an exception depends on a fact the customer
+  didn't state, the answer gives the protection first and the exception as a
+  condition. Run 20261116-1116 led the scam answer with "you approved the
+  payment yourself", which the customer never said.
 - **Claude Code runs the full evaluations** during the pre-deploy review
   (Syakir, 16 Nov), logging every call in the quota ledger.
 - **Ask page: compact.** Short topic cards and the example questions first;

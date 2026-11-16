@@ -159,6 +159,7 @@ packaging.
 | 16 Nov 11:31 | Smoke after the 'don't assume facts' rule: scam-1 scam-4 card-13 scam-3 rate-1, both modes, `20261116-1131-only`. 11 `deepseek-flash` | 10 | 0 | 0 |
 | 16 Nov 11:33 | Smoke, scam-1 and scam-4 after 'lead with the protection', `20261116-1133-only`. 5 `deepseek-flash` | 4 | 0 | 0 |
 | 16 Nov 11:36 | **Final v2 full evaluation**, commit ae07ab2, prompts 2026-11-16.7, `20261116-1136-full`: 104 `deepseek-flash`, 4 embeddings. Agentic: outcome 100%, verified 100%, faithfulness 98%, citation recall 91%. Traditional: faithfulness 99%, refused 1 of 6 (accepted). Cross-check: 3 `gemini-3.8-flash` calls, overloaded. **Day total (16 Nov): about 400 `gemini-3.1-flash-lite`, 15 `gemini-3.8-flash`, about 640 `deepseek-flash`** | 86 | 0 | 4 |
+| 16 Nov ~12:10 | v2 screenshots for the docs (`scripts.screenshot_ui`): the scam answer replayed from the cache; Compare on "What does para 9.1 say?" asked twice (the first attempt timed out on a stale label). About 10 `deepseek-flash` | 0 | 0 | ~4 |
 
 ---
 

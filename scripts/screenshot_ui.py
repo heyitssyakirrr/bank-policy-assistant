@@ -1,13 +1,13 @@
 """Drive the Streamlit UI in a headless browser and save screenshots.
 
-    python -m scripts.screenshot_ui chat "Can a customer be onboarded without meeting face to face?"
-    python -m scripts.screenshot_ui compare "What does e-KYC paragraph 8.10 require?"
+    python -m scripts.screenshot_ui chat "Money left my account after I clicked a link in an SMS. Will my bank refund me?"
+    python -m scripts.screenshot_ui compare "What does para 9.1 say?"
     python -m scripts.screenshot_ui evaluation
     python -m scripts.screenshot_ui chat --open-history     # reopen the latest conversation: no API calls
 
 Needs the API and the UI running (uvicorn app.main:app; streamlit run ui/app.py)
 and Playwright (dev only: pip install playwright; playwright install chromium).
-Each question costs real API calls (3-5 Gemini calls per agentic answer).
+Each question costs real API calls (3-5 DeepSeek calls per agentic answer).
 """
 
 from __future__ import annotations
@@ -33,8 +33,8 @@ def ask_in_chat(page: Page, question: str) -> None:
 
 def ask_in_compare(page: Page, question: str) -> None:
     page.get_by_label("Question").fill(question)
-    page.get_by_role("button", name="Ask both").click()
-    page.get_by_text("What each mode cost").wait_for(timeout=ANSWER_TIMEOUT_MS * 2)
+    page.get_by_role("button", name="Compare").click()
+    page.get_by_text("What each mode did").wait_for(timeout=ANSWER_TIMEOUT_MS * 2)
 
 
 def main() -> None:

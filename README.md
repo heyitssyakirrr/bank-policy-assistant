@@ -170,7 +170,7 @@ python -m scripts.ask "I paid my credit card bill two days late and got a late f
 **Tests and evaluation:**
 
 ```bash
-pytest -q                                 # 362 tests, no API keys needed (a scripted fake LLM)
+pytest -q                                 # 382 tests, no API keys needed (a scripted fake LLM)
 python -m evals.run --full --estimate     # the calls a full evaluation would make
 python -m evals.run --full                # the golden set, both modes, judged
 ```
