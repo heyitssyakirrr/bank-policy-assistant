@@ -85,12 +85,6 @@ question = st.chat_input(
 if not state.turns:
     intro = st.empty()
     with intro.container():
-        items = list(TOPICS.items())
-        for row in range(0, len(items), 3):
-            for column, (name, scope) in zip(st.columns(3, gap="medium"), items[row : row + 3], strict=False):
-                with column.container(border=True):
-                    st.markdown(f"**{name}**")
-                    st.caption(scope)
         st.pills(
             "Try a question",
             list(EXAMPLES),
@@ -98,9 +92,15 @@ if not state.turns:
             on_change=ask_example,
             help=" ".join(f"{q} {what}." for q, what in EXAMPLES.items()),
         )
+        st.caption("What you can ask about")
+        items = list(TOPICS.items())
+        for row in range(0, len(items), 3):
+            for column, (name, topic) in zip(st.columns(3), items[row : row + 3], strict=False):
+                with column.container(border=True):
+                    st.markdown(f"{topic.icon} **{name}**  \n:gray[{topic.short}]")
         st.caption(
-            ":material/menu_book: Not sure what to ask? The **Guide** in the sidebar explains what each "
-            "document covers, and lists questions with the answers to expect."
+            ":material/menu_book: The **Guide** in the sidebar lists everything each topic covers, "
+            "with questions to try and the answers to expect."
         )
         left = questions_left()
         if left is not None:

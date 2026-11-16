@@ -17,6 +17,12 @@ class GuideQuestion(NamedTuple):
     check: str  # the paragraphs to read
 
 
+class Topic(NamedTuple):
+    icon: str
+    short: str  # one line on the Ask page
+    scope: str  # the full list on the Guide page
+
+
 class QuestionSet(NamedTuple):
     questions: list[GuideQuestion]
     agentic_only: bool = False  # these show what the agent adds: asked in agentic mode
@@ -26,29 +32,41 @@ class QuestionSet(NamedTuple):
 # documents only loosely (complaints are in FTFC, Complaints Handling and Credit
 # Card 33), so they are written here rather than taken from the manifest's summaries.
 TOPICS = {
-    "Credit cards": (
+    "Credit cards": Topic(
+        ":material/credit_card:",
+        "Fees, limits, unwanted cards",
         "Who can get a card, the minimum payment, late charges, the interest-free period, cards and limit "
-        "increases you never asked for, telemarketing, disputed charges, closing a card. Islamic cards too."
+        "increases you never asked for, telemarketing, disputed charges, closing a card. Islamic cards too.",
     ),
-    "Personal loans and BNPL": (
+    "Personal loans and BNPL": Topic(
+        ":material/payments:",
+        "Tenure, offers, late fees",
         "Maximum tenure, 'pre-approved' offers, Buy Now Pay Later checks, late fees and reminders, and the "
-        "flat-rate ban and other rules that start on 1 January 2027."
+        "flat-rate ban and other rules that start on 1 January 2027.",
     ),
-    "Floating loan rates": (
+    "Floating loan rates": Topic(
+        ":material/trending_up:",
+        "When your instalment changes",
         "How your floating rate follows the Standardised Base Rate (SBR) and BNM's OPR, how fast your "
-        "instalment changes, the notice you get, older BR/BLR loans, children's savings rates."
+        "instalment changes, the notice you get, older BR/BLR loans, children's savings rates.",
     ),
-    "Scams and unauthorised transactions": (
+    "Scams and fraud": Topic(
+        ":material/gpp_maybe:",
+        "Money taken from your account",
         "What to do when money leaves your account, when the bank can't make you pay, how the investigation "
-        "works, and provisional credit while you wait."
+        "works, and provisional credit while you wait.",
     ),
-    "Complaints": (
+    "Complaints": Topic(
+        ":material/forum:",
+        "Reply times, where to go next",
         "How to complain, the bank's reply times (next working day, 5 or 20 working days), updates, the "
-        "written decision, and the Financial Markets Ombudsman Service (FMOS)."
+        "written decision, and the Financial Markets Ombudsman Service (FMOS).",
     ),
-    "Fair treatment": (
+    "Fair treatment": Topic(
+        ":material/balance:",
+        "Unfair terms, pressure selling",
         "Unfair contract terms, pressure selling, suitable advice, insurance claim rejections, and extra care "
-        "for vulnerable customers such as the elderly."
+        "for vulnerable customers such as the elderly.",
     ),
 }
 

@@ -29,10 +29,10 @@ st.caption(
 st.subheader("What you can ask about")
 items = list(TOPICS.items())
 for row in range(0, len(items), 3):
-    for column, (name, summary) in zip(st.columns(3, gap="medium"), items[row : row + 3], strict=False):
+    for column, (name, topic) in zip(st.columns(3, gap="medium"), items[row : row + 3], strict=False):
         with column.container(border=True):
-            st.markdown(f"**{name}**")
-            st.caption(summary)
+            st.markdown(f"{topic.icon} **{name}**")
+            st.caption(topic.scope)
 
 st.subheader("Questions to try")
 st.caption(
