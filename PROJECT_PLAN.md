@@ -1032,3 +1032,11 @@ app changed these, each with Syakir's OK:
   (Syakir, 16 Nov), logging every call in the quota ledger.
 - **Ask page: compact.** Short topic cards and the example questions first;
   the full topic text stays on the Guide page.
+- **Accepted limit: traditional mode rarely refuses.** It has no planner, so
+  an out-of-scope question (a bank's live rate, a CTOS score, which card to
+  pick) still reaches the generator with nearby passages, and the generator
+  answers "BNM's rules don't say X" followed by related rules: 3 of 6
+  refused in one full run, 0 of 6 in the next. Agentic mode refuses all 6
+  and is the default. Syakir chose to keep it (16 Nov): a code refusal step
+  would give traditional mode a planner in all but name and blur the
+  comparison.

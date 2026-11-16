@@ -66,6 +66,8 @@ st.markdown(
     "broke a rule: only that the rule exists and how to complain.\n"
     "- Not covered yet: debt collection practices and the fees-and-charges guidelines (BNM documents the "
     "credit card rules refer to), investments, hire purchase.\n"
+    "- Traditional mode has no planner, so for a question the documents don't cover it often says what the "
+    "rules don't cover and lists related rules instead of declining; Agentic mode declines.\n"
     "- English only for now. An agentic answer takes about 8 s (up to about 20 s), a traditional one about 3 s.\n"
     "- This is a demo on free tiers, so the number of questions per day is limited."
 )

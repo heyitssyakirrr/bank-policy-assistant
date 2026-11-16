@@ -280,6 +280,8 @@ bank-policy-assistant/
 - Syakir chose: next steps in every problem answer; 8 passages per search;
   a compact Ask page; Claude Code may run full evaluations during the
   pre-deploy review. Details and reasons: PROJECT_PLAN.md §14.7.
+- Syakir accepted that traditional mode rarely refuses out-of-scope
+  questions (0 to 3 of 6; agentic 6 of 6): a known limit, not fixed in code.
 
 **v2 build decisions (2026-10-27)**
 - *Ingestion, checked one document at a time.* Every S/G marker was compared
