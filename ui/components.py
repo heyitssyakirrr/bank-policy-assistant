@@ -94,11 +94,15 @@ def _health(_backend: Backend) -> dict[str, Any]:
     return _backend.health()
 
 
-def health_line(backend: Backend) -> None:
+def health_line(backend: Backend, extra: str = "") -> None:
+    """The sidebar's status line: "Ready · 18 questions left", the index size on hover."""
     status = _health(backend)
     if status.get("status") == "ok":
         points = status.get("qdrant", {}).get("points")
-        st.caption(":material/check_circle: Ready" + (f" · {points:,} passages indexed" if points else ""))
+        st.caption(
+            ":green[:material/check_circle:] Ready" + extra,
+            help=f"{points:,} passages indexed" if points else None,
+        )
     else:
         st.caption(":material/warning: Some services are unavailable: answers may fail.")
 

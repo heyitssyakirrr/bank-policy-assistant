@@ -15,7 +15,7 @@ state.setdefault("turns", [])
 state.setdefault("topic", next(iter(TOPICS)))
 
 PAGE_CSS = """
-.st-key-hero { margin: 1.5rem 0 1.25rem; }
+.st-key-hero { margin: .75rem 0 .9rem; }
 .st-key-hero, .st-key-hero [data-testid="stMarkdownContainer"], .st-key-hero h1,
 .st-key-hero [data-testid="stCaptionContainer"] { text-align: center; width: 100%; }
 .st-key-hero [data-testid="stMarkdownContainer"], .st-key-hero [data-testid="stCaptionContainer"] { margin-bottom: 0 !important; }
@@ -29,8 +29,11 @@ PAGE_CSS = """
 .st-key-questions button span[data-has-shortcut] { flex-direction: row-reverse; justify-content: space-between; }
 .st-key-questions button p { font-size: .9rem; text-align: left; }
 @media (max-width: 640px) {
-  .st-key-hero { margin: .25rem 0 .75rem; }
-  .st-key-hero span[role="img"] { display: none; }
+  .st-key-hero { margin: 0 0 .5rem; }
+  .st-key-hero span[role="img"], .st-key-hero [data-testid="stCaptionContainer"] { display: none !important; }
+  .st-key-hero h1 { font-size: 1.2rem !important; padding-top: 0; }
+  .st-key-topics button { padding: .5rem .2rem .45rem; }
+  .st-key-questions button { padding-top: .35rem; padding-bottom: .35rem; }
   .st-key-topics [data-testid="stHorizontalBlock"] { flex-wrap: wrap; gap: .5rem; }
   .st-key-topics [data-testid="stColumn"] { flex: 1 1 calc(33.3% - .5rem) !important; min-width: calc(33.3% - .5rem) !important; }
 }

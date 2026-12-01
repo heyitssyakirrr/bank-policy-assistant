@@ -15,7 +15,7 @@ import streamlit as st
 BLUE, GREEN, AMBER = "#378ADD", "#1D9E75", "#BA7517"
 
 BASE_CSS = f"""
-.stMainBlockContainer {{ max-width: 860px; padding-top: 4.25rem; padding-bottom: 6rem; }}
+.stMainBlockContainer {{ max-width: 860px; padding-top: 4.25rem; padding-bottom: 2.5rem; }}
 [data-testid="stBottomBlockContainer"] {{ max-width: 860px; }}
 [data-testid="stChatInput"] > div {{ padding: .3rem .5rem .3rem 1rem; }}
 [data-testid="stChatInput"] textarea {{ min-height: 2rem !important; }}
@@ -55,7 +55,14 @@ div[class*="st-key-suggestions_"] button {{ height: auto; max-width: 100%; }}
 div[class*="st-key-suggestions_"] button * {{ white-space: normal !important; text-overflow: clip !important; }}
 div[class*="st-key-suggestions_"] button p {{ font-size: .85rem; text-align: left; }}
 
-[data-testid="stSidebarUserContent"] {{ padding-top: 1rem; }}
+[data-testid="stSidebarUserContent"] {{ padding-top: 1rem; padding-bottom: 1rem; }}
+/* The sidebar's stack fills the window, and the block of page links and status sits at its end. */
+[data-testid="stSidebarUserContent"] [data-testid="stVerticalBlock"]:has(> [data-testid="stLayoutWrapper"] > .st-key-sidebar_bottom) {{
+  min-height: calc(100vh - 6.5rem); }}
+[data-testid="stLayoutWrapper"]:has(> .st-key-sidebar_bottom) {{ margin-top: auto; }}
+.st-key-sidebar_status {{ border-top: 1px solid rgba(128,128,128,.22); padding-top: .5rem; margin-top: .35rem; }}
+[data-testid="stSidebarUserContent"] [data-testid="stPageLink"] a {{ padding: .3rem .55rem; }}
+.st-key-sidebar_brand [data-testid="stPageLink"] a {{ background: transparent; font-size: 1rem; padding-left: 0; }}
 .st-key-recents button {{ justify-content: flex-start; text-align: left; min-height: 0; padding: .3rem .55rem; }}
 .st-key-recents button p {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .875rem; }}
 .st-key-recents button > div, .st-key-recents button span[data-has-shortcut] {{ width: 100%; min-width: 0; }}

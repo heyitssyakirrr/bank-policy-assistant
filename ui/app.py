@@ -31,7 +31,8 @@ api = backend()
 state = st.session_state
 
 with st.sidebar:
-    st.page_link(ask, label="**BNM Policy Assistant**", icon=":material/account_balance:")  # back to the current chat
+    with st.container(key="sidebar_brand"):  # the app name, back to the current chat
+        st.page_link(ask, label="**BNM Policy Assistant**", icon=":material/account_balance:")
     if st.button("New chat", icon=":material/edit_square:", width="stretch"):
         state.conversation_id, state.turns = None, []
         st.switch_page(ask)
@@ -52,12 +53,11 @@ with st.sidebar:
                     if state.turns:
                         use_mode(state.turns[-1]["mode"])
                     st.switch_page(ask)
-    st.divider()
-    for other in others:
-        st.page_link(other)
-    health_line(api)
-    left = questions_left()
-    if left is not None:
-        st.caption(f"{left} questions left in this session")
+    with st.container(key="sidebar_bottom", gap=None):  # pinned to the bottom of the sidebar (ui/styles.py)
+        for other in others:
+            st.page_link(other)
+        left = questions_left()
+        with st.container(key="sidebar_status"):
+            health_line(api, f" · {left} questions left" if left is not None else "")
 
 page.run()

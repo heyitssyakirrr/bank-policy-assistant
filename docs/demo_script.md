@@ -11,7 +11,7 @@ v1's script (compliance staff, e-KYC/AML) is in git at the tag `v1-submitted`.
    rights*. It does only after HANDOFF A8 step 6 (index copy, merge, push).
 2. Open the link: an app idle for days shows a wake-up button and takes a
    minute to start.
-3. Check the sidebar says *Ready · 676 passages indexed*, and the toggle in the
+3. Check the bottom of the sidebar says *Ready* (hover the ⓘ: *676 passages indexed*), and the toggle in the
    top bar is on **Agentic**.
 4. **Warm up:** ask each demo question once (steps 2–6). The response cache
    (`LIVE_RESPONSE_CACHE`) then replays them in about a second if a model is

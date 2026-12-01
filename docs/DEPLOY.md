@@ -101,7 +101,7 @@ Gemini's quota does (3 pm Malaysia time, 4 pm from 1 November).
 The first start takes a few minutes (installing, then building the stack).
 Then, on the live link:
 
-1. The sidebar says **Ready · 676 passages indexed**.
+1. The bottom of the sidebar says **Ready**; hovering its ⓘ shows **676 passages indexed**.
 2. Ask "I paid my credit card bill two days late and got a late fee. Is that
    allowed?" in agentic mode: the answer has **Your bank must** statements
    citing Credit Card PD 13.3 (the 4-day grace period) and 20.2 (the cap).
