@@ -30,6 +30,7 @@ OUTCOME_BADGES = {
     "clarify": ("Needs clarification", "blue", ":material/help:"),
     "out_of_scope": ("Outside the documents", "gray", ":material/block:"),
     "small_talk": ("Hello", "gray", ":material/waving_hand:"),
+    "unavailable": ("Couldn't answer right now", "red", ":material/cloud_off:"),
 }
 # Group order and titles: the bank's duties, then the customer's own steps, then the rest.
 OBLIGATION_GROUPS = {

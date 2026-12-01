@@ -30,7 +30,7 @@ from app.services.retrieval_service import ParagraphLookup
 from app.services.search_service import SearchResult
 from app.services.selection import Candidate
 
-Outcome = Literal["answer", "out_of_scope", "small_talk", "clarify"]
+Outcome = Literal["answer", "out_of_scope", "small_talk", "clarify", "unavailable"]  # unavailable: an outage
 
 
 class SearchTool(Protocol):

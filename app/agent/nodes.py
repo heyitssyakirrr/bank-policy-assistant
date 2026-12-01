@@ -25,6 +25,9 @@ logger = logging.getLogger("app.agent")
 
 MAX_GENERATIONS = 2  # the first answer plus one regeneration after a failed verification
 UNAVAILABLE_SUMMARY = "The answer service is temporarily unavailable. Please try again in a minute."
+SEARCH_UNAVAILABLE_SUMMARY = (
+    "The search is temporarily unavailable, so I couldn't check the policy documents. Please try again in a minute."
+)
 
 
 def search_record(result: SearchResult) -> dict[str, Any]:
@@ -51,9 +54,18 @@ def answer_evidence(state: AgentState) -> list[Evidence]:
     return [e for e in evidence if e.id in relevant]
 
 
+def every_search_failed(state: AgentState) -> bool:
+    """Every search and lookup raised (Qdrant down): no evidence says nothing about the documents."""
+    log = state.get("search_log") or []
+    return bool(log) and all(record.get("error") for record in log)
+
+
 def generate_answer(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     evidence = answer_evidence(state)
     generations = state.get("generations", 0) + 1
+    if not evidence and every_search_failed(state):  # an outage, not a refusal: never "not in the documents"
+        answer = GroundedAnswer(status="not_covered", summary=SEARCH_UNAVAILABLE_SUMMARY)
+        return {"answer": answer, "generations": generations, "outcome": "unavailable"}
     if not evidence:  # nothing relevant: refuse without spending an LLM call
         answer = GroundedAnswer(status="not_covered", summary=NOT_COVERED_SUMMARY)
         return {"answer": answer, "generations": generations}
@@ -67,11 +79,12 @@ def generate_answer(state: AgentState, runtime: Runtime[AgentContext]) -> dict[s
         logger.error(f"generator failed: {exc}")
         verifications = state.get("verifications", [])
         if verifications:  # a regeneration failed: keep the verified part of the first answer
-            fallback = finalize(verifications[-1])
+            fallback, outcome = finalize(verifications[-1]), "answer"
         else:
-            fallback = GroundedAnswer(status="not_covered", summary=UNAVAILABLE_SUMMARY)
+            fallback, outcome = GroundedAnswer(status="not_covered", summary=UNAVAILABLE_SUMMARY), "unavailable"
         return {
             "answer": fallback,
+            "outcome": outcome,
             "generations": generations,
             "feedback": None,
             "notes": ["Generator unavailable."],

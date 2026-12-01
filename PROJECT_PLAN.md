@@ -1040,6 +1040,12 @@ app changed these, each with Syakir's OK:
   payment yourself", which the customer never said.
 - **Claude Code runs the full evaluations** during the pre-deploy review
   (Syakir, 16 Nov), logging every call in the quota ledger.
+- **An outage is never a refusal** (1 Dec). When every search fails (the
+  free Qdrant Cloud cluster was suspended after two idle weeks), the turn's
+  outcome is `unavailable`: "the search is temporarily unavailable, please
+  try again", a red "Couldn't answer right now" badge, and an error in the
+  evaluation. Before, an empty result read as "Not in the documents". The
+  same holds when the generator is down.
 - **Ask page: compact** (redesigned 16 Nov after Syakir's review of the live
   app): a small header with a divider, six colour-tinted topic tiles in one
   row (3 x 2 on a phone) under *What happened?*, the selected topic's example

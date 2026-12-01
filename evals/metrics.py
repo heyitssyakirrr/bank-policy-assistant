@@ -51,7 +51,7 @@ def coverage(found: Sequence[str], gold: Sequence[str]) -> float:
 def observed_outcome(outcome: str, status: str, degraded: bool = False) -> str:
     """What the system did, in the golden set's terms: answer, refuse, clarify,
     or error (an exception, or a model outage that forced a fallback answer)."""
-    if degraded or status in ("error", "cancelled"):
+    if degraded or status in ("error", "cancelled") or outcome == "unavailable":
         return "error"
     if outcome == "clarify":
         return "clarify"

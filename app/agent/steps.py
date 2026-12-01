@@ -66,6 +66,8 @@ def describe_step(node: str, update: dict[str, Any]) -> list[str]:
                 lines = [f"Reviewed evidence: missing {review.missing_information or 'information'}"]
                 lines += [f"Following cross-reference {_paragraph(r)}" for r in review.cross_references]
                 lines += [f"Searching again: '{s.query}'" for s in review.follow_up_searches]
+        case "generate_answer" if update.get("outcome") == "unavailable":
+            lines = ["No answer written: a service it needs is unavailable"]
         case "generate_answer":
             answer = update["answer"]
             lines = [f"Writing answer: {answer.status.replace('_', ' ')}, {len(answer.statements)} statements"]

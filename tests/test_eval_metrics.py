@@ -385,3 +385,7 @@ def test_the_estimate_books_calls_on_the_models_that_will_answer(monkeypatch, de
     judge = quota_name(role_models("judge")[0])
     assert f"expected {planner}" in calls and f"expected {judge}" in calls
     assert (planner == "deepseek-flash") is bool(deepseek_key)  # no key: the Gemini fallback answers
+
+
+def test_an_outage_counts_as_an_error_never_as_a_refusal():
+    assert observed_outcome("unavailable", "not_covered") == "error"

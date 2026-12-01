@@ -8,7 +8,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app.agent.budget import Budget
 from app.agent.checkpoint import state_serializer
 from app.agent.graph import build_agentic_graph
-from app.agent.nodes import UNAVAILABLE_SUMMARY
+from app.agent.nodes import SEARCH_UNAVAILABLE_SUMMARY, UNAVAILABLE_SUMMARY
 from app.agent.responses import GREETING, OUT_OF_SCOPE
 from app.agent.schemas import EvidenceReview, GroundedAnswer, ParagraphRef, QueryPlan, SearchRequest, Statement
 from app.agent.state import AgentContext, turn_input
@@ -246,6 +246,20 @@ def test_one_failing_search_branch_keeps_the_others_evidence():
     assert any(record.get("error") == "TimeoutError" for record in state["search_log"])
 
 
+def test_every_search_failing_is_an_outage_not_a_refusal():
+    """Qdrant down: no evidence must not read as "the documents don't cover this"."""
+
+    class DownSearch(FakeSearch):
+        def search(self, question, documents=(), paragraph_refs=None):
+            raise ConnectionError("qdrant")
+
+    no_evidence = review(sufficient=False, relevant=[])
+    llm = ScriptedLLM(planner=[plan(searches=["technology", "face-to-face"])], reviewer=[no_evidence])
+    state = build_agentic_graph().invoke(turn_input("Q?"), context=AgentContext(llm=llm, search=DownSearch(CORPUS)))
+    assert state["outcome"] == "unavailable" and state["answer"].summary == SEARCH_UNAVAILABLE_SUMMARY
+    assert "generator" not in llm.roles()  # no LLM call is spent on an answer that cannot be grounded
+
+
 def test_search_and_lookup_run_together():
     llm = ScriptedLLM(
         planner=[plan(route="search_and_lookup", searches=["technology"], refs=[("ftfc", "8.2")])],
@@ -263,6 +277,7 @@ def test_generator_down_in_agentic_mode_returns_a_notice():
     )
     state, _ = run(llm)
     assert state["answer"].summary == UNAVAILABLE_SUMMARY and state["llm_calls"] == 4  # failed attempts count
+    assert state["outcome"] == "unavailable"
 
 
 def test_time_budget_stops_the_loop():
