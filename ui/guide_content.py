@@ -240,7 +240,7 @@ QUESTIONS: dict[str, QuestionSet] = {
 TERMS = {
     "Your bank must": "a Standard (S): an obligation, the paragraph says shall or must",
     "Your bank should or may": "Guidance (G): encouraged, not required",
-    "What you can do": "a step the documents give you: report, complain, go to FMOS",
+    "What you can do now": "a step the documents give you: report, complain, go to FMOS",
     "FSP / FI / issuer": "how the documents say your bank, card issuer or financing provider",
     "OPR": "Overnight Policy Rate: BNM's main interest rate",
     "SBR": "Standardised Base Rate: the reference rate for floating loans, moving with the OPR",
@@ -252,10 +252,12 @@ TERMS = {
 }
 
 READING_AN_ANSWER = (
-    "Reading an answer: **In short** answers your question directly. **Your bank must** lists the bank's "
-    "obligations; **What you can do** the steps open to you; **Your bank should or may** guidance; **Good to "
-    "know** background. A badge such as *From 1 January 2027* means the rule isn't in force yet. **What the "
-    "policy says** shows each cited passage with a link to the PDF page. *Citations verified* means code "
+    "Reading an answer: a chip such as **Possibly** and one sentence answer your question directly. **Your "
+    "bank must** lists the bank's obligations; **What you can do now** the steps open to you; **Your bank "
+    "should or may** guidance; **Good to know** background. A small chip such as *9.6* is the paragraph "
+    "behind a point: hover for the full reference, click to open the PDF. A badge such as *From 1 January "
+    "2027* means the rule isn't in force yet. **Sources and how it was answered** shows each cited passage "
+    "and the agent's steps. *Citations verified* means code "
     "checked that every statement's quote is in the passage it cites, that no MUST rests only on guidance, "
     "and that a rule not yet in force is dated. It doesn't check that the answer is complete. Not legal or "
     "financial advice."

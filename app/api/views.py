@@ -26,7 +26,8 @@ SNIPPET_CHARS = 400
 
 class SourceView(BaseModel):
     id: str  # "E3"
-    label: str  # "Credit Card PD 13.3 (S)": short enough for a citation chip
+    label: str  # "Credit Card PD 13.3 (S)": the reference in full, shown on hover
+    paragraph: str = ""  # "13.3", "App. III para 1": the citation chip's text
     citation: str  # "Credit Card and Credit Card-i Policy Document, para 13.3 (S), p. 8"
     document: str
     provision: str | None  # "S" | "G" | None
@@ -64,6 +65,7 @@ class TurnView(BaseModel):
     summary: str
     statements: list[StatementView]
     gaps: str | None
+    suggested_questions: list[str] = []  # the generator's next questions for the customer (cleaned by code)
     sources: list[SourceView]  # only the passages the answer cites
     verified: bool
     notes: list[str]
@@ -107,6 +109,7 @@ def source_view(evidence: dict[str, Any], today: date | None = None) -> SourceVi
     return SourceView(
         id=evidence["id"],
         label=f"{short_title(evidence['document'])} {paragraph}{marker}",
+        paragraph=paragraph,
         citation=evidence["citation"],
         document=evidence["document"],
         provision=evidence.get("provision"),
@@ -145,6 +148,7 @@ def turn_view(turn: Turn, events: Sequence[TurnEvent]) -> TurnView:
             for s in statements
         ],
         gaps=answer.get("gaps"),
+        suggested_questions=answer.get("suggested_questions", []),
         sources=[source_view(evidence[i]) for i in cited if i in evidence],
         verified=bool(verifications) and not verifications[-1].get("serious"),
         notes=turn.notes,

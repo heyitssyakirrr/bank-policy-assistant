@@ -7,6 +7,7 @@ the difference is only in who decides the steps.
 
 import streamlit as st
 
+from ui import styles
 from ui.backend import backend
 from ui.components import can_ask, render_turn, result_badge, stream_turn
 
@@ -30,6 +31,7 @@ def use_example() -> None:
     st.session_state.compare_example = None
 
 
+styles.apply()
 st.title("Compare modes")
 st.caption(
     "The same question, answered both ways. Both modes share the search engine, the generator (which writes "
@@ -55,7 +57,7 @@ if submitted and question.strip() and can_ask(count=2):
     results["question"] = question
     for mode, panel in panels.items():
         with panel:
-            asked = stream_turn(api, question, mode, conversation_id=None)
+            asked = stream_turn(api, question, mode, conversation_id=None, remember=False)
         results[mode], results[f"{mode}_error"] = asked.turn, asked.error
     st.rerun()
 

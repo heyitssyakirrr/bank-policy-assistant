@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.db.models import Conversation, Feedback, Turn, TurnEvent, utcnow
 
-TITLE_CHARS = 80
+STORED_TITLE_CHARS = 80  # the question stands in as the title until a turn is answered
 
 
 class AuditRepository:
@@ -28,11 +28,13 @@ class AuditRepository:
         with self._sessions.begin() as session:
             if conversation_id is not None and session.get(Conversation, conversation_id) is not None:
                 return conversation_id
-            conversation = Conversation(id=conversation_id or uuid.uuid4(), title=first_question[:TITLE_CHARS])
+            conversation = Conversation(id=conversation_id or uuid.uuid4(), title=first_question[:STORED_TITLE_CHARS])
             session.add(conversation)
             return conversation.id
 
-    def record_turn(self, turn: Turn, events: Sequence[TurnEvent]) -> None:
+    def record_turn(self, turn: Turn, events: Sequence[TurnEvent], title: str | None = None) -> None:
+        """`title` (the chat title of an answered turn) renames a conversation still called
+        after its first question: the first answered turn names it, later ones don't."""
         with self._sessions.begin() as session:
             session.add(turn)
             session.flush()  # the turn row must exist before its events reference it
@@ -40,6 +42,11 @@ class AuditRepository:
             conversation = session.get(Conversation, turn.conversation_id)
             if conversation is not None:
                 conversation.updated_at = utcnow()
+                first_question = session.scalar(
+                    select(Turn.question).where(Turn.conversation_id == conversation.id).order_by(Turn.created_at)
+                )
+                if title and conversation.title == (first_question or "")[:STORED_TITLE_CHARS]:
+                    conversation.title = title[:STORED_TITLE_CHARS]
 
     def list_conversations(self, limit: int = 50, ids: Sequence[uuid.UUID] | None = None) -> list[Conversation]:
         """Most recent first; `ids` keeps only those conversations (one visitor's)."""

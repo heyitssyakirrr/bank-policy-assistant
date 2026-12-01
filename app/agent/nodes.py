@@ -91,7 +91,9 @@ def generate_answer(state: AgentState, runtime: Runtime[AgentContext]) -> dict[s
             "llm_calls": exc.calls,
         }
     return {
-        "answer": result.output,
+        "answer": result.output.model_copy(
+            update={"suggested_questions": clean_suggested_questions(result.output.suggested_questions, question)}
+        ),
         "generations": generations,
         "feedback": None,
         "models": [result.model],
@@ -127,6 +129,33 @@ def route_after_verification(state: AgentState) -> str:
     return "generate_answer" if state.get("feedback") else "finish"
 
 
+MAX_SUGGESTED_QUESTIONS = 2
+SUGGESTED_QUESTION_WORDS = 15
+
+
+def clean_suggested_questions(suggested: list[str], question: str) -> list[str]:
+    """The generator's suggested next questions: at most 2, short, each a question,
+    none repeating the customer's own or each other. Applied as soon as the generator
+    replies, so even a turn cut short never stores them raw."""
+    asked = question.strip().rstrip("?").lower()
+    kept: list[str] = []
+    for raw in suggested:
+        text = " ".join(raw.split())
+        too_long = len(text.split()) > SUGGESTED_QUESTION_WORDS
+        if not text.endswith("?") or too_long or text.rstrip("?").lower() == asked:
+            continue
+        if text.lower() not in (k.lower() for k in kept):
+            kept.append(text)
+    return kept[:MAX_SUGGESTED_QUESTIONS]
+
+
 def finish(state: AgentState) -> dict[str, Any]:
-    """Add the reply to the conversation, so the next question can refer to it."""
-    return {"messages": [AIMessage(content=state["answer"].summary)]}
+    """Keep suggested questions only for a real answer (not a refusal, a clarifying
+    question or an outage), and add the reply to the conversation so the next
+    question can refer to it."""
+    answer = state["answer"]
+    real = state.get("outcome", "answer") == "answer" and answer.status != "not_covered" and answer.statements
+    return {
+        "answer": answer if real else answer.model_copy(update={"suggested_questions": []}),
+        "messages": [AIMessage(content=answer.summary)],
+    }

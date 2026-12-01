@@ -43,7 +43,7 @@ and measured:
 | Complaints Handling | 28 Mar 2025 | reply times, the written decision, the ombudsman (FMOS) |
 | Fair Treatment of Financial Consumers | 27 Mar 2024 | unfair terms, pressure selling, advice, insurance claims, vulnerable customers |
 
-## One real answer (smoke run, 27 Oct, agentic mode)
+## One real answer (smoke run, 27 Oct, agentic mode; shown as text, before the 1 Dec redesign)
 
 *"My personal loan from a credit company charges interest on a flat rate. I
 heard flat-rate loans are being banned. Is that true?"*
@@ -111,9 +111,11 @@ Credit Card-i Policy Document, para 13.3 (S), p. 8".
 Details: [docs/architecture.md](docs/architecture.md).
 
 **The answer has two layers** (PROJECT_PLAN §14.4): what the customer reads
-(the direct answer, then "Your bank must" / "What you can do" / "Your bank
-should or may" / "Good to know"), and the proof, opened on demand (the exact
-policy wording of each cited passage, with a link to its PDF page).
+(a verdict chip such as *Possibly* and the direct answer, then cards for "Your
+bank must" / "What you can do now" / "Your bank should or may", each point with
+a citation chip, "Good to know" folded, and up to two suggested
+questions), and the proof in one dropdown (the exact policy wording of each
+cited passage with a link to its PDF page, the agent's steps, the cost).
 
 ## Tech stack
 

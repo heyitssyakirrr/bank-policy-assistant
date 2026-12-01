@@ -2,6 +2,9 @@
 
 import streamlit as st
 
+from ui import styles
+
+styles.apply()
 st.title("How it works")
 st.caption(
     "An agentic RAG assistant for bank customers, over six Bank Negara Malaysia policy documents. It answers "

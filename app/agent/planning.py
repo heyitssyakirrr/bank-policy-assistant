@@ -33,6 +33,8 @@ PARAGRAPH_ID_RE = re.compile(r"\d{1,2}[A-Z]?(?:\.\d{1,2}){0,3}")
 _PARA_PREFIX_RE = re.compile(r"^(?:para(?:graph)?\.?\s*)", re.IGNORECASE)
 SEARCH_ROUTES = ("search", "search_and_lookup")
 LOOKUP_ROUTES = ("lookup", "search_and_lookup")
+CHAT_TITLE_WORDS = 6
+CHAT_TITLE_CHARS = 48
 
 
 def clean_paragraph_id(raw: str) -> str | None:
@@ -60,6 +62,15 @@ def _clean_searches(searches: list[SearchRequest]) -> list[SearchRequest]:
     return cleaned[:MAX_SEARCHES_PER_PLAN]
 
 
+def chat_title(text: str) -> str:
+    """A sidebar title: the planner's, or the question's first words ("Money left my account after I…")."""
+    words = text.strip().strip("\"'").rstrip("?.!").split()
+    title = " ".join(words[:CHAT_TITLE_WORDS])
+    if len(title) > CHAT_TITLE_CHARS:
+        title = title[:CHAT_TITLE_CHARS].rsplit(" ", 1)[0]
+    return title + ("…" if title != " ".join(words) else "")
+
+
 def sanitise_plan(plan: QueryPlan, question: str) -> QueryPlan:
     standalone = plan.standalone_question.strip() or question
     route = plan.route
@@ -83,6 +94,7 @@ def sanitise_plan(plan: QueryPlan, question: str) -> QueryPlan:
         paragraph_refs=refs if route in LOOKUP_ROUTES else [],
         clarifying_question=clarifying if route == "clarify" else None,
         reasoning=plan.reasoning.strip(),
+        chat_title=chat_title(plan.chat_title) if plan.chat_title.strip() else "",
     )
 
 

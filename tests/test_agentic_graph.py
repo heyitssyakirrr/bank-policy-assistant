@@ -8,7 +8,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app.agent.budget import Budget
 from app.agent.checkpoint import state_serializer
 from app.agent.graph import build_agentic_graph
-from app.agent.nodes import SEARCH_UNAVAILABLE_SUMMARY, UNAVAILABLE_SUMMARY
+from app.agent.nodes import SEARCH_UNAVAILABLE_SUMMARY, UNAVAILABLE_SUMMARY, clean_suggested_questions
 from app.agent.responses import GREETING, OUT_OF_SCOPE
 from app.agent.schemas import EvidenceReview, GroundedAnswer, ParagraphRef, QueryPlan, SearchRequest, Statement
 from app.agent.state import AgentContext, turn_input
@@ -346,3 +346,32 @@ def test_an_incomplete_answer_is_kept_when_the_budget_is_spent():
     first = GroundedAnswer(status="answered", summary="first", statements=[ONLY_810])
     state, llm = linked_run([first], budget=Budget(max_llm_calls=4))
     assert llm.roles().count("generator") == 1 and state["answer"].summary == "first"
+
+
+def test_suggested_questions_are_kept_short_distinct_and_real_questions():
+    suggested = [
+        "What if I approved it myself?",
+        "what if I approved it myself?",  # a duplicate
+        "Q",  # not a question
+        "Q?",  # the customer's own question
+        "Is there anything else at all that my bank must tell me before it closes my account?",  # too long
+        "How long can the investigation take?",
+    ]
+    assert clean_suggested_questions(suggested, "Q?") == [
+        "What if I approved it myself?",
+        "How long can the investigation take?",
+    ]
+
+
+def test_suggested_questions_reach_a_real_answer_cleaned():
+    suggested = answer().model_copy(update={"suggested_questions": ["How long can the investigation take?", "Q"]})
+    llm = ScriptedLLM(planner=[plan(searches=["technology"])], reviewer=[review()], generator=[suggested])
+    state, _ = run(llm)
+    assert state["answer"].suggested_questions == ["How long can the investigation take?"]
+
+
+def test_a_refusal_offers_no_suggested_questions():
+    no_evidence = review(sufficient=False, relevant=[])
+    llm = ScriptedLLM(planner=[plan(searches=["technology"])], reviewer=[no_evidence])
+    state, _ = run(llm)
+    assert state["answer"].status == "not_covered" and state["answer"].suggested_questions == []

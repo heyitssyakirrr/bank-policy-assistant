@@ -5,7 +5,7 @@ documents that set what banks must do for their customers. You don't need to
 read their 168 pages to use it or to judge its answers: this guide says what
 each one is about, the words the answers use, and questions to try, each with
 what a correct answer says and where to check it. The same questions are on
-the app's **Guide: what to ask** page (`ui/guide_content.py`), each with an
+the app's **Guide** page (`ui/guide_content.py`), each with an
 **Ask** button.
 
 (v1 of this project answered compliance staff from the e-KYC and AML/CFT
@@ -22,7 +22,7 @@ documents; it is frozen in the git tag `v1-submitted`.)
   - **G (Guidance)** = encouraged, not required (*may* or *should*). Shown
     under **Your bank should or may**.
   - Steps the documents give *you* (report, complain, go to the ombudsman)
-    are shown under **What you can do**.
+    are shown under **What you can do now**.
 - Some rules start later than the document. The assistant dates them ("From
   1 January 2027, ...") and the app shows a badge.
 - Some Credit Card rules apply only to conventional cards or only to Islamic
@@ -106,11 +106,13 @@ documents; it is frozen in the git tag `v1-submitted`.)
 
 ## How to read an answer
 
-**In short** answers your question directly. **Your bank must** lists the
-bank's obligations; **What you can do** the steps open to you; **Your bank
-should or may** guidance; **Good to know** background. A badge such as *From
-1 January 2027* means the rule isn't in force yet. **What the policy says**
-shows each cited passage with a link to the PDF page. *Citations verified*
+A chip such as **Possibly** and one sentence answer your question directly.
+**Your bank must** lists the bank's obligations; **What you can do now** the
+steps open to you; **Your bank should or may** guidance; **Good to know**
+background. A small chip such as *9.6* is the paragraph behind a point: hover
+for the full reference, click to open the PDF. A badge such as *From 1 January
+2027* means the rule isn't in force yet. **Sources and how it was answered**
+shows each cited passage and the agent's steps. *Citations verified*
 means code checked that every statement's quote is in the passage it cites,
 that no MUST rests only on guidance, and that a rule not yet in force is
 dated. It doesn't check that the answer is complete. Not legal or financial

@@ -3,7 +3,7 @@
 import pytest
 
 from app.agent.evidence import merge_evidence, to_evidence
-from app.agent.planning import clean_paragraph_id, recent_history, sanitise_plan
+from app.agent.planning import chat_title, clean_paragraph_id, recent_history, sanitise_plan
 from app.agent.review import sanitise_review
 from app.agent.routing import route_after_planning, route_after_review
 from app.agent.schemas import EvidenceReview, ParagraphRef, QueryPlan, SearchRequest
@@ -171,3 +171,23 @@ def test_follow_up_search_for_a_paragraph_number_is_dropped():
     searches = [SearchRequest(query="paragraph 8.4"), SearchRequest(query="liveness detection")]
     cleaned = sanitise_review(review(follow_up_searches=searches), EVIDENCE, 4)
     assert [s.query for s in cleaned.follow_up_searches] == ["liveness detection"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("Scam refund after SMS link", "Scam refund after SMS link"),
+        ('"BNPL late fee"', "BNPL late fee"),  # quotes stripped
+        ("Money left my account after I clicked a link?", "Money left my account after I…"),  # 6 words
+        ("Extraordinarily long-winded situationdescriptions overflowingly verbose", "Extraordinarily long-winded…"),
+        ("", ""),
+    ],
+)
+def test_a_chat_title_is_short(raw, expected):
+    assert chat_title(raw) == expected
+
+
+def test_the_planners_chat_title_is_cleaned_and_may_be_empty():
+    titled = plan().model_copy(update={"chat_title": "  Credit card I never applied for at all today  "})
+    assert sanitise_plan(titled, "Q?").chat_title == "Credit card I never applied for…"
+    assert sanitise_plan(plan(), "Q?").chat_title == ""

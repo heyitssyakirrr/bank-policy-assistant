@@ -3,6 +3,7 @@ with what a correct answer says (content in ui/guide_content.py)."""
 
 import streamlit as st
 
+from ui import styles
 from ui.components import questions_left
 from ui.guide_content import QUESTIONS, READING_AN_ANSWER, TERMS, TOPICS
 
@@ -20,6 +21,7 @@ def ask(question: str, agentic_only: bool) -> None:
     st.switch_page("views/chat.py")
 
 
+styles.apply()
 st.title("Guide")
 st.caption(
     "You don't need to read BNM's 168 pages to use the assistant or to judge its answers. Here is what you "

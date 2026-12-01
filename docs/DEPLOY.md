@@ -107,8 +107,8 @@ Then, on the live link:
    citing Credit Card PD 13.3 (the 4-day grace period) and 20.2 (the cap).
 3. Ask "My personal loan uses a flat rate. Is that being banned?": the
    statement starts "From 1 January 2027" and shows the date badge.
-4. Open a source in **What the policy says → Open in the PDF**: the PDF opens
-   at the page.
+4. Click a citation chip such as **13.3**, or open **Sources and how it was
+   answered → Open in the PDF**: the PDF opens at the page.
 5. Ask a follow-up ("What if it's an Islamic card?") in the same
    conversation.
 6. **Compare modes** with "What does para 9.1 say?": agentic asks which

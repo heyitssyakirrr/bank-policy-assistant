@@ -42,7 +42,7 @@ def _failed(kind: str, query: str, exc: Exception) -> dict[str, Any]:
     logger.error(f"{kind} '{query}' failed: {type(exc).__name__}: {exc}")
     return {
         "search_log": [{"kind": kind, "query": query, "chunks": [], "error": type(exc).__name__}],
-        "notes": [f"The {kind} for '{query}' failed; answered with the other evidence."],
+        "notes": [f"The {kind} for '{query}' failed."],
     }
 
 

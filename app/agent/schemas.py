@@ -41,6 +41,7 @@ class QueryPlan(BaseModel):
     paragraph_refs: list[ParagraphRef] = Field(default_factory=list)
     clarifying_question: str | None = None
     reasoning: str = Field(description="One sentence explaining the route, shown to the user")
+    chat_title: str = Field(default="", description="A 3-6 word title for this chat, e.g. 'Scam refund after SMS link'")
 
 
 class EvidenceReview(BaseModel):
@@ -64,3 +65,7 @@ class GroundedAnswer(BaseModel):
     summary: str = Field(description="The direct answer to the customer's situation, in 1-2 plain sentences")
     statements: list[Statement] = Field(default_factory=list)
     gaps: str | None = Field(default=None, description="One short sentence on what BNM's rules don't say, or null")
+    suggested_questions: list[str] = Field(
+        default_factory=list,
+        description="Up to 2 short questions the customer may ask next, answerable from the passages",
+    )

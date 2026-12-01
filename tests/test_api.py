@@ -181,11 +181,31 @@ def test_conversations_are_listed_and_replayed(harness):
     events = harness.chat("Can banks use biometric technology?")
     conversation_id = events[0]["conversation_id"]
     listed = harness.client.get("/conversations").json()
-    assert listed[0]["id"] == conversation_id and listed[0]["title"] == "Can banks use biometric technology?"
+    assert listed[0]["id"] == conversation_id
+    assert listed[0]["title"] == "Can banks use biometric technology"  # no planner title: the question's first words
     [turn] = harness.client.get(f"/conversations/{conversation_id}").json()
     assert turn["summary"] == ANSWER.summary
     assert [s["title"] for s in turn["steps"]] == ["Plan", "Search", "Review", "Write", "Verify"]
     assert harness.client.get(f"/conversations/{uuid.uuid4()}").status_code == 404
+
+
+def test_the_planners_short_title_names_the_conversation_after_its_first_turn():
+    titled = plan().model_copy(update={"chat_title": "Biometric checks at banks"})
+    follow_up = plan("And for insurers?").model_copy(update={"chat_title": "Insurers too"})
+    harness = Harness(ScriptedLLM(planner=[titled, follow_up], reviewer=[REVIEW] * 2, generator=[ANSWER] * 2))
+    conversation_id = harness.chat("Can banks use biometric technology?")[0]["conversation_id"]
+    harness.chat("And for insurers?", conversation_id=conversation_id)
+    assert harness.client.get("/conversations").json()[0]["title"] == "Biometric checks at banks"  # kept
+
+
+def test_a_greeting_leaves_the_chat_to_be_named_by_its_first_answer():
+    hello = QueryPlan(route="small_talk", standalone_question="hi", reasoning="A greeting.", chat_title="Greeting")
+    titled = plan().model_copy(update={"chat_title": "Biometric checks at banks"})
+    harness = Harness(ScriptedLLM(planner=[hello, titled], reviewer=[REVIEW], generator=[ANSWER]))
+    conversation_id = harness.chat("hi")[0]["conversation_id"]
+    assert harness.client.get("/conversations").json()[0]["title"] == "hi"  # not "Greeting"
+    harness.chat("Can banks use biometric technology?", conversation_id=conversation_id)
+    assert harness.client.get("/conversations").json()[0]["title"] == "Biometric checks at banks"
 
 
 def test_feedback_is_saved_for_a_real_turn_only(harness):

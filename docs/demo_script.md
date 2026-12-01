@@ -11,8 +11,8 @@ v1's script (compliance staff, e-KYC/AML) is in git at the tag `v1-submitted`.
    rights*. It does only after HANDOFF A8 step 6 (index copy, merge, push).
 2. Open the link: an app idle for days shows a wake-up button and takes a
    minute to start.
-3. Check the sidebar says *Ready · 676 passages indexed*, and **Answer mode**
-   is Agentic.
+3. Check the sidebar says *Ready · 676 passages indexed*, and the toggle in the
+   top bar is on **Agentic**.
 4. **Warm up:** ask each demo question once (steps 2–6). The response cache
    (`LIVE_RESPONSE_CACHE`) then replays them in about a second if a model is
    slow during the demo. The cache is lost when the app restarts, so do this
@@ -56,14 +56,17 @@ Read the step timeline (each step label is one part of the agent):
   **Citations verified**.
 
 Show the answer:
-- **In short:** "Possibly: your bank must refund losses from an unauthorised
-  e-banking transaction unless it can prove you acted fraudulently, refused to
-  cooperate, or failed your own security obligations…";
-- **Your bank must** (e-Banking Fraud 9.6, 9.9, 5.2), **What you can do**
-  (9.3: report at once, the police report), **Good to know** (5.2: a payment
-  you willingly approved yourself is excluded, given as a condition, not
-  assumed);
-- open **What the policy says** and click **Open in the PDF**.
+- the **Possibly** chip, *Citations verified*, and one sentence: "your bank
+  can't hold you responsible … unless it can prove you acted fraudulently,
+  refused to cooperate, or breached your security duties…";
+- the **Your bank must** card (e-Banking Fraud 9.6, 9.5, 9.9, 9.7) and the
+  **What you can do now** card (9.3: report at once, the police report); hover
+  a chip such as *9.6* for the full reference, click it to open the PDF page;
+- **Good to know** (folded: a payment you willingly approved yourself is
+  excluded, given as a condition, not assumed);
+- open **Sources and how it was answered**: the policy wording and the steps;
+- the two **suggested questions** under the answer: click one, and it is asked
+  in the same conversation. The sidebar now lists this chat by its short title.
 
 Say: *"Every point cites a passage by its label; code checked the quote is
 really in it. The answer leads with the customer's protection and ends with
@@ -72,7 +75,7 @@ next-step passages, and once the generator assumed the customer had approved
 the payment."*
 
 ## 3. A rule that starts later (1 min, Ask)
-**New conversation**, then: *"My personal loan from a credit company charges
+**New chat**, then: *"My personal loan from a credit company charges
 interest on a flat rate. I heard flat-rate loans are being banned. Is that
 true?"*
 
@@ -83,7 +86,7 @@ effective-date clause, and code adds the badge. If the summary leaves the date
 out, the verifier adds it."*
 
 ## 4. A follow-up and an Islamic card (1 min, Ask)
-**New conversation**, then:
+**New chat**, then:
 1. *"How much late payment charge can my credit card issuer charge me?"*
 2. *"What if it's an Islamic card?"*
 
@@ -152,7 +155,7 @@ the graphs without any API key.
 - **Slow, or "high demand" errors:** a model is overloaded; the app falls back
   to the other provider's model and skips the overloaded one for 2 minutes.
   Warmed questions replay from the cache. Otherwise open an earlier answer
-  from **Your conversations** in the sidebar (it is read back from the
+  from **Recents** in the sidebar (it is read back from the
   database, no model call), or show `docs/screenshots/`.
 - **"You have used this demo's questions":** the 20-per-session allowance is
   used up; reload the page.

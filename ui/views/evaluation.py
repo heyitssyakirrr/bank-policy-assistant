@@ -6,6 +6,7 @@ import streamlit as st
 
 from app.core.config import settings
 from evals.golden import load_golden
+from ui import styles
 
 MODE_METRICS = {  # results.json key -> (label, is a share shown as %)
     "outcome_accuracy": ("Right outcome (answer / refuse / clarify)", True),
@@ -30,6 +31,7 @@ def _value(value: float | None, share: bool) -> str:
 
 
 golden = load_golden()
+styles.apply()
 st.title("Evaluation")
 st.caption(
     f"A golden set of {len(golden)} customer questions in {len({i.category for i in golden})} categories, each "

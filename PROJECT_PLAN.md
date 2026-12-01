@@ -282,6 +282,7 @@ class ParagraphRef(BaseModel):
 class QueryPlan(BaseModel):
     route: Literal["search", "lookup", "search_and_lookup", "clarify", "out_of_scope", "small_talk"]
     standalone_question: str  # follow-up rewritten using history
+    chat_title: str  # v2: 3-6 words naming the chat in Recents (§14.7)
     searches: list[SearchRequest]  # 1–3: decomposition happens here
     paragraph_refs: list[ParagraphRef]
     clarifying_question: str | None
@@ -309,6 +310,7 @@ class GroundedAnswer(BaseModel):
     summary: str  # the direct answer in 1–2 sentences
     statements: list[Statement]
     gaps: str | None  # one short sentence on what BNM's rules don't say, or null (§14.7)
+    suggested_questions: list[str]  # v2: up to 2 next questions, cleaned by code (§14.7)
 ```
 
 **How citations work (the bonus point):**
@@ -970,10 +972,11 @@ v1 collection stays untouched; v2 indexes into a new collection
 Two layers: the **reading layer** the LLM writes in the customer's words, and
 the **proof layer** (exact quote, paragraph, PDF page) that code attaches and
 verifies, shown only when opened.
-- First sentence answers the question ("Yes / No / Possibly, because ...").
+- First sentence answers the question ("Yes / No / Possibly, because ..."); the
+  UI shows its verdict as a chip (§14.7).
 - Statements grouped as **Your bank must** (S, or binding unmarked text),
-  **Your bank should / may** (G), **What you can do** (a step the documents
-  give the customer: report, complain, refer to FMOS), **Good to know**.
+  **Your bank should / may** (G), **What you can do now** (a step the documents
+  give the customer: report, complain, refer to FMOS), **Good to know** (folded).
 - Unsupported complaint steps are dropped by code (verifier check 10, §14.7).
 - Limits: at most 6 statements, enforced by code (verifier check 9 keeps the
   first six; the generator lists the most important first); the summary (at
@@ -1046,12 +1049,34 @@ app changed these, each with Syakir's OK:
   try again", a red "Couldn't answer right now" badge, and an error in the
   evaluation. Before, an empty result read as "Not in the documents". The
   same holds when the generator is down.
-- **Ask page: compact** (redesigned 16 Nov after Syakir's review of the live
-  app): a small header with a divider, six colour-tinted topic tiles in one
+- **Ask page: compact** (16 Nov, after Syakir's review of the live app;
+  superseded by the 1 Dec redesign below, which keeps the tiles and the
+  one-line input): a small header with a divider, six colour-tinted topic tiles in one
   row (3 x 2 on a phone) under *What happened?*, the selected topic's example
   questions below, and a one-line input. No intro paragraph; the full topic
   text stays on the Guide page. An answer keeps its grouped statements; the
   steps and the cost sit in one "How it was answered" dropdown.
+- **The app redesigned for usability** (1 Dec, from Syakir's review and an
+  approved mockup). One shared style layer (`ui/styles.py`) for every page.
+  A Claude-style sidebar: the app name (back to the current chat), New chat,
+  **Recents** by a short chat title (the planner's `chat_title`, 3-6 words, in
+  the same call; the question's first words in traditional mode; set by the
+  first *answered* turn, so a greeting never names a chat), the other pages,
+  the status line. Reopening a chat switches the toggle to its mode, and
+  Compare runs stay out of Recents. A sticky top bar
+  with the chat title and the Agentic/Traditional toggle, so nothing hides
+  under Streamlit Cloud's toolbar. An answer opens with a **verdict chip**
+  (Yes / No / Possibly, parsed from the summary by code) and the short
+  answer, then colour-edged cards (*Your bank must*, *What you can do now*,
+  *Your bank should or may*) with citation chips ("9.6", the full reference
+  on hover), *Good to know* folded, and one *Sources and how it was answered*
+  dropdown. The last answer offers up to 2 **suggested questions**
+  (`suggested_questions`; "follow-up" already names the customer's own next
+  question) the generator writes in the same call; code cleans them as soon as
+  it replies (short, distinct, real questions) and drops them for a refusal, a
+  clarifying question or an outage. The verdict chip appears only when
+  punctuation follows the word ("No later than 14 days" stays a sentence), and
+  a partly answered reply keeps its "Partly answered" badge.
 - **Accepted limit: traditional mode rarely refuses.** It has no planner, so
   an out-of-scope question (a bank's live rate, a CTOS score, which card to
   pick) still reaches the generator with nearby passages, and the generator

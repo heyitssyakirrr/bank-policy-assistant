@@ -160,6 +160,7 @@ packaging.
 | 16 Nov 11:33 | Smoke, scam-1 and scam-4 after 'lead with the protection', `20261116-1133-only`. 5 `deepseek-flash` | 4 | 0 | 0 |
 | 16 Nov 11:36 | **Final v2 full evaluation**, commit ae07ab2, prompts 2026-11-16.7, `20261116-1136-full`: 104 `deepseek-flash`, 4 embeddings. Agentic: outcome 100%, verified 100%, faithfulness 98%, citation recall 91%. Traditional: faithfulness 99%, refused 1 of 6 (accepted). Cross-check: 3 `gemini-3.8-flash` calls, overloaded. **Day total (16 Nov): about 400 `gemini-3.1-flash-lite`, 15 `gemini-3.8-flash`, about 640 `deepseek-flash`** | 86 | 0 | 4 |
 | 16 Nov ~12:10 | v2 screenshots for the docs (`scripts.screenshot_ui`): the scam answer replayed from the cache; Compare on "What does para 9.1 say?" asked twice (the first attempt timed out on a stale label). About 10 `deepseek-flash` | 0 | 0 | ~4 |
+| 1 Dec 14:00-14:45 | UI redesign checks: the scam example in the local app and screenshots (about 8 `deepseek-flash`, the rest cached); smoke after the title and follow-up prompts (2026-12-01.1), 8 items both modes, `20261201-1443-only`: 34 `deepseek-flash`, 11 embeddings. Agentic outcome 100%, faithfulness 97%; follow-ups on every real answer, none on the refusal or the clarification | 14 | 0 | 11 |
 
 ---
 
@@ -281,6 +282,22 @@ bank-policy-assistant/
   documents don't repeat rules per sector); conventional vs Islamic and
   effective dates become manifest facts stored on each chunk. Plan:
   PROJECT_PLAN.md §14.
+
+**The app redesigned for usability (2026-12-01)**
+- Syakir approved a mockup after reviewing the live app (the title hid under
+  Streamlit Cloud's toolbar; chat titles were the whole question; too much on
+  screen). Built: a shared style layer, a Claude-style sidebar with short chat
+  titles (the planner's `chat_title`), a sticky top bar with the mode toggle,
+  answers as a verdict chip plus cards with citation chips, and up to 2
+  AI-suggested questions under the last answer (`suggested_questions`, chosen
+  over hand-written ones per topic because they follow what was asked).
+- An outage is never "Not in the documents": all searches failing gives the
+  outcome `unavailable` (the free Qdrant Cloud cluster had been suspended).
+- Code review fixes: the verdict chip needs punctuation after the word ("No
+  later than 14 days" was shown as a red **No**); suggested questions are
+  cleaned when the generator replies; a greeting never names a chat.
+- Local note: on this machine `localhost` takes 25 s to connect (Windows tries
+  IPv6 first), `127.0.0.1` is instant; Syakir may change his `.env`.
 
 **After the first v2 evaluation (2026-11-16)**
 - Syakir chose: next steps in every problem answer; 8 passages per search;

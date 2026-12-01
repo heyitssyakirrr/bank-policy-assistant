@@ -19,7 +19,7 @@ from app.db import vector_repository
 from tests.fakes import ScriptedLLM
 from tests.test_api import ANSWER, REVIEW, Harness, plan
 from ui.backend import START_FAILED_MESSAGE
-from ui.components import live_label, obligation_groups
+from ui.components import live_label, obligation_groups, verdict
 from ui.guide_content import QUESTIONS
 from ui.local_backend import STORE_DOWN_MESSAGE, LocalBackend, publish_pdfs
 
@@ -99,14 +99,23 @@ def pages(monkeypatch):
 
 def test_the_ask_page_answers_a_question(pages):
     app = AppTest.from_file(PAGES / "chat.py", default_timeout=30).run()
-    assert not app.exception and app.title[0].value == "Your bank and your rights"
+    assert not app.exception and app.title[0].value == "What happened with your bank?"
     app.chat_input[0].set_value(QUESTION).run()
     assert not app.exception
     shown = " ".join(m.value for m in app.markdown)
-    assert ANSWER.summary in shown and ANSWER.statements[0].text in shown
-    assert "In short:" in shown and "Your bank must" in shown  # obligations grouped apart from guidance
-    assert any("Your conversations" in c.value for c in app.sidebar.caption)
+    assert "Banks must verify identity with biometric technology." in shown  # the summary after its verdict
+    assert ":green-badge[Yes]" in shown  # "Yes: ..." became a chip
+    assert ANSWER.statements[0].text in shown and "Your bank must" in shown  # obligations in their own card
     assert any("Answered by fake-planner + fake-reviewer + fake-generator" in c.value for c in app.caption)
+
+
+def test_the_sidebar_lists_recent_chats_by_title(pages):
+    app = AppTest.from_file(PAGES.parent / "app.py", default_timeout=30).run()
+    assert not app.exception and [b.label for b in app.sidebar.button][:1] == ["New chat"]
+    app.chat_input[0].set_value(QUESTION).run()
+    assert not app.exception
+    assert "Recents" in [c.value for c in app.sidebar.caption]
+    assert "Can banks use biometric technology" in [b.label for b in app.sidebar.button]
 
 
 def test_an_example_question_is_asked_once(pages):
@@ -115,6 +124,65 @@ def test_an_example_question_is_asked_once(pages):
     assert not app.exception and len(app.session_state.turns) == 1
     app.run()  # a rerun must not ask it again
     assert len(app.session_state.turns) == 1
+
+
+@pytest.mark.parametrize(
+    ("summary", "expected"),
+    [
+        ("Yes, from 1 January 2027: banks must not.", ("Yes", "From 1 January 2027: banks must not.")),
+        ("Possibly: it depends on why.", ("Possibly", "It depends on why.")),
+        ("No. Your bank cannot.", ("No", "Your bank cannot.")),
+        ("No later than 14 days, your bank must reply.", (None, "No later than 14 days, your bank must reply.")),
+        ("No-one can make you pay.", (None, "No-one can make you pay.")),
+        ("Not yet in force: from 2027.", (None, "Not yet in force: from 2027.")),
+        ("It depends on whether you approved it.", (None, "It depends on whether you approved it.")),
+        ("Yes.", (None, "Yes.")),  # nothing after the verdict: the summary stays as it is
+    ],
+)
+def test_a_verdict_chip_needs_punctuation_after_it(summary, expected):
+    assert verdict({"summary": summary, "statements": [{}], "outcome": "answer"}) == expected
+
+
+def test_a_refusal_shows_no_verdict_chip():
+    assert verdict({"summary": "No: outside the documents.", "statements": [], "outcome": "out_of_scope"})[0] is None
+
+
+def suggesting(monkeypatch, suggestions):
+    answer = ANSWER.model_copy(update={"suggested_questions": suggestions})
+    llm = ScriptedLLM(planner=[plan()] * 3, reviewer=[REVIEW] * 3, generator=[answer] * 3)
+    backend = LocalBackend(Harness(llm).services)
+    use_backend(monkeypatch, backend)
+
+
+def test_a_suggested_question_is_asked_in_the_same_chat(monkeypatch):
+    suggesting(monkeypatch, ["What about insurers?"])
+    app = AppTest.from_file(PAGES / "chat.py", default_timeout=30).run()
+    app.chat_input[0].set_value(QUESTION).run()
+    conversation = app.session_state.conversation_id
+    [button] = [b for b in app.button if b.label == "What about insurers?"]
+    button.click().run()
+    assert not app.exception and len(app.session_state.turns) == 2
+    assert app.session_state.conversation_id == conversation
+    assert app.session_state.turns[-1]["question"] == "What about insurers?"
+
+
+def test_new_chat_clears_the_conversation(pages):
+    app = AppTest.from_file(PAGES.parent / "app.py", default_timeout=30).run()
+    app.chat_input[0].set_value(QUESTION).run()
+    assert len(app.session_state.turns) == 1
+    [new_chat] = [b for b in app.sidebar.button if b.label == "New chat"]
+    new_chat.click().run()
+    assert not app.exception and app.session_state.turns == [] and app.session_state.conversation_id is None
+
+
+def test_the_compare_page_offers_no_suggestions_and_stays_out_of_recents(monkeypatch):
+    suggesting(monkeypatch, ["What about insurers?"])
+    app = AppTest.from_file(PAGES / "compare.py", default_timeout=30).run()
+    app.text_input[0].set_value(QUESTION)
+    app.button[0].click().run()
+    assert not app.exception
+    assert not [b for b in app.button if b.label == "What about insurers?"]
+    assert "my_conversations" not in app.session_state  # Compare's runs never reach Recents
 
 
 def test_the_compare_page_answers_in_both_modes(pages):
@@ -257,7 +325,7 @@ def test_an_answer_shows_the_customer_groups_and_date_and_product_badges(pages):
     assert not app.exception
     blocks = [m.value for m in app.markdown]
     must = next(i for i, b in enumerate(blocks) if "Your bank must" in b)
-    action = next(i for i, b in enumerate(blocks) if "What you can do" in b)
+    action = next(i for i, b in enumerate(blocks) if "What you can do now" in b)
     assert must < action
     assert ":orange-badge[From 1 January 2027]" in blocks[must]
     assert ":violet-badge[Islamic credit cards (credit card-i) only]" in blocks[must]

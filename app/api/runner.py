@@ -42,6 +42,7 @@ from zoneinfo import ZoneInfo
 from langgraph.graph.state import CompiledStateGraph
 from pydantic_core import to_jsonable_python
 
+from app.agent.planning import chat_title
 from app.agent.prompts import PROMPT_VERSION
 from app.agent.schemas import Mode
 from app.agent.state import AgentContext, turn_input
@@ -206,7 +207,10 @@ class TurnRunner:
         finally:
             state = self._final_state(graph, config) if graph_ran else {}
             turn = self._turn_row(start, mode, state, started, error, status)
-            saved = self._save(turn, events)
+            plan = state.get("plan")
+            answered = state.get("outcome") == "answer" and not error  # a greeting or a refusal names nothing
+            title = ((plan.chat_title if plan else "") or chat_title(start.question)) if answered else None
+            saved = self._save(turn, events, title)
 
         if error:
             yield {"type": "error", "message": FAILED_MESSAGE, "turn_id": str(start.turn_id)}
@@ -225,9 +229,9 @@ class TurnRunner:
             logger.exception("could not read the final state")
             return {}
 
-    def _save(self, turn: Turn, events: list[TurnEvent]) -> bool:
+    def _save(self, turn: Turn, events: list[TurnEvent], title: str | None) -> bool:
         try:
-            self._audit.record_turn(turn, events)
+            self._audit.record_turn(turn, events, title)
             return True
         except Exception:
             logger.exception("could not write the audit rows")

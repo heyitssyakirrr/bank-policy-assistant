@@ -163,8 +163,11 @@ police report). Enough, so there is no second round.
 **5. The generator** (`generate_answer`, `app/agent/nodes.py`) returns a
 `GroundedAnswer`: each statement has `evidence_ids`, an exact `quote` and an
 `obligation` (must, should_or_may, action, information), which the UI turns
-into the groups *Your bank must*, *Your bank should or may*, *What you can
-do* and *Good to know*.
+into the cards *Your bank must*, *Your bank should or may*, *What you can do
+now*, and a folded *Good to know*. Since 1 Dec it also returns up to 2
+`suggested_questions` the customer may ask next; code cleans them as soon as
+the generator replies (short, distinct, real questions), and `finish` drops
+them for a refusal, a clarifying question or an outage.
 
 **6. The verifier** (`verify_answer` in `app/agent/nodes.py`, which calls
 `check_answer` in `app/agent/verification.py`) is plain code. The first
@@ -177,8 +180,9 @@ the transaction' is not in E7
 changed a word.) One regeneration with that feedback; the second answer
 passed.
 
-**7. The answer** (4 LLM calls, 9.2 s):
-- **In short:** "Possibly: your bank must refund losses from an
+**7. The answer** (4 LLM calls, 9.2 s; shown on 16 Nov, before the 1 Dec
+redesign turned "Possibly" into a chip and the groups into cards):
+- **The summary:** "Possibly: your bank must refund losses from an
   unauthorised e-banking transaction unless it can prove you acted
   fraudulently, refused to cooperate, or failed your own security
   obligations… If you willingly performed and approved the payment yourself,
@@ -211,9 +215,10 @@ triggers reject UPDATE, DELETE and TRUNCATE.
 4. **Citations by label.** The LLM cites `E3`; it never types a paragraph
    number, so it can't invent a citation. Code turns `E3` into the paragraph,
    page and PDF link.
-5. **Two layers for a customer.** The reading layer (In short, grouped
-   statements, next steps) in plain words; the proof (the policy wording, the
-   steps, the cost) one click away.
+5. **Two layers for a customer.** The reading layer (a verdict chip, the short
+   answer, cards for the bank's duties and the customer's next steps, suggested
+   questions) in plain words; the proof (the policy wording, the steps, the
+   cost) one click away in *Sources and how it was answered*.
 6. **Same engine, two modes.** Both graphs share search, generator and
    verifier, so the comparison measures the agent's decisions.
 7. **Degrade, never crash.** Planner down → plain search; reviewer down →
@@ -326,8 +331,8 @@ count appears in the next evaluation report.
    `customer_chunks` (if it isn't set, nothing to do).
 3. Ask Claude Code to merge `feat/customer-edition` into `feat/agentic-rag`.
 4. Push: `git push origin feat/agentic-rag`. Streamlit redeploys within minutes.
-5. Check the live app: the title says *Your bank and your rights*; ask the
-   demo questions.
+5. Check the live app: the Ask page asks *What happened with your bank?*,
+   with six topic tiles; ask the demo questions.
 
 ## A9. Known issues and limits (be honest about these in the demo)
 
